@@ -229,7 +229,7 @@ escalated to the user; do not bulk-replace.
    only when the sentence is about the upstream project itself.
 8. **UI strings**: if the merge adds or changes user-visible copy, follow
    gilbert-i18n — keys are English source; add or update catalogue entries
-   in every language (de, es, fr, it, ja, nl, pt-BR, ru, uk, zh-Hans) when
+   in every language (de, es, fr, it, ja, nl, pt-BR, ru, tr, uk, zh-Hans) when
    the key is new. A missing key degrades to English by design, but new
    admin/feature copy should ship translated like its neighbours.
 9. **App name in copy**: the product's own name appears as the runtime name
