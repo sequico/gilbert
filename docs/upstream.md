@@ -282,6 +282,17 @@ reading stands, and a decision moves the row.
 | `759a9a7b` | in (adapted: the search slice on this tree's split calendar store, our date helpers and the same whole-word rule; the mock honours text, sort and limit, and the calendar's `(untitled)` and `All day` go through the catalogue) | — | Calendar: search events from the search bar |
 | `848c3a5c` | not taken (CI: GitHub Actions here) | — | ci: bump discourse-release |
 
+## Release `v2026.11.25-gfc2c4a5`
+
+`upstream/main` is at `fc2c4a5` (`v2026.11.25`). From `d6528ac` it carries two
+work commits, the rest being pull-request merges. Each row records where the
+reading stands, and a decision moves the row.
+
+| upstream | disposition | overlap | subject |
+|---|---|---|---|
+| `1a95c4f9` | not taken — CI / image metadata: the OCI labels and the revision build-arg come from upstream's own release workflows, while this image is built and published by this repository's workflows | — | image: OCI labels (title, description, licence, source, version, revision) |
+| `e18e09ea` | not taken — reorders the OCI labels above, which this tree does not carry | — | image: labels last in the final stage, so they never cost a cached layer |
+
 ## Keeping it current
 
 A merge or a hand-take appends its row in the same change that lands the code
