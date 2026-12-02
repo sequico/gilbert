@@ -23,7 +23,6 @@
  * reads as valid and nobody can be called on.
  */
 
-import { APP_DOCUMENT_TYPE } from "../shared/appFolder.js";
 import {
   blocksFromText,
   buildDraft,
@@ -39,9 +38,8 @@ import {
 } from "../shared/knowledge.js";
 import type { CampaignDoc, CampaignOutcome, RowDoc } from "../shared/outbound.js";
 import { CAMPAIGN_FOLDER, OUTBOUND_FOLDER, ROW_FOLDER } from "../shared/outbound.js";
+import { nodeFactory, type PutBlob } from "./nodeFactory.js";
 import type { Obj } from "./types.js";
-
-type PutBlob = (accountId: string, data: string | Buffer, type: string) => string;
 
 export interface OutboundSeedInput {
   putBlob: PutBlob;
@@ -409,57 +407,6 @@ answer the next list works from.`,
     },
   ],
 };
-
-/** The demo's one node factory, the same shape every seeded FileNode has. */
-function nodeFactory(putBlob: PutBlob, at: string) {
-  const rights = () => ({
-    mayRead: true,
-    mayAddChildren: true,
-    mayRename: true,
-    mayDelete: true,
-    mayModifyContent: true,
-    mayShare: true,
-  });
-  return {
-    dir(id: string, parentId: string | null, name: string): Obj {
-      return {
-        id,
-        parentId,
-        nodeType: "directory",
-        blobId: null,
-        size: null,
-        name,
-        type: null,
-        created: at,
-        modified: at,
-        myRights: rights(),
-        shareWith: {},
-      };
-    },
-    json(
-      id: string,
-      parentId: string,
-      name: string,
-      doc: unknown,
-      accountId: string,
-    ): Obj {
-      const data = JSON.stringify(doc);
-      return {
-        id,
-        parentId,
-        nodeType: "file",
-        blobId: putBlob(accountId, data, APP_DOCUMENT_TYPE),
-        size: Buffer.byteLength(data),
-        name,
-        type: APP_DOCUMENT_TYPE,
-        created: at,
-        modified: at,
-        myRights: rights(),
-        shareWith: {},
-      };
-    },
-  };
-}
 
 export function demoOutboundNodes(input: OutboundSeedInput): OutboundSeed {
   const { putBlob, at, group, groupAppFolder, book, author } = input;

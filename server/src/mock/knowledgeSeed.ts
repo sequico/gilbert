@@ -22,7 +22,7 @@
  * including the rule that a blob is held in the account whose node carries it,
  * which is why every write here names that account.
  */
-import { APP_DOCUMENT_TYPE, APP_FOLDER_NAME } from "../shared/appFolder.js";
+import { APP_FOLDER_NAME } from "../shared/appFolder.js";
 import {
   INSTALLATION_FILE,
   type InstallationDocument,
@@ -56,9 +56,8 @@ import {
   type WorkorderTemplateRef,
   workorderFileName,
 } from "../shared/workorder.js";
+import { nodeFactory, type PutBlob } from "./nodeFactory.js";
 import type { Obj } from "./types.js";
-
-type PutBlob = (accountId: string, data: string | Buffer, type: string) => string;
 
 /** Everything the demo seed needs from the mock: its blob store and its ids. */
 interface DemoSeedInput {
@@ -123,59 +122,6 @@ function installationSeed(): InstallationDocument {
         baseUrl: "https://models.example.com/v1",
         apiKey: "a-demo-key",
       },
-    },
-  };
-}
-
-/** The demo's one node factory, so every seeded node has a mock FileNode's shape. */
-function nodeFactory(putBlob: PutBlob, at: string) {
-  // A fresh rights object per node: the mock's own fixtures use a factory for
-  // the same reason, so mutating one node's rights can never touch another's.
-  const rights = () => ({
-    mayRead: true,
-    mayAddChildren: true,
-    mayRename: true,
-    mayDelete: true,
-    mayModifyContent: true,
-    mayShare: true,
-  });
-  return {
-    dir(id: string, parentId: string | null, name: string): Obj {
-      return {
-        id,
-        parentId,
-        nodeType: "directory",
-        blobId: null,
-        size: null,
-        name,
-        type: null,
-        created: at,
-        modified: at,
-        myRights: rights(),
-        shareWith: {},
-      };
-    },
-    json(
-      id: string,
-      parentId: string,
-      name: string,
-      doc: unknown,
-      accountId: string,
-    ): Obj {
-      const data = JSON.stringify(doc);
-      return {
-        id,
-        parentId,
-        nodeType: "file",
-        blobId: putBlob(accountId, data, APP_DOCUMENT_TYPE),
-        size: Buffer.byteLength(data),
-        name,
-        type: APP_DOCUMENT_TYPE,
-        created: at,
-        modified: at,
-        myRights: rights(),
-        shareWith: {},
-      };
     },
   };
 }
