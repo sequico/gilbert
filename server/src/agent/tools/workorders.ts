@@ -42,7 +42,7 @@ import { defineTool, ToolError } from "./define.js";
  * state live there and nowhere else — so the page is smaller than a files
  * listing's, and `total`/`truncated` say what it left out.
  */
-export const WORKORDER_LIST_MAX = 50;
+export const WORKORDER_TOOL_LIST_MAX = 50;
 
 /** What one listing page answers with unless the model asks for less. */
 const WORKORDER_LIST_DEFAULT = 20;
@@ -69,15 +69,15 @@ export const listWorkorders = defineTool({
   description:
     "List the workorders this account holds a part of, newest first: the uid, " +
     "the name, the state, and how many of this account's steps are still open. " +
-    `\`limit\` is how many to answer with (at most ${WORKORDER_LIST_MAX}); ` +
+    `\`limit\` is how many to answer with (at most ${WORKORDER_TOOL_LIST_MAX}); ` +
     "`total` and `truncated` say whether there are more. Read one with " +
     '`open` (`what: "workorder"`), by the uid this answers.',
   authority: "reversible",
   writes: false,
-  args: { limit: { type: "number", min: 1, max: WORKORDER_LIST_MAX } },
+  args: { limit: { type: "number", min: 1, max: WORKORDER_TOOL_LIST_MAX } },
   parse: (raw: unknown) => ({
     limit:
-      countArg(argsRecord(raw), "limit", WORKORDER_LIST_MAX) ?? WORKORDER_LIST_DEFAULT,
+      countArg(argsRecord(raw), "limit", WORKORDER_TOOL_LIST_MAX) ?? WORKORDER_LIST_DEFAULT,
   }),
   run: async ({ ctx, accountId }, { limit }) => {
     const folder = await findFolderPath(ctx, accountId, WORKORDER_FOLDER);
