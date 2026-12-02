@@ -77,7 +77,8 @@ export const listWorkorders = defineTool({
   args: { limit: { type: "number", min: 1, max: WORKORDER_TOOL_LIST_MAX } },
   parse: (raw: unknown) => ({
     limit:
-      countArg(argsRecord(raw), "limit", WORKORDER_TOOL_LIST_MAX) ?? WORKORDER_LIST_DEFAULT,
+      countArg(argsRecord(raw), "limit", WORKORDER_TOOL_LIST_MAX) ??
+      WORKORDER_LIST_DEFAULT,
   }),
   run: async ({ ctx, accountId }, { limit }) => {
     const folder = await findFolderPath(ctx, accountId, WORKORDER_FOLDER);

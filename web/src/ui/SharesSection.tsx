@@ -11,11 +11,7 @@ import { t } from "@/lib/i18n";
  * refresh fails -- a failed read leaves the stores with what the last session
  * said, and must not leave the control looking busy forever.
  */
-export function SharesSection({
-  onRefresh,
-}: {
-  onRefresh: () => Promise<void>;
-}) {
+export function SharesSection({ onRefresh }: { onRefresh: () => Promise<void> }) {
   const [refreshing, setRefreshing] = useState(false);
   return (
     <div className="nav-section">
