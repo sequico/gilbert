@@ -9,7 +9,6 @@ import {
   MoreVertical,
   Pencil,
   Plus,
-  RefreshCw,
   Share2,
   Trash2,
   Upload,
@@ -32,6 +31,7 @@ import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
 import { choiceDialog, confirmDialog, promptDialog } from "@/ui/dialog";
 import { MenuItem, MenuSep, Popover, useMenu } from "@/ui/popover";
+import { SharesSection } from "@/ui/SharesSection";
 import { toast } from "@/ui/toast";
 import { LazyShareDialog } from "../lazyPieces";
 import { GlobalContactsEditor } from "./GlobalContactsEditor";
@@ -114,7 +114,6 @@ export function ContactsSidebar() {
     menu.openAt(e.clientX, e.clientY);
   };
   const [share, setShare] = useState<AddressBook | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const menu = useMenu();
 
   useEffect(() => {
@@ -405,21 +404,7 @@ export function ContactsSidebar() {
         </Fragment>
       ))}
 
-      <div className="nav-section">
-        <span>{t("Shared with me")}</span>
-        <button
-          className="icon-btn sm"
-          title={t("Check for new shares")}
-          aria-label={t("Check for new shares")}
-          onClick={async () => {
-            setRefreshing(true);
-            await refreshShares(true);
-            setRefreshing(false);
-          }}
-        >
-          <RefreshCw size={14} className={refreshing ? "spin" : ""} />
-        </button>
-      </div>
+      <SharesSection onRefresh={() => refreshShares(true)} />
       {sharedOnlySubscribed.map(({ accountId, accountName, book }) => (
         <Fragment key={`${accountId}:${book.id}`}>
           {subscribedRow(accountId, accountName, book)}

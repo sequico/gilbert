@@ -8,7 +8,6 @@ import {
   FolderPlus,
   HardDrive,
   Pencil,
-  RefreshCw,
   Share2,
   Trash2,
   Users,
@@ -33,6 +32,7 @@ import { useFiles } from "@/store/files";
 import { confirmDialog, promptDialog } from "@/ui/dialog";
 import { Empty } from "@/ui/misc";
 import { MenuItem, MenuSep, Popover, useMenu } from "@/ui/popover";
+import { SharesSection } from "@/ui/SharesSection";
 import { toast } from "@/ui/toast";
 import { LazyShareDialog } from "../lazyPieces";
 import { newFolderAsked } from "./folderActions";
@@ -67,7 +67,6 @@ export function FilesTree() {
   const accountId = useFiles((s) => s.accountId);
   const ownAccountId = useFiles((s) => s.ownAccountId);
   const sharedAccounts = useFiles((s) => s.sharedAccounts);
-  const [refreshing, setRefreshing] = useState(false);
   const viewingShare = Boolean(accountId && accountId !== ownAccountId);
   /*
    * Which folders are open, shut by default and kept per reader for the next
@@ -323,21 +322,7 @@ export function FilesTree() {
           would point mail, calendar and contacts at them as well. */}
       {(viewingShare || sharedAccounts.length > 0) && (
         <>
-          <div className="nav-section">
-            <span>{t("Shared with me")}</span>
-            <button
-              className="icon-btn sm"
-              title={t("Check for new shares")}
-              aria-label={t("Check for new shares")}
-              onClick={async () => {
-                setRefreshing(true);
-                await refreshShares(true);
-                setRefreshing(false);
-              }}
-            >
-              <RefreshCw size={14} className={refreshing ? "spin" : ""} />
-            </button>
-          </div>
+          <SharesSection onRefresh={() => refreshShares(true)} />
           {viewingShare && (
             <div
               className="nav-item"
