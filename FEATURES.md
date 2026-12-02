@@ -11,7 +11,7 @@ the mail core derives from after it.
 [KNOWN-ISSUES.md](KNOWN-ISSUES.md) is where Stalwart departs from a spec, the
 settings a feature needs, and what Gilbert deliberately does not do. Gilbert
 targets Stalwart **1.0** or newer and refuses older servers at sign-in, by
-name; the tree is followed against **1.0.0**.
+name; the tree is followed against **1.2.0**.
 
 ## The shape of it
 
