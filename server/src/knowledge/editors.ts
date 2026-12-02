@@ -784,8 +784,8 @@ export async function restoreArticle(
  *
  * The article is re-resolved by that node id on **every** attempt: a rename
  * that succeeded moves the folder, so a retry after a lost race must read where
- * the article is now rather than rename the path it used to be at a second
- * time.
+ * the article is now rather than repeat the rename against the path it held
+ * before.
  */
 export async function renameArticle(
   admin: LiveSession,

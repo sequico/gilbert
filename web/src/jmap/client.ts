@@ -943,13 +943,12 @@ export async function batchedSet<T>(opts: {
  * answer to "why was this rejected" — Stalwart's description alone is often
  * just "Invalid property or value." Keep both.
  *
- * Takes the shared `SetError` rather than a shape written out here: this
- * declaration used to spell out the first three fields and drop the rest, and
- * the one it dropped is the one with behaviour behind it — `existingId`, the
- * node already carrying a name on an `alreadyExists` refusal, which is what
- * lets a caller that lost a create race adopt it instead of reporting a name
- * nobody can see. A copy can drift from the shared type without failing to
- * compile; an import cannot.
+ * Takes the shared `SetError` rather than a shape written out here: a local
+ * shape that spells out three fields drops the rest, and the one with behaviour
+ * behind it is `existingId`, the node already carrying a name on an
+ * `alreadyExists` refusal, which is what lets a caller that lost a create race
+ * adopt it instead of reporting a name nobody can see. A copy can drift from the
+ * shared type without failing to compile; an import cannot.
  */
 export function setErrorMessage(err: SetError | null | undefined): string {
   if (!err) return "Unknown error";

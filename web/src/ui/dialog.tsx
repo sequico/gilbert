@@ -7,13 +7,13 @@ import { t } from "@/lib/i18n";
 /*
  * One Escape, one surface.
  *
- * A dialog and a popover both close on Escape, and both used to listen on the
- * document in the capture phase. Calling `stopPropagation` does not stop the
+ * A dialog and a popover both close on Escape. Two listeners on the document in
+ * the capture phase cannot be told apart: `stopPropagation` does not stop the
  * other listener registered on the same node, so an Escape inside a popover
- * that sat inside a dialog closed both; and listener order cannot decide
- * between them, because it is the order they mounted in rather than how deeply
- * each is nested. So each overlay hands over what it would do, and the one that
- * opened last -- the one on top -- is the one that acts.
+ * inside a dialog would close both, and listener order cannot decide between
+ * them because it is the order they mounted in rather than how deeply each is
+ * nested. So each overlay hands over what it would do, and the one that opened
+ * last -- the one on top -- is the one that acts.
  *
  * The arbiter listens in the bubble phase, so a surface nearer the key gets it
  * first: an input's own dropdown, the shell's drawer, anything that handles

@@ -52,9 +52,10 @@ nonzero() {
 # The gate verifies a TREE, and the only tree this hook can verify is the one
 # checked out: `npm run check:ci` typechecks, tests and builds the working
 # directory, not an arbitrary commit. So a push whose tip is not HEAD is refused
-# rather than gated against the wrong tree -- which is what it used to be:
-# `git push origin <other-branch>` ran the gate over this branch's tree, and the
-# tree-hash cache below could even skip it. A direct run (`npm run`, a terminal)
+# rather than gated against the wrong tree, which `git push origin
+# <other-branch>` would do: it would run the gate over this branch's tree, and
+# the tree-hash cache below could even skip it. A direct run (`npm run`, a
+# terminal)
 # has no ref lines on stdin and gates the checked-out branch, which is the same
 # thing.
 pushed_sha=""

@@ -130,9 +130,9 @@ export async function readCursor(
 /**
  * Write the position a reading has reached, into `file`.
  *
- * The instant is taken **here**, from the write's own clock: the caller used to
- * pass its pass's start, so a document written after a long pass said it was read
- * five minutes before it was. The write moves the account's own FileNode state,
+ * The instant is taken **here**, from the write's own clock rather than the
+ * pass's start, so a document written after a long pass says when it was read
+ * and not when the pass began. The write moves the account's own FileNode state,
  * so the state the write produced is handed back through `onState`: that is where
  * this process's reading has now reached, and the caller takes it into the
  * cursor. Without it the next pass finds our own document as a change and

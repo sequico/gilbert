@@ -31,8 +31,8 @@ export const CHAT_PAGE = 200;
  *
  * Thirty is what a reader catches up on when the panel opens: a page of a
  * conversation, not its history. Each message is one document, so the window is
- * also the number of documents opening the chat pays for -- the whole transcript
- * used to be read at once, which is what made a long chat slow to open.
+ * also the number of documents opening the chat pays for -- reading the whole
+ * transcript at once is what makes a long chat slow to open.
  */
 export const CHAT_TAIL = 30;
 

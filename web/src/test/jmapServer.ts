@@ -92,10 +92,10 @@ export interface JmapFake {
  * always present in a Changes response and are **id arrays**, not the maps a
  * `Set` answers with.
  *
- * The grab-bag default below carries a `Set`'s `created`/`updated` maps, and a
- * suite that never registers `ContactCard/changes` used to receive those for a
- * Changes call: the store then crashed reading a list of ids out of an object.
- * A fake that stands in for the server answers like one.
+ * The grab-bag default below carries a `Set`'s `created`/`updated` maps; a
+ * suite that never registers `ContactCard/changes` would receive those for a
+ * Changes call, and the store then crashes reading a list of ids out of an
+ * object. A fake that stands in for the server answers like one.
  */
 const changesResult = (call: JmapCall): Record<string, unknown> => ({
   accountId: call.args.accountId ?? "a1",

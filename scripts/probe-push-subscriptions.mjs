@@ -7,10 +7,10 @@
  * account for its own fan-out, and a deployment that was killed rather than
  * shut down left its own behind: the process that knew the subscription's id
  * died with it, and the only credential that can destroy one was that
- * process's session. Thirteen such URLs, all under this installation's own
- * callback, were still being POSTed to and answered 404 before this was
- * written (KNOWN-ISSUES). Once the fifteen are gone, every further create is
- * refused with `overquota`, and the account quietly stays on the per-tab relay.
+ * process's session. Such URLs, all under this installation's own callback,
+ * receive 404 (KNOWN-ISSUES). Once the fifteen are gone, every further create
+ * is refused with `overquota`, and the account quietly stays on the per-tab
+ * relay.
  *
  * The questions, asked the way the code asks them:
  *

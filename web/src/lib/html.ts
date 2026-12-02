@@ -337,9 +337,9 @@ export const FORBID_ATTR: readonly string[] = [
   "contenteditable",
   "draggable",
   "tabindex",
-  // Named although DOMPurify strips every `on*` handler by itself: the two the
-  // composer's own list used to carry, kept so that a policy read here does not
-  // depend on that default staying what it is.
+  // Named although DOMPurify strips every `on*` handler by itself: spelling the
+  // two out keeps a policy read here from depending on that default staying what
+  // it is.
   "onerror",
   "onload",
 ];

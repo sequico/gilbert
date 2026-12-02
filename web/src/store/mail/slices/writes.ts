@@ -449,9 +449,9 @@ export function writesSlice(
 
       /*
        * The dated entries say what they do and are taken at their word: a reader
-       * who picks *Archive to 2026/09* is asking for that date, not for where the
-       * conversation used to be. The plain Archive button is the one that returns
-       * a conversation to its folder (see `lib/archiveTarget`).
+       * who picks *Archive to 2026/09* is asking for that date, not for the
+       * folder the conversation is filed from. The plain Archive button is the
+       * one that returns a conversation to its folder (see `lib/archiveTarget`).
        */
       const targets = new Map<Id, Id[]>();
       try {

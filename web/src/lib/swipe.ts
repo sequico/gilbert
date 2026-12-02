@@ -32,9 +32,9 @@ interface SwipeContext {
    * What deleting this row would do to it, from the one rule (ADR 0013).
    *
    * Handed in rather than worked out from `role`, because the row is the only
-   * thing that knows which folders hold *this* message: the label used to be
-   * decided by the folder on screen alone, so the same gesture destroyed a
-   * message in Junk Mail under the word "Delete".
+   * thing that knows which folders hold *this* message: deciding the label from
+   * the folder on screen alone would call the gesture "Delete" in Junk Mail,
+   * where it destroys the message.
    */
   deleteEffect: DeleteEffect;
   /**

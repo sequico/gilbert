@@ -125,11 +125,10 @@ interface ScheduledState {
    * Why the queue could not be read, or `null` when it was.
    *
    * `pending` alone cannot say this: an empty map is "the server is holding
-   * nothing", and a read that failed is a different answer that used to be
-   * dressed as that one — the message view simply dropped the banner naming when
-   * a message goes out, so a scheduled message looked unscheduled for the rest
-   * of the session. This is the field the surface reads. It replaces `loaded`,
-   * which was written by four call sites and read by none.
+   * nothing", and a read that failed is a different answer. Dressing the failure
+   * as that empty map makes the message view drop the banner naming when a
+   * message goes out, so a scheduled message looks unscheduled for the rest of
+   * the session. This is the field the surface reads.
    */
   loadError: string | null;
   load(): Promise<void>;

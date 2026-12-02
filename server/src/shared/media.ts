@@ -5,11 +5,10 @@
  * boundary: it answers the blob endpoint with `Content-Disposition: inline` or
  * `attachment`, with a sandboxing CSP either way. The client asks the same
  * question for a smaller reason — navigating to a blob the server will not serve
- * inline just starts a download — and it used to spell the rule out again, by
- * hand, with a note saying to keep the two in step. A mirrored rule with a note
- * is a rule that drifts, and the two spellings had already drifted on case:
- * `IMAGE/PNG` was inline for one tier and an attachment for the other, though a
- * media type is case-insensitive and the browser reads it that way.
+ * inline just starts a download — and it asks this module rather than spelling
+ * the rule out again: a mirrored rule with a note saying to keep the two in step
+ * is a rule that drifts, and a media type is case-insensitive, so two spellings
+ * that disagree on case disagree about the same type.
  *
  * No imports, so this reaches a bundle with nothing attached.
  */

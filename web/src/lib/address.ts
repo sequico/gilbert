@@ -7,12 +7,10 @@ import { stripControls, withoutBidiControls } from "@/lib/text";
  * Whether a string is an address this product will accept.
  *
  * The shared predicate, imported rather than written out: the client and the
- * server both name an address with it, and the copy that lived here was
- * stricter in a way that lost mail. It excluded `' " , ;` from the local part,
- * so `o'brien@example.com` — an address the server accepted, stored and would
- * have delivered — was refused at the composer, the recipient chip marked
- * invalid and the send stopped. A person whose address contains an apostrophe
- * could not write to anybody.
+ * server both name an address with it, and a client-side copy that refuses one
+ * punctuation the server accepts stops a person writing to the address that
+ * carries it. The shared rule refuses `<>` and whitespace; an apostrophe, a
+ * comma, a semicolon and a quote are legal in a local part and stay accepted.
  */
 export function isValidEmail(s: string): boolean {
   return isEmailAddress(s);

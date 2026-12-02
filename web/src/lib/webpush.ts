@@ -13,7 +13,7 @@
  * service to run, and no third party beyond the browser vendor's push endpoint
  * that Web Push requires of everyone.
  *
- * Verified against the live 0.16.19 before this was written: the server
+ * Verified against the live 0.16.19: the server
  * publishes a real `applicationServerKey`, and `PushSubscription/get` answers a
  * normal user rather than refusing them.
  */

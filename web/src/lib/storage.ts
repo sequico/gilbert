@@ -18,13 +18,12 @@ const PREFIX = "gilbert:";
  *
  * Every key in this browser's storage belongs to this module: it owns the
  * prefix, the trust gate every read and write passes, and the list of what
- * survives a sign-out. A module that needs a key used to spell it out as
- * `"gilbert:pushEnabled"` and touch `localStorage` itself, which put the two
- * facts that matter in the wrong place: `KEEP_ON_SIGN_OUT` below decides by
- * **name**, so a key renamed on one side and not the other is silently dropped
- * at sign-out, and the trust gate was read as applying to `settings` and
- * `lastPlace` while the crash marks, the install banner and the
- * notifications-asked stamp were written straight through it.
+ * survives a sign-out. A module that spells a key out as `"gilbert:pushEnabled"`
+ * and touches `localStorage` itself puts the two facts that matter in the wrong
+ * place: `KEEP_ON_SIGN_OUT` below decides by **name**, so a key renamed on one
+ * side and not the other is silently dropped at sign-out, and the trust gate
+ * then applies to `settings` and `lastPlace` while the crash marks, the install
+ * banner and the notifications-asked stamp are written straight through it.
  *
  * So: a key is a name from here, and a module that holds one asks
  * `deviceKey(name)` for its storage key rather than writing the prefix out.

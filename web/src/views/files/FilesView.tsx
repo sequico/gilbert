@@ -904,11 +904,11 @@ export function FilesView({ nodeId }: { nodeId?: string }) {
       {/*
        * The bar is always there — it is what keeps the listing still.
        *
-       * It used to be drawn only with a selection, and a bar that appears out of
-       * nothing moves every row below it down by its own height: ticking one box
-       * made the listing jump under the pointer, and the second click of a
-       * two-row selection landed somewhere other than the first. So the strip
-       * stays and only its contents change: with nothing ticked it says how many
+       * A bar drawn only with a selection appears out of nothing and moves every
+       * row below it down by its own height: ticking one box makes the listing
+       * jump under the pointer, and the second click of a two-row selection
+       * lands somewhere other than the first. So the strip stays and only its
+       * contents change: with nothing ticked it says how many
        * items the folder holds, and the actions appear the moment one is ticked.
        */}
       <div className={`selection-bar ${sel.length ? "has-selection" : ""}`}>

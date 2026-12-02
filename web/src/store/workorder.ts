@@ -147,8 +147,8 @@ export const useWorkorders = create<WorkorderStore>((set, get) => {
   /*
    * Bumped when the store is emptied, so a read that started under the session
    * that has since signed out drops its answer instead of repopulating the store
-   * behind the sign-out. The rail makes a read arrive more often, which is why
-   * the guard is here rather than left to how rarely a read used to be asked for.
+   * behind the sign-out. The rail makes a read arrive more often, so the guard
+   * cannot be left to how rarely a read is asked for.
    */
   let loadEpoch = 0;
   /*
