@@ -68,10 +68,9 @@ export function resetBodyOrder(): void {
  * `emails` and `threads` hold what the list and the reading pane draw, and
  * nothing else: what the list draws is its own ids and the messages of the
  * conversations those rows belong to, what the reading pane draws is the open
- * conversation, what it is still showing while the next one loads is
- * `lastThreadEmailIds`, and a ticked row is still named by the selection
- * summary however far the window has moved past it. `keep` names whatever else
- * the caller knows is about to be on screen — the window it has just read.
+ * conversation, and a ticked row is still named by the selection summary
+ * however far the window has moved past it. `keep` names whatever else the
+ * caller knows is about to be on screen — the window it has just read.
  * Everything else belongs to a window that has moved on, and is fetched again
  * if it is ever shown.
  */
@@ -84,7 +83,6 @@ export function releaseHeld(
   // The window a running read replaced is still on screen: it is drawn until
   // that read lands, so its messages must not be released under it.
   for (const id of s.list?.previousIds ?? []) held.add(id);
-  for (const id of s.lastThreadEmailIds) held.add(id);
   for (const id of Object.keys(s.selected)) held.add(id);
   const open = s.openThreadId ? s.threads[s.openThreadId] : undefined;
   for (const id of open?.emailIds ?? []) held.add(id);

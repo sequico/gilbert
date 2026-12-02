@@ -156,23 +156,6 @@ export function ThreadView({
   }, [thread, emails, fullIds, mailboxId, messageId]);
 
   /*
-   * Keep the previous conversation on screen while a newly opened one loads:
-   * the pane must never swap to a spinner over content that was already
-   * there. The store keeps the ids of the last conversation that finished
-   * loading, and those emails are still cached, so they stand in for the
-   * moment the new one takes to arrive (stale-while-revalidate). Once the
-   * load ends, an empty thread is empty -- never the previous one.
-   */
-  const lastThreadEmailIds = useMail((s) => s.lastThreadEmailIds);
-  const shown = useMemo(() => {
-    if (messages.length) return messages;
-    if (!loading) return [];
-    return lastThreadEmailIds
-      .map((id) => emails[id])
-      .filter((e): e is Email => Boolean(e && fullIds[e.id]));
-  }, [messages, loading, lastThreadEmailIds, emails, fullIds]);
-
-  /*
    * Which messages were unread when this conversation was opened.
    *
    * Reading `$seen` directly for expansion and for the unread bar breaks on
@@ -362,7 +345,14 @@ export function ThreadView({
   }, [messages, reply, messageId]);
 
   const subject =
-    messages[0]?.subject || emails[thread?.emailIds[0] ?? ""]?.subject || "(no subject)";
+    messages[0]?.subject ||
+    emails[thread?.emailIds[0] ?? ""]?.subject ||
+    /*
+     * A conversation still on its way has no subject yet, and inventing one
+     * puts a heading over content that is only a spinner -- the reader sees
+     * the pane rename itself twice for one click.
+     */
+    (pending ? "" : t("(no subject)"));
   const rowIds = thread ? thread.emailIds.filter((id) => emails[id]) : [];
   const anyUnread = anyLacks(messages, SEEN_KEYWORD);
   const anyStarred = anyCarries(messages, STARRED_KEYWORD);
@@ -524,9 +514,11 @@ export function ThreadView({
       <div className="thread-scroll" ref={scrollRef}>
         <div className="thread-subject">
           <div className="grow">
-            <h1 className="notranslate" translate="no">
-              {subject}
-            </h1>
+            {subject && (
+              <h1 className="notranslate" translate="no">
+                {subject}
+              </h1>
+            )}
             {(threadLabels.length > 0 || threadMailboxes.length > 0) && (
               <div className="labels">
                 {threadMailboxes.map((n) => (
@@ -553,8 +545,14 @@ export function ThreadView({
             {error}
           </div>
         )}
-        {pending && !shown.length && <Spinner label={t("Loading conversation…")} />}
-        {shown.map((e) => (
+        {/*
+          This conversation and nothing else. Another conversation's messages
+          under this subject are not this one, however long its bodies take to
+          arrive -- and a long thread is where that wait shows -- so the wait
+          is a spinner rather than mail borrowed from the row opened before.
+        */}
+        {pending && !messages.length && <Spinner label={t("Loading conversation…")} />}
+        {messages.map((e) => (
           <MessageView
             key={e.id}
             email={e}

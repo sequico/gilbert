@@ -51,7 +51,6 @@ beforeEach(() => {
     selected: {},
     labelCounts: {},
     loadingThreads: {},
-    lastThreadEmailIds: [],
     lastSeenInboxEmailIds: null,
     openThreadId: null,
   });
@@ -74,7 +73,6 @@ describe("what a switch to another account drops", () => {
       openThreadId: "th-old",
       labelCounts: { $label1: { total: 3, unread: 1 } },
       loadingThreads: { "th-old": true },
-      lastThreadEmailIds: ["e-old"],
       emails: { "e-old": { id: "e-old" } as never },
       threads: { "th-old": { id: "th-old" } as never },
       selected: { "e-old": true },
@@ -87,7 +85,6 @@ describe("what a switch to another account drops", () => {
     expect(s.openThreadId).toBeNull();
     expect(s.labelCounts).toEqual({});
     expect(s.loadingThreads).toEqual({});
-    expect(s.lastThreadEmailIds).toEqual([]);
     expect(s.emails).toEqual({});
     expect(s.threads).toEqual({});
     expect(s.selected).toEqual({});

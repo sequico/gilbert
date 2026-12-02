@@ -468,9 +468,6 @@ export function listingSlice(
             fullIds: nextFull,
             threads: { ...s.threads, [threadId]: thread },
             loadingThreads: rest,
-            // The ids of the last conversation that finished loading: the pane
-            // keeps showing them while a newly opened one is still loading.
-            lastThreadEmailIds: thread.emailIds,
           };
         });
         /*

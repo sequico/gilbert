@@ -212,7 +212,6 @@ describe("messages the list has moved past are let go of", () => {
       } as never,
       list: listOf(["e0"]),
       openThreadId: "t2",
-      lastThreadEmailIds: [],
     });
     vi.spyOn(client, "chain").mockResolvedValue(
       new Map([
@@ -256,7 +255,6 @@ describe("messages the list has moved past are let go of", () => {
       list: listOf([]),
       selected: { e1: true },
       openThreadId: null,
-      lastThreadEmailIds: [],
     });
     vi.spyOn(client, "chain").mockResolvedValue(
       new Map([
@@ -295,7 +293,6 @@ describe("messages the list has moved past are let go of", () => {
       list: listOf(["e2"]),
       selected: {},
       openThreadId: null,
-      lastThreadEmailIds: [],
     });
     vi.spyOn(client, "chain").mockResolvedValue(
       new Map([

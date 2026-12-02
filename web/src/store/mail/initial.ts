@@ -30,6 +30,5 @@ export const EMPTY_MAIL_STATE = {
   anchorId: null,
   loadingThreads: {},
   lastSeenInboxEmailIds: null,
-  lastThreadEmailIds: [],
   openThreadId: null,
 } satisfies Partial<MailState>;

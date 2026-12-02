@@ -216,8 +216,6 @@ export interface MailState {
   anchorId: Id | null;
   loadingThreads: Record<Id, true>;
   lastSeenInboxEmailIds: Id[] | null;
-  /** Ids of the last conversation that finished loading (for the reading pane). */
-  lastThreadEmailIds: Id[];
   openThreadId: Id | null;
   setOpenThread(id: Id | null): void;
 
