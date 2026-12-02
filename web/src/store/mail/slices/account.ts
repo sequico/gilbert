@@ -6,6 +6,7 @@ import { type MailAccountInfo, mailAccountCandidates } from "@/lib/mailAccounts"
 import { useSession } from "../../session";
 import { resetBodyOrder } from "../bodies";
 import { rememberedMailAccount } from "../folders";
+import { EMPTY_MAIL_STATE } from "../initial";
 import { adoptMailboxes } from "../mailboxes";
 import type { MailGet, MailSet, MailState } from "../types";
 import { MAILBOX_PROPS } from "../types";
@@ -81,32 +82,14 @@ export function accountSlice(
               accountTrees: get().accountTrees,
             }
           : { ownAccountId: null, mailAccounts: [], accountTrees: {} }),
+        /*
+         * Everything the account on screen owned: its mailboxes, the mail held
+         * in full, its labels and conversations. Kept, they would be read
+         * against the folders of the new account.
+         */
+        ...EMPTY_MAIL_STATE,
         mailboxes: cachedTree ?? {},
-        mailboxState: null,
         mailboxesLoaded: Boolean(cachedTree),
-        emails: {},
-        fullIds: {},
-        emailState: null,
-        threads: {},
-        identities: [],
-        identitiesByAccount: {},
-        assignmentByAccount: {},
-        quotas: [],
-        quotaAccountId: null,
-        vacation: null,
-        vacationError: null,
-        list: null,
-        selected: {},
-        selectedAll: false,
-        anchorId: null,
-        lastSeenInboxEmailIds: null,
-        /* The rest names objects of the account that was on screen: ids of its
-         own, a label count from its folders, a conversation, a thread. Kept,
-         they would be read against the folders of the new account. */
-        labelCounts: {},
-        loadingThreads: {},
-        lastThreadEmailIds: [],
-        openThreadId: null,
       });
     },
 

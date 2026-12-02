@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { mailAccountCandidates } from "@/lib/mailAccounts";
 import { useSession } from "../session";
+import { EMPTY_MAIL_STATE } from "./initial";
 import { accountSlice } from "./slices/account";
 import { changesSlice } from "./slices/changes";
 import { identitiesSlice } from "./slices/identities";
@@ -17,29 +18,7 @@ export const useMail = create<MailState>((set, get) => ({
   ownAccountId: null,
   mailAccounts: [],
   accountTrees: {},
-  mailboxes: {},
-  mailboxState: null,
-  mailboxesLoaded: false,
-  emails: {},
-  fullIds: {},
-  emailState: null,
-  threads: {},
-  identities: [],
-  identitiesByAccount: {},
-  assignmentByAccount: {},
-  quotas: [],
-  quotaAccountId: null,
-  vacation: null,
-  vacationError: null,
-  list: null,
-  selected: {},
-  labelCounts: {},
-  selectedAll: false,
-  anchorId: null,
-  loadingThreads: {},
-  lastSeenInboxEmailIds: null,
-  lastThreadEmailIds: [],
-  openThreadId: null,
+  ...EMPTY_MAIL_STATE,
 
   ...accountSlice(set, get),
   ...mailboxesSlice(set, get),
