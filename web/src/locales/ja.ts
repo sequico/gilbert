@@ -1135,6 +1135,8 @@ export const catalog: Catalog = {
     "Agenda from {date}": "{date}からの予定",
     "Search events": "予定を検索",
     Upcoming: "今後",
+    Past: "過去",
+    "Could not read what is selected: {error}": "選択内容を読み取れませんでした: {error}",
     "Results for “{query}”": "「{query}」の結果",
     "No matching events": "一致する予定はありません",
     "Nothing in your calendars matches “{query}”.":

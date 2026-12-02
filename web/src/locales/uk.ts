@@ -332,6 +332,8 @@ export const catalog: Catalog = {
     "Nothing scheduled": "Нічого не заплановано",
     "Search events": "Пошук подій",
     Upcoming: "Найближчі",
+    Past: "Минуле",
+    "Could not read what is selected: {error}": "Не вдалося прочитати вибране: {error}",
     "Results for “{query}”": "Результати для «{query}»",
     "No matching events": "Немає відповідних подій",
     "Nothing in your calendars matches “{query}”.":

@@ -1143,6 +1143,9 @@ export const catalog: Catalog = {
     "Agenda from {date}": "Agenda à partir du {date}",
     "Search events": "Rechercher des événements",
     Upcoming: "À venir",
+    Past: "Passé",
+    "Could not read what is selected: {error}":
+      "Impossible de lire la sélection : {error}",
     "Results for “{query}”": "Résultats pour « {query} »",
     "No matching events": "Aucun événement correspondant",
     "Nothing in your calendars matches “{query}”.":

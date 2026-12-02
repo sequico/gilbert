@@ -337,6 +337,9 @@ export const catalog: Catalog = {
     "Nothing scheduled": "Nada programado",
     "Search events": "Buscar eventos",
     Upcoming: "Próximos",
+    Past: "Pasado",
+    "Could not read what is selected: {error}":
+      "No se pudo leer lo seleccionado: {error}",
     "Results for “{query}”": "Resultados de «{query}»",
     "No matching events": "Ningún evento coincide",
     "Nothing in your calendars matches “{query}”.":

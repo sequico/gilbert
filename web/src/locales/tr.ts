@@ -254,6 +254,8 @@ export const catalog: Catalog = {
     "Agenda from {date}": "{date} tarihinden itibaren gündem",
     "Search events": "Etkinlik ara",
     Upcoming: "Yaklaşan",
+    Past: "Geçmiş",
+    "Could not read what is selected: {error}": "Seçilen okunamadı: {error}",
     "Results for “{query}”": "“{query}” için sonuçlar",
     "No matching events": "Eşleşen etkinlik yok",
     "Nothing in your calendars matches “{query}”.":

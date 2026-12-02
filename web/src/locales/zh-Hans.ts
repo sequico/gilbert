@@ -1114,6 +1114,8 @@ export const catalog: Catalog = {
     "Agenda from {date}": "从 {date} 起的日程",
     "Search events": "搜索事件",
     Upcoming: "即将到来",
+    Past: "过去",
+    "Could not read what is selected: {error}": "无法读取所选内容：{error}",
     "Results for “{query}”": "“{query}”的结果",
     "No matching events": "没有匹配的事件",
     "Nothing in your calendars matches “{query}”.":

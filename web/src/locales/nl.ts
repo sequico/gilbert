@@ -329,6 +329,8 @@ export const catalog: Catalog = {
     "Nothing scheduled": "Niets gepland",
     "Search events": "Gebeurtenissen zoeken",
     Upcoming: "Aankomend",
+    Past: "Verleden",
+    "Could not read what is selected: {error}": "Kon de selectie niet lezen: {error}",
     "Results for “{query}”": "Resultaten voor ‘{query}’",
     "No matching events": "Geen overeenkomende gebeurtenissen",
     "Nothing in your calendars matches “{query}”.":
