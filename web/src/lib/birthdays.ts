@@ -30,6 +30,9 @@ export const BIRTHDAY_ID_PREFIX = "gilbert-birthday:";
 /** The virtual calendar's id. Not a JMAP id, and deliberately unlike one. */
 export const BIRTHDAY_CALENDAR_ID = "gilbert-birthdays";
 
+/** The virtual calendar's colour, shared by its sidebar row and its events. */
+export const BIRTHDAY_CALENDAR_COLOR = "#e0a33e";
+
 export function isBirthdayEvent(id: string | null | undefined): boolean {
   return Boolean(id?.startsWith(BIRTHDAY_ID_PREFIX));
 }

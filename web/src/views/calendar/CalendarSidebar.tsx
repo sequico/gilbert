@@ -20,7 +20,7 @@ import {
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { Calendar, Id } from "@/jmap/types";
-import { BIRTHDAY_CALENDAR_ID } from "@/lib/birthdays";
+import { BIRTHDAY_CALENDAR_COLOR, BIRTHDAY_CALENDAR_ID } from "@/lib/birthdays";
 import { CALENDAR_COLORS, DEFAULT_CALENDAR_COLOR } from "@/lib/calendarColors";
 import {
   addDays,
@@ -397,7 +397,10 @@ export function CalendarSidebar() {
         >
           <span
             className="cal-color"
-            style={{ background: "#e0a33e", borderColor: "#e0a33e" }}
+            style={{
+              background: BIRTHDAY_CALENDAR_COLOR,
+              borderColor: BIRTHDAY_CALENDAR_COLOR,
+            }}
           />
           <span className="cal-name">{t("Birthdays")}</span>
         </div>

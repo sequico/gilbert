@@ -16,6 +16,7 @@ import type {
   SetResponse,
 } from "@/jmap/types";
 import {
+  BIRTHDAY_CALENDAR_COLOR,
   BIRTHDAY_CALENDAR_ID,
   type Birthday,
   birthdaysInRange,
@@ -326,7 +327,7 @@ function birthdayCalendar(): Calendar {
   return {
     id: BIRTHDAY_CALENDAR_ID,
     name: t("Birthdays"),
-    color: "#e0a33e",
+    color: BIRTHDAY_CALENDAR_COLOR,
     isSubscribed: true,
     isVisible: true,
     myRights: READ_ONLY_RIGHTS,
