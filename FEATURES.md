@@ -1040,8 +1040,9 @@ running workorder.
 
 # Workorders
 
-A **workorder** gathers, by reference, the folders, files and KB pages a job of
-work belongs to, and carries a checklist. It opens from a **factory icon** in the
+A **workorder** carries a checklist and, in its documents, the references to the
+folders, files and KB pages a job of work belongs to; the panel that would gather
+them is a placeholder (ADR 0036). It opens from a **factory icon** in the
 top bar beside chat, into a large panel: the list of workorders and the open one
 stay in the panel while the rest of the app is used beside it (ADR 0024).
 
@@ -1059,7 +1060,8 @@ The list is on the left, opening on **All** and narrowable to **Running**,
 **Completed**, **Cancelled** and **Replaced**, and the open
 workorder is on the right: the checklist template and revision it instantiates
 named in its head, its checklists (the global one and each group's part side by
-side when there is room), and the folders, files and pages it gathers. Opening
+side when there is room), and its **References** card, which says *To be
+implemented* until the gatherer is built (ADR 0036). Opening
 the panel re-reads the list — the newest roots of the registry, a page rather
 than all of them — and a **refresh** re-reads it besides; while the panel
 is open, a **FileNode change** for an account the reader's groups own re-reads it
@@ -1102,10 +1104,12 @@ what it waited on.
 
 ## References, not copies
 
-Everything gathered is a reference — a folder, a file or a KB page — never a copy
-and never a marker planted in a folder. A folder can belong to several workorders;
-renaming or moving a target breaks nothing, because the reference is by id. A
-target gone or out of reach resolves as **not available**.
+In the documents, everything gathered is a reference — a folder, a file or a KB
+page — never a copy and never a marker planted in a folder. A folder can belong to
+several workorders; renaming or moving a target breaks nothing, because the
+reference is by id. A target gone or out of reach resolves as **not available**.
+The panel gathers none yet: its **References** card is a placeholder, and no
+surface writes or lists the vocabulary (ADR 0036).
 
 ## States, and closing
 
@@ -1125,9 +1129,10 @@ act that names somebody.
 
 ## Who can do what
 
-An administrator creates a workorder, closes it, replaces it and edits its
-references; the agent lists and reads the workorders it holds a part of and
-settles a step as the agent, and it neither creates nor closes one.
+An administrator creates a workorder, closes it and replaces it; the reference
+vocabulary is in the tree, and no surface writes or lists one yet (ADR 0036).
+The agent lists and reads the workorders it holds a part of and settles a step
+as the agent, and it neither creates nor closes one.
 
 **Whoever may see a part checks it, and the check carries their name.** No role is
 asked for on this surface: the global checklist's readers check its steps, a
