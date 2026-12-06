@@ -334,7 +334,7 @@ is, not what a user sees.
   arrives as one mail per item is one run per mail, and folding a burst into one
   case is a group's own choice (`ROADMAP.md`). A case keeps its scratchpad
   under the agent's own bookkeeping. A folder that appears is not a document and a
-  removal with no known path wakes nothing. The plan turn is shown the questions
+  removal with no known path wakes nothing. The choosing turn is shown the questions
   the group already has open, and `say` with `ask` does not post a duplicate: a
   question is asked once. A page's transcription is remembered by the content
   of its bytes, and an identifier the model cannot read is transcribed as

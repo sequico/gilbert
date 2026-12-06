@@ -504,8 +504,9 @@ sends a verification only for the **newest** unverified subscription of an
 account, which is the same fact read from the other side;
 <!-- owed: degraded-statechange-type -->
 5. **which type a degraded `StateChange` carries** when a delivery lands in an
-account the subscription serves and no `emailPush` entry describes — which today
-is every group mailbox. The bitmap decides what a subscription is sent, so if
+account the subscription serves and no `emailPush` entry describes — a mailbox
+the briefing does not name, a group's own among them. The bitmap decides what a
+subscription is sent, so if
 that state change names `Email` rather than `EmailDelivery` then a subscription
 asking for `EmailDelivery` alone is sent **nothing** for a group delivery, and
 the delivery stops arriving at all — not as a nameless notice, which is what a

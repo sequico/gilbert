@@ -9,8 +9,8 @@ and the **interval it is true for** — whose shape, parser and the
 **selection** a call carries are `server/src/shared/memory.ts`; where the entity
 and the fact documents live, how the store is read and the writes are
 `server/src/agent/memory.ts`, writing both as `memory/<id>.json` under the
-**Master's** own app folder, one memory for the
-installation (ADR 0038 states the model: entities with a normalized name and
+**Master's** own app folder, one memory for the installation (ADR 0038 states
+the model: entities with a normalized name and
 explicit aliases, typed relations, a fact closed by the one that contradicts it,
 retrieval by exact subject then similarity then recency with relations one hop,
 the pass's TTL, and the "since when" read). Both turns are handed the selection —

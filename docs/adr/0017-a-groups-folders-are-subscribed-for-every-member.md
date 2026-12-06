@@ -146,9 +146,8 @@ the way the other probes are.
   reader because the tree they are looking at is whole regardless.
 - **A group's folders become subscribed for every member whose client reads the
   tree.** Until a member's client reads the tree once, their record stays as the
-  server left it; a member who never opens Gilbert still cannot read the group
-  from another client. The rule reaches every member whose client reads the tree,
-  which is what a client-side rule can do.
+  server left it, and a member who never opens Gilbert still cannot read the group
+  from another client — which is what a client-side rule can do.
 - **`isSubscribed: false` cannot mean "deliberately hidden" in a group** — the
   control is not offered there. If a per-member hide is ever wanted inside a
   group, this record is what has to change with it: the reconciler would undo

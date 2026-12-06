@@ -78,7 +78,7 @@ them would crowd the list a turn reads.
 **Only documents are changes.** A folder that appears is not a delivery, and a
 removal whose path is no longer known is not actionable: neither wakes an agent.
 
-**A question is asked once.** The plan turn is shown the questions the group
+**A question is asked once.** The choosing turn is shown the questions the group
 already has open, from the runs parked on a person, and `say` with `ask` refuses to
 post a question an open run already waits on: it answers with the open
 question's message, and the run that would have asked continues.

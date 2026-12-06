@@ -386,7 +386,7 @@ yet, see [ROADMAP.md](ROADMAP.md).
     serves every account its principal is a member of**, registering a verified row
     for each id in the token's `member_ids()` (the account plus its
     `member_group_ids`), so a group member is woken by the group's mail regardless
-    — which is why the per-account payload ADR 0014 owes is a map in one row.
+    — which is why the per-account payload is a map in one row (ADR 0014).
   - **One delivery is two pushes** (same source): the storage transaction that
     writes a message broadcasts a `StateChange`
     (`crates/common/src/storage/transaction.rs`) and the delivery broadcasts an
@@ -396,8 +396,9 @@ yet, see [ROADMAP.md](ROADMAP.md).
     arrive twice; asking for `EmailDelivery` removes that noise at the source (the
     bitmap admits no `Email` state change, and the reader's own delivery arrives as
     the `EmailPush` naming its sender). **What a delivery to a group mailbox does
-    is owed**: it is degraded to a plain state change there and nothing read says
-    which type it wears. A state change that arrives is answered from the mailbox
+    when the briefing names no Inbox for it is owed**: the server degrades a
+    payload it cannot build to a plain state change, and nothing read says which
+    type that state change wears. A state change that arrives is answered from the mailbox
     itself — the worker reads that account's Inbox back and names the sender and
     the subject — so the cost of the wrong answer is the wake-up, not the wording:
     if the state change does not name `EmailDelivery`, the bitmap filters it out

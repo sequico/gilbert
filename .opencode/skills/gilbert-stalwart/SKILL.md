@@ -37,8 +37,8 @@ account data.
   synthetic id and `null` otherwise; `recurrenceRule` and `recurrenceOverrides`
   named on a synthetic id answer `null` rather than being absent;
   `useDefaultAlerts` is the reader's own and reads `false` until set; and an
-  empty `properties` list returns `id` alone, where it used to mean
-  "everything". The dated comments elsewhere still name whatever release *they*
+  empty `properties` list returns `id` alone, not every property. The dated
+  comments elsewhere still name whatever release *they*
   ran against.
 - **1.2 compiles a person's server-side rules and away reply into a read-only
   Sieve script named `managed`** (document id 0). It runs only while it is the

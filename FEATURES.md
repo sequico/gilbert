@@ -545,7 +545,7 @@ so a restart
 resumes the same drop, and the instant the drop opened is part of the run's key,
 so a later drop in the same folder is a run of its own. A folder that appears is
 not a document and a removal whose path is unknown wakes nothing. A question is
-asked once: the plan turn is shown the questions the group already has open, and
+asked once: the choosing turn is shown the questions the group already has open, and
 a `say` with the `ask` action answers with the open question's message instead
 of posting a second copy. A page's transcription is remembered by the content of its
 bytes for the life of the process (a bounded map, `IMAGE_READS_MAX`), so the same scan
@@ -946,7 +946,7 @@ directory.
 
 A knowledge base lives inside Gilbert, in the account it belongs to: the company's
 policies and procedures and the checklist templates a job of work starts from. It
-is the **fifth** module, **KB**, beside Mail, Calendar, Contacts and Files — its
+is its own module, **KB**, beside Mail, Calendar, Contacts, Files and Outbound — its
 own surface, not a folder of Files — and it is for people and agents alike. Every
 page is kept in the mail store (ADR 0020).
 

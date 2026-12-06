@@ -18,13 +18,13 @@ places for it.
 A system script belongs to **gilbertstalwart** by the block's own definition
 in `README.md`: "the server's own configuration and system scripts, written
 through its management API." That door is JMAP registry objects
-(`README.md`, "A Stalwart 1.0 or newer server"), and a system Sieve script is
-one such object.
+(the server line is under *Requirements* in `README.md`), and a system Sieve
+script is one such object.
 
 ## The object and the write door
 
-Stalwart holds a system
-script as `SieveSystemScript { name, description, isActive, contents }`
+Stalwart holds a system script as
+`SieveSystemScript { name, description, isActive, contents }`
 (`crates/registry/src/schema/structs.rs`), reachable over JMAP as
 `x:SieveSystemScript/get` and `/set` — the same `x:{Object}/{method}` shape
 Gilbert already speaks for `x:AppPassword`, `x:AccountPassword` and
