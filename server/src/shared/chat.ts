@@ -160,7 +160,7 @@ export function isChatMessageDoc(x: unknown): x is ChatMessageDoc {
 const REF_KINDS = new Set(["thread", "file", "contact", "event"]);
 
 /** Whether a value is a reference this build can draw and follow. */
-export function isChatRef(x: unknown): x is ChatRef {
+function isChatRef(x: unknown): x is ChatRef {
   if (!isRecord(x)) return false;
   const ref = x as Record<string, unknown>;
   if (typeof ref.kind !== "string" || !REF_KINDS.has(ref.kind)) return false;

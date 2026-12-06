@@ -65,7 +65,7 @@ export function writeSurfacesOf(areas: readonly AreaName[]): SurfaceMatrix {
 }
 
 /** Whether a name is one of the areas. */
-export function isAreaName(name: string): name is AreaName {
+function isAreaName(name: string): name is AreaName {
   return (AREA_NAMES as readonly string[]).includes(name);
 }
 

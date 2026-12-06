@@ -73,7 +73,7 @@ export function cardCallsPath(cardUid: string): string {
 /** A campaign runs for a window and then is closed; closing is a state. */
 export type CampaignState = "running" | "closed";
 
-export function isCampaignState(value: unknown): value is CampaignState {
+function isCampaignState(value: unknown): value is CampaignState {
   return value === "running" || value === "closed";
 }
 
@@ -119,7 +119,7 @@ export interface CampaignDoc {
 /** A row's own state: open until its call settles it. */
 export type RowState = "open" | "done";
 
-export function isRowState(value: unknown): value is RowState {
+function isRowState(value: unknown): value is RowState {
   return value === "open" || value === "done";
 }
 

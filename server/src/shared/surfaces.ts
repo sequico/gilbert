@@ -64,7 +64,7 @@ export interface SurfaceMatrix {
 }
 
 /** Whether a value is a mode a surface can have. */
-export function isSurfaceMode(x: unknown): x is SurfaceMode {
+function isSurfaceMode(x: unknown): x is SurfaceMode {
   return x === "off" || x === "watch" || x === "ondemand";
 }
 

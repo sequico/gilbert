@@ -212,7 +212,7 @@ export function isWorkorderTemplateRef(x: unknown): x is WorkorderTemplateRef {
   );
 }
 
-export function isWorkorderStep(x: unknown): x is WorkorderStep {
+function isWorkorderStep(x: unknown): x is WorkorderStep {
   if (!isRecord(x)) return false;
   if (typeof x.path !== "string") return false;
   if (!isWorkorderStepState(x.state)) return false;

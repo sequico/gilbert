@@ -201,7 +201,7 @@ export const ENTITY_KINDS = [
 export type EntityKind = (typeof ENTITY_KINDS)[number];
 
 /** Whether a name is a kind an entity may be. */
-export function isEntityKind(x: unknown): x is EntityKind {
+function isEntityKind(x: unknown): x is EntityKind {
   return typeof x === "string" && (ENTITY_KINDS as readonly string[]).includes(x);
 }
 
