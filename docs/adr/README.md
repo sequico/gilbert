@@ -210,6 +210,7 @@ is, not what a user sees.
   app folder; nothing is copied and no marker is planted in a work folder. The
   Master does every read and write. A checklist instantiates a KB template in
   force (ADR 0020) and materialises its applicable steps by path (ADR 0026).
+  **Built, except the References card, which is a placeholder (ADR 0036).**
 - **0025 — The composer's editor is Squire.** Every surface
   that composes rich HTML — the message composer, templates and identity
   signatures — is driven by Squire (`squire-rte`, MIT), the editor built for

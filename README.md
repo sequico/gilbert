@@ -194,8 +194,9 @@ the boundary, is [ADR 0002](docs/adr/0002-upstream-contribution-model.md).
   draft, an administrator's approval and every issued revision kept; checklist
   templates authored with a **checklist builder** — a choice that holds
   throughout, sections that differ by it, a section that loops per item and a
-  section assigned to a group, not markup; and workorders that gather the
-  folders, files and pages of one job with a checklist bound to a KB template.
+  section assigned to a group, not markup; and workorders that carry a
+  checklist bound to a KB template, with the reference vocabulary in place and
+  its gatherer still a placeholder (ADR 0036).
 - **A mail client you would keep anyway.** Three-pane and keyboard-driven, with
   conversations, labels, search grammar, undo send, scheduled send, read
   receipts, S/MIME signature checking, calendars with invitations and free/busy,

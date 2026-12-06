@@ -2,7 +2,7 @@
 
 Status: Accepted
 
-Implementation: Built. The shape, its validators and the wire views are one
+Implementation: Built, except the reference gatherer. The shape, its validators and the wire views are one
 definition (`server/src/shared/workorder.ts`); the Master-owned door and its
 `/api/workorders` routes are `server/src/workorderAdmin.ts` and
 `server/src/routes/workorder.ts`, with the boot ensure in `server/src/index.ts`;
@@ -26,6 +26,8 @@ the step `gilbert-agent` — the agent, which is not a person
 (`server/src/agent/tools.ts`, `workorder.settle`). The panel reads that
 signature as what it is: a step the agent settled says "Set by the agent on …"
 (`web/src/lib/workorderStamp.ts`), never the stored value as somebody's name.
+The **References** card is a placeholder, and no surface writes or lists the
+reference vocabulary yet; ADR 0036 carries that debt.
 
 ## Context
 
