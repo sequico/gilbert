@@ -60,8 +60,8 @@ that write does.**
   (`web/src/lib/groupSubscriptions.ts`), never from the surfaces that draw a
   tree. The three reads that exist — the probe that discovers which accounts are
   group mailboxes, an account's tree re-read on its own change beat, and the
-  active account's tree — had been assembling the same map three times, and
-  they now share the builder, the cache write and the reconcile with it.
+  active account's tree — share the builder, the cache write and the reconcile
+  with it.
 - **Whose tree it is, is asked of the session.** The rule reads
   `isOwnMailAccount`, which the session answers at any moment, rather than the
   group classifier, which answers "group" only once the account probe has listed
@@ -69,7 +69,7 @@ that write does.**
   offer group-owned creation — but a tree drawn on it fails closed for the whole
   window a boot sits in, and failing closed here means a member's group tree,
   whose folders arrive unsubscribed, drawn down to Inbox alone. The active
-  tree, the sections below it and the folder menu now ask one question the same
+  tree, the sections below it and the folder menu ask one question the same
   way (ADR 0013 makes the same move for the same reason: an account nobody has
   classified yet is not the reader's own).
 - **Never the reader's own mailbox.** Their own tree keeps its subscriptions,
@@ -144,11 +144,11 @@ the way the other probes are.
   per folder per member that lacks the subscription. It is bounded by the
   folders that exist, it is idempotent, and a failure is not shown to the
   reader because the tree they are looking at is whole regardless.
-- **A group's folders become subscribed for every member who has opened this
-  client since the change.** Until a member's client reads the tree once, their
-  record stays as the server left it; a member who never opens Gilbert still
-  cannot read the group from another client. The rule reaches every member whose
-  client reads the tree, which is what a client-side rule can do.
+- **A group's folders become subscribed for every member whose client reads the
+  tree.** Until a member's client reads the tree once, their record stays as the
+  server left it; a member who never opens Gilbert still cannot read the group
+  from another client. The rule reaches every member whose client reads the tree,
+  which is what a client-side rule can do.
 - **`isSubscribed: false` cannot mean "deliberately hidden" in a group** — the
   control is not offered there. If a per-member hide is ever wanted inside a
   group, this record is what has to change with it: the reconciler would undo
@@ -158,8 +158,8 @@ the way the other probes are.
   answered and whatever the probe answers later. A probe that fails leaves the
   tree whole rather than half-drawn.
 - **One adoption, three readers**: the probe, the change beat and the active
-  tree can no longer disagree about what a mailbox tree is, and the reconcile
-  cannot be reached by two of them and forgotten in the third.
+  tree cannot disagree about what a mailbox tree is, and the reconcile cannot be
+  reached by two of them and forgotten in the third.
 
 ## References
 

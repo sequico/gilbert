@@ -126,10 +126,9 @@ is, not what a user sees.
 - **0014 — What notifies a closed Gilbert: the permission door, every mailbox, and chat.** A push subscription belongs to the
   principal that registered it and is served for every account that principal is
   a **member** of, so one row covers the reader's own mailbox and each of their
-  groups — the group's mail already wakes a closed client today, as a
-  notification that names nothing, and what it is owed is the per-account
-  `emailPush` payload that names the sender, the subject and the mailbox it
-  landed in. Chat rides the one vocabulary Stalwart has for a file: `FileNode`
+  groups — the group's mail already wakes a closed client, and the per-account
+  `emailPush` payload names the sender, the subject and the mailbox it landed
+  in. Chat rides the one vocabulary Stalwart has for a file: `FileNode`
   in the row's `types` wakes the service worker, which reads the message the
   app's watermark says it has not seen and stays quiet for its own. The
   notification permission is asked for in the reader's own gesture, iOS is
@@ -287,12 +286,13 @@ is, not what a user sees.
   ends done, blocked on a person, stopped by a guardrail (`stopped`), stopped by a
   person (`cancelled`), or `refused` — written down. There is no
   separate audit ledger, and a person can read a run and undo by hand what can be
-  undone. **Built** — the run document is `server/src/shared/run.ts`, addressed by
+  undone. **Partly built** — the run document is `server/src/shared/run.ts`, addressed by
   `server/src/agent/runs.ts`, the plan's order and conditions are worked out by
   `server/src/agent/loop.ts`, and an installation administrator reads a group's
-  runs from Administration → Agent, where the record is drawn as it is stored and
+  runs from Administration → AI Agents, where the record is drawn as it is stored and
   a document this build cannot read is said rather than guessed at
   (`server/src/routes/agent.ts`, `web/src/views/admin/agents/GroupRuns.tsx`).
+  What it still owes is named in `ROADMAP.md`.
 - **0031 — A group's engagement is a rule in prose.** **Superseded by 0038**,
   which carries the group's one instruction and the areas it works.
 - **0032 — One agent per installation, held by a claim.** One
@@ -313,7 +313,7 @@ is, not what a user sees.
   subjects with their nearest links, plus the group's standing set, inside a
   ceiling — and what was recalled is written into the run's record (ADR 0030). The
   agent writes facts as it works, within the authority classes; an installation
-  administrator reads, corrects and removes them from Administration → Agent, and
+  administrator reads, corrects and removes them from Administration → AI Agents, and
   **a person's fact is in force** — what the agent concludes against one it
   proposes, never overwrites. **Built**: the sheet and its selection are
   `server/src/shared/memory.ts`, the store, the agent's write and a person's
@@ -330,9 +330,10 @@ is, not what a user sees.
   landing in a folder is queued against that folder in the group's own app
   folder and answered once — one decision, one run, one report — when the folder
   has been quiet for five minutes or the drop is twenty minutes old, with the
-  whole pack in the prompt. A message is queued against its sender the same way,
-  and a case keeps its scratchpad under the agent's own bookkeeping. A folder
-  that appears is not a document and a
+  whole pack in the prompt. A drop of mail is not folded: a delivery that
+  arrives as one mail per item is one run per mail, and folding a burst into one
+  case is a group's own choice (`ROADMAP.md`). A case keeps its scratchpad
+  under the agent's own bookkeeping. A folder that appears is not a document and a
   removal with no known path wakes nothing. The plan turn is shown the questions
   the group already has open, and `say` with `ask` does not post a duplicate: a
   question is asked once. A page's transcription is remembered by the content
@@ -340,7 +341,7 @@ is, not what a user sees.
   `(unclear)`. The decision turn's calls are counted on the run it opens, a
   run's end is stamped when it ends, and the Work panel labels the steps a run
   spent and the plan entries that failed as the two tallies they are.
-  **Built** (`server/src/agent/queue.ts`, `changes.ts`, `events.ts`, `model.ts`,
+  **Partly built** (`server/src/agent/queue.ts`, `changes.ts`, `events.ts`, `model.ts`,
   `tools/chat.ts`, `web/src/views/admin/agents/AgentOverview.tsx`).
 - **0035 — Ask Gilbert from a selection.** A file or a message selected in a
   group's Files or mail is sent to the agent as a chat draft: the context menu

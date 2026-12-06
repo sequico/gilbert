@@ -3,7 +3,8 @@
 Status: Accepted
 
 Implementation: Built. The five classes and the guard that asks
-them — `ToolAuthority`, `authorityNeeded` and `mayRun` in
+them — `ToolAuthority` and `authorityNeeded` in
+`server/src/agent/tools/define.ts`, and `mayRun` in
 `server/src/agent/tools.ts` — are built, and an authorisation names the act it is
 for (`RunAuthorityAct`), so a class alone answers for no act. **A person's word arrives in the conversation**: the sentence that answers a
 run's question is read once (`readAnswerAuthority`, `server/src/agent/model.ts`)

@@ -7,7 +7,7 @@ conversation already lives in (`filedFolderOf`); `archive` in
 `web/src/store/mail/` reads the thread's messages (`threadMessagesFor` —
 `Thread/get`, then `Email/get` for the ones the page is not showing) and moves
 the selection through one shared `moveToDestinations`, which is also what
-`archiveByDate` now uses, so a selection that splits across destinations is
+`archiveByDate` uses, so a selection that splits across destinations is
 reported once, with one Undo. The invariants are pinned in
 `web/src/lib/__tests__/archiveTarget.test.ts` and
 `web/src/store/__tests__/archive-returns-to-its-folder.test.ts`.
@@ -40,7 +40,7 @@ Three facts about the product decide what there is to build on.
   account must touch that account's copy and read nothing from the other.
 - **The dated entries are an explicit instruction.** `Archive to 2026`,
   `Archive to 2026/09` say where they put the mail, and a reader who picks one
-  is asking for a date rather than for where the conversation used to be.
+  is asking for a date rather than for where the conversation is filed.
 
 ## Decision
 
@@ -86,9 +86,9 @@ the answer is read from there in one call.
 ### Rejected — applying it to the dated entries too
 
 `Archive to 2026/09` is a statement about where the message goes. Silently
-sending a conversation somewhere else because it used to be filed there would
-make the entry's own words false, and the reader who wants the old folder has
-the plain Archive button, which now does exactly that.
+sending a conversation somewhere else because it is filed there would make the
+entry's own words false, and the reader who wants the filed folder has the plain
+Archive button, which does exactly that.
 
 ## Consequences
 

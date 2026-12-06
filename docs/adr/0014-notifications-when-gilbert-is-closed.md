@@ -11,7 +11,7 @@ them — and the surface composes the sentence from that code
 switch is on and the browser has not answered (`shouldAskForNotifications`,
 `web/src/App.tsx`). The noise half is built:
 the subscription names `EmailDelivery` rather than `Email`, so a read or a move
-no longer arrives as mail, the payload asks for `id` and `threadId`, which is
+does not arrive as mail, the payload asks for `id` and `threadId`, which is
 what lets a notification be tagged and carry its actions, and the worker stays
 quiet while a focused window of this app is on screen — all three pinned by
 `web/src/lib/__tests__/swPushRules.test.ts` and the payload's own assertions.
@@ -298,13 +298,12 @@ below.
 
 ### The briefing the worker reads grows with it
 
-The facts a tab writes for the worker (a cache entry, not a store) grow from
-"the account, the archive folder, the strings" to what a notification now has to
-know per account: its Inbox and archive ids, its chat folder, its name, the
-watermark, and the reader's own address. It is rewritten whenever any of it
-could have changed — a new group, a new language, a folder moved — because it is
-what the worker will still be reading a week later with no tab open to correct
-it.
+The facts a tab writes for the worker (a cache entry, not a store) are what a
+notification has to know per account: its Inbox and archive ids, its chat
+folder, its name, the watermark, and the reader's own address. It is rewritten
+whenever any of it could have changed — a new group, a new language, a folder
+moved — because it is what the worker will still be reading a week later with no
+tab open to correct it.
 
 ### What the same three kinds do while the tab is open
 

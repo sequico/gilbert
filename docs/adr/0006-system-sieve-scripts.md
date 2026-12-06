@@ -17,14 +17,13 @@ places for it.
 
 A system script belongs to **gilbertstalwart** by the block's own definition
 in `README.md`: "the server's own configuration and system scripts, written
-through its management API." What that door is changed with 0.16 — the old
-REST management API was replaced by JMAP registry objects
-(`README.md`, "A Stalwart 1.0 or newer server") — and a system Sieve script
-is one such object.
+through its management API." That door is JMAP registry objects
+(`README.md`, "A Stalwart 1.0 or newer server"), and a system Sieve script is
+one such object.
 
 ## The object and the write door
 
-Stalwart 0.16.21 (the release this product validates against) holds a system
+Stalwart holds a system
 script as `SieveSystemScript { name, description, isActive, contents }`
 (`crates/registry/src/schema/structs.rs`), reachable over JMAP as
 `x:SieveSystemScript/get` and `/set` — the same `x:{Object}/{method}` shape
@@ -162,8 +161,8 @@ system script does not deactivate another, and there is no separate
 
 ## Verified against Stalwart
 
-Read at release tag `v0.16.21` (`github.com/stalwartlabs/stalwart`, the
-version `README.md` validates against): `SieveSystemScript` and its five
+Read at release tag `v0.16.21` (`github.com/stalwartlabs/stalwart`):
+`SieveSystemScript` and its five
 `SysSieveSystemScript*` permissions exist in
 `crates/registry/src/schema/{structs,enums}.rs`; the `x:SieveSystemScript/set`
 path compiles the script through `validate_sieve_script(..., true)` in

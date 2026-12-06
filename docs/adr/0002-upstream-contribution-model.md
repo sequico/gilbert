@@ -3,10 +3,10 @@
 Status: Accepted
 
 Implementation: Built, and carried by the repository's own shape rather than by
-code: the `upstream` remote is fetch-only (`no_push`), no mirror branch exists,
-a release is fetched by the merge that takes it in, `docs/upstream.md` carries
-the per-commit record, and `.github/workflows/upstream-watch.yml` reads it once a
-day to decide whether the newest release is accounted for.
+code: nothing is configured to push upstream, no mirror branch exists, a release
+is fetched by the merge that takes it in into `refs/upstream/*`, `docs/upstream.md`
+carries the per-commit record, and `.github/workflows/upstream-watch.yml` reads it
+once a day to decide whether the newest release is accounted for.
 
 Gilbert's mail client is based on **ihasmail**, by **Coffey Labs**; `NOTICE`
 carries the attribution and the addresses. Upstream is consumed here and never

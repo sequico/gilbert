@@ -15,12 +15,11 @@ on any result rather than publishing it.
 - **A 686 MB toolchain and minutes of analysis** are what CodeQL costs, so it
   was deliberately kept out of the per-push gate (`check:ci`) — a gate that
   cannot run on a fresh clone is not a gate.
-- **It was left to GitHub's default setup** (owner decision 2026-09-17), named
-  by no file here, and that setup was no longer running: the newest analysis
-  was dated 2026-09-17, and a push on 2026-09-28 produced no CodeQL run at all,
-  while the documents still described one on every push and pull request. A
-  claim standing beside a mechanism that had stopped is the defect this record
-  closes.
+- **A repository setting names it for no file here.** Such a setup cannot be
+  reviewed, pinned or read with the code, and an analysis that stops leaves the
+  documents describing a run that never happens while nothing reports the gap.
+  A file names it instead, so a review sees it and a change to it is a change to
+  the tree (owner decision 2026-09-17).
 - **The analysis is a pre-release fact.** Whether a release carries a finding is
   a question asked when a release is prepared, and the toolchain's cost is one a
   release path can carry where a per-push path cannot.

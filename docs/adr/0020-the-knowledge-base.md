@@ -74,7 +74,7 @@ this tree, not a preference.
 - **Global contacts is the precedent for an installation-wide resource.**
   One book in the **Master's** account, created at boot by the installation
   rather than by hand, written only by an administrator and **read by everyone
-  through a server route** — the shape this KB's company tier now copies. A
+  through a server route** — the shape the company tier copies. A
   `shareWith` naming every account cannot work (Stalwart caps a share at 10
   principals per item; `docs/adr/0019`, live-probed 2026-10-02), so the route,
   not a share, is how an installation-wide resource reaches every account

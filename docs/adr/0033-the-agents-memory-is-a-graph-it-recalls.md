@@ -2,13 +2,14 @@
 
 Status: Accepted
 
-Implementation: Built.
-is about, the relation it states, one sentence of what is held true of it, where it
-came from and the **interval it is true for** — whose shape, parser and the
+Implementation: Built. An **entity** is one document under `memory/`, identified
+by its normalized name, and a **fact** is another: the entity it is about, the
+relation it states, one sentence of what is held true of it, where it came from
+and the **interval it is true for** — whose shape, parser and the
 **selection** a call carries are `server/src/shared/memory.ts`; where the entity
 and the fact documents live, how the store is read and the writes are
-`server/src/agent/memory.ts`, writing `memory/entity-<id>.json` and
-`memory/<id>.json` under the **Master's** own app folder, one memory for the
+`server/src/agent/memory.ts`, writing both as `memory/<id>.json` under the
+**Master's** own app folder, one memory for the
 installation (ADR 0038 states the model: entities with a normalized name and
 explicit aliases, typed relations, a fact closed by the one that contradicts it,
 retrieval by exact subject then similarity then recency with relations one hop,

@@ -223,11 +223,10 @@ administrator's to ask for, and asking is the action this record keeps.
 
 - **ADR 0001.** The flag's source is untouched: it is Stalwart's own answer,
   re-resolved on every privileged call, and `requireAdmin` is still the only
-  thing that guards an account — this adds no door. What that record's own
-  sentence about the client's copy had to gain with this is the second use: the
-  flag shows or hides the admin entry point **and** decides whether a group's
-  data may be ended, which is written there now rather than left to be
-  discovered against it.
+  thing that guards an account — this adds no door. That record's own sentence
+  about the client's copy has a second use: the flag shows or hides the admin
+  entry point **and** decides whether a group's data may be ended, which is
+  written there rather than left to be discovered against it.
 
   What does **not** change is that sentence's reason. The client is still not a
   door: the flag decides what is drawn and what this client will do, never what
@@ -337,7 +336,7 @@ administrator's to ask for, and asking is the action this record keeps.
 - `web/src/store/__tests__/compose-save.test.ts` — the deliberate exception: a
   member still discards their own draft with a group open
 - `web/src/lib/swipe.ts` — a direction with no meaning here resolves to nothing,
-  and the delete label now follows the rule's answer rather than the folder's
+  and the delete label follows the rule's answer rather than the folder's
   role
 - `web/src/store/mdn.ts` — the receipt a refused submission destroys rather than
   leave in Sent looking sent
