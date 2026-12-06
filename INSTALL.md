@@ -74,9 +74,12 @@ is yours and the posture is Gilbert's. Its header has the whole of it.
 
 ## The reverse proxy
 
-The compose file publishes the application on `127.0.0.1:8080`. A host install
-listens where its installation document says (`server.host`, `0.0.0.0` by
-default), so keep that port behind the firewall and a TLS reverse proxy in front
+The compose file publishes the application on `127.0.0.1:8080`, and a host
+install listens on `127.0.0.1` as well: the installer writes `HOST=127.0.0.1`
+into the environment file it creates, and a host that brings its own file states
+it there (`HOST` overrides the installation document's `server.host`). Only a
+container states `0.0.0.0`, for its own namespace, and its publish is the
+loopback one above. Put a TLS reverse proxy in front
 ([Caddyfile.example](Caddyfile.example) or
 [nginx.example.conf](nginx.example.conf)), and it is ready.
 

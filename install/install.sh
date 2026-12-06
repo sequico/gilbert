@@ -100,6 +100,10 @@ if [ ! -f "$ENV_FILE" ]; then
 # See the checkout's .env.example for what each name is for. Fill this in,
 # then: systemctl restart gilbert
 NODE_ENV=production
+# Where the host process listens: loopback, so this installation is reached
+# through the reverse proxy in front of it (INSTALL.md). A container states
+# 0.0.0.0 for its own namespace instead; this file is a host's.
+HOST=${HOST:-127.0.0.1}
 # The prefix this installation serves on, and the one the bundle was built
 # for: empty is the domain root. Keep the two in step -- rebuild with the same
 # value if this changes.
