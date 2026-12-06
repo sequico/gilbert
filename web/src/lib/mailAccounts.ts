@@ -41,8 +41,8 @@ export interface MailSessionLike {
  * The accounts worth probing for a mailbox tree: the reader's own first, then
  * every non-personal account the session lists, in session order. The caller
  * probes each "group" candidate with `Mailbox/get` and keeps the ones that
- * answer with a tree. Since ADR 0001 there is no product-admin group to
- * exclude: a non-personal account is a group mailbox candidate, full stop.
+ * answer with a tree. There is no product-admin group to exclude (ADR 0001):
+ * a non-personal account is a group mailbox candidate, full stop.
  *
  * The account's capability list is deliberately **not** read to narrow this:
  * it is the credential's rights on the account, not what the account was
@@ -156,7 +156,7 @@ function isGroupAccount(a: MailAccountInfo): boolean {
  * The group mailboxes a working surface may offer: the probed non-personal
  * mail accounts. One classifier for every group-owned creation surface --
  * calendars, contacts, chat -- so the membership rule cannot drift between
- * them. Since ADR 0001 removed the product-admin group, every non-personal
+ * them. There is no product-admin group (ADR 0001), so every non-personal
  * mail account is a working group.
  *
  * The server's push-subscription flag `hasChatGroupAccounts`

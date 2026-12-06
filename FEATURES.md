@@ -272,7 +272,9 @@ The shape and its parser are `server/src/shared/instruction.ts`, the areas are
 `server/src/agent/areas.ts` (the selection); which value of which job belongs to
 which area is `server/src/agent/tools/jobs.ts`, one table the narrowing reads.
 What reads the document is `server/src/agent/instruction.ts`. A group's instruction may
-**declare that it sends**, which is the one power it carries of its own. The
+**declare that it sends**, the one power it carries of its own; no act of this
+build sends, so the declaration licenses nothing today, and an outward message
+leaves as a draft a person sends (ADR 0038). The
 agent's prose has two levels, outermost first: the **installation's own line** and
 the **group's instruction**, and one builder, `server/src/agent/prose.ts`,
 produces that order for every caller. The first is `agent.instruction` in the
@@ -1124,8 +1126,8 @@ act that names somebody.
 ## Who can do what
 
 An administrator creates a workorder, closes it, replaces it and edits its
-references; an agent is designed to be asked for one in a group's chat, though the
-agent part is not functional yet (see [KNOWN-ISSUES.md](KNOWN-ISSUES.md)).
+references; the agent lists and reads the workorders it holds a part of and
+settles a step as the agent, and it neither creates nor closes one.
 
 **Whoever may see a part checks it, and the check carries their name.** No role is
 asked for on this surface: the global checklist's readers check its steps, a

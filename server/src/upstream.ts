@@ -220,8 +220,8 @@ export function outranks(viewer: readonly string[], target: readonly string[]): 
 /**
  * Whether the session holds a group mailbox to chat in (ADR 0004): a
  * non-personal account with an address. Any non-personal account counts for
- * the chat push rail — there is no product-admin group to exclude since ADR
- * 0001 removed it, and a group mailbox that shares mail is a working group.
+ * the chat push rail — there is no product-admin group to exclude (ADR 0001),
+ * and a group mailbox that shares mail is a working group.
  *
  * The match is deliberately by name shape only: a calendar or files share
  * can be a non-personal account too, and this may count it. The cost of

@@ -58,9 +58,9 @@ facts — and the runs' own numbers are in `ROADMAP.md`.
 ## What this replaces, and what it keeps
 
 **Replaced:** ADR 0027 (one catalogue, the model as its own planner, the
-whole-answer refusal) and the five short records beside it, withdrawn into this
-one; ADR 0031 (many rules per group, each with a surface matrix). **Amended:**
-ADR 0030's plan-as-the-normal-shape — the common path is the workflow below.
+whole-answer refusal) and ADR 0031 (many rules per group, each with a surface
+matrix), both withdrawn into this one. **Amended:** ADR 0030's
+plan-as-the-normal-shape — the common path is the workflow below.
 **Kept:** ADR 0028 (authority classes), 0029 **amended** (a question parks the
 run in the conversation; a mail leaves only as a draft), 0030 (the
 run is a document and the record is the product), 0032 (one process holds the
@@ -422,8 +422,8 @@ An eval taken from the run corpus — the message, the outcome a person would ac
 **documents in the repository** — message, data and accepted outcome — so the
 regression form needs no corpus and no key: the corpus is where they come from, not
 what they read. It runs on the mock when a tool, an area or the prompt changes. Every live failure adds a
-task: three today, ten planned, twenty or fifty for a real suite. **At least six of
-the ten drive the model**; a no-run task measures silence, not the contact.
+task: fourteen today, twenty or fifty for a real suite. **Eleven of the fourteen
+drive the model**; the other three measure silence, not the contact.
 
 Each task carries **a reference that passes its own grader**, so a zero is the
 agent's failure and never the task's; a task with more than one side gets

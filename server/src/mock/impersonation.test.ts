@@ -92,8 +92,8 @@ test("the target signs in as themselves with their own password", async () => {
     s.body.accounts[s.body.primaryAccounts["urn:ietf:params:jmap:filenode"]].isPersonal,
     true,
   );
-  // The target's session is a single fresh personal account: since ADR 0001
-  // no session marks an admin — that state lives in `/api/account` only.
+  // The target's session is a single fresh personal account: no session marks
+  // an admin (ADR 0001) — that state lives in `/api/account` only.
   assert.deepEqual(
     Object.keys(s.body.accounts),
     [s.body.primaryAccounts["urn:ietf:params:jmap:filenode"]],

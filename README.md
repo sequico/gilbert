@@ -107,7 +107,8 @@ agent's:
 - **A person's own words** licence anything outward, and a word for one message
   reaches no other: a send names the address and the words, and the guard
   compares the act exactly. An instruction may declare in its own text that
-  it sends, where its owner reads it.
+  it sends, where its owner reads it, but no act of this build sends: an outward
+  message is a draft a person sends.
 - **An installation administrator, and only one**, overrides the written policy
   — proved by the directory, never by the sentence — and the trace carries the
   policy page, the moment and the message.
@@ -236,7 +237,7 @@ is turned away before anything writes. Node 24 (the LTS line) for a host
 install; the container carries its own. Upgrading a 0.16 deployment to 1.0 is a
 one-way migration of the server itself; what changes for Gilbert is the
 FileNode's own shape, described under *The FileNode transport* above and in
-[KNOWN-ISSUES.md](KNOWN-ISSUES.md), under *Files*.
+[KNOWN-ISSUES.md](KNOWN-ISSUES.md), under *Files on 1.0*.
 
 ## Quick start
 
