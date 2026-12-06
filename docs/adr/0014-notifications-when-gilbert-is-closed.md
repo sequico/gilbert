@@ -9,7 +9,7 @@ them — and the surface composes the sentence from that code
 (`web/src/lib/webpush.ts`, `web/src/lib/webpushEnable.ts`,
 `web/src/views/settings/NotificationsSettings.tsx`), and a nudge asks when a
 switch is on and the browser has not answered (`shouldAskForNotifications`,
-`web/src/App.tsx`). The noise half is built:
+`web/src/lib/notify.ts`, called from `web/src/App.tsx`). The noise half is built:
 the subscription names `EmailDelivery` rather than `Email`, so a read or a move
 does not arrive as mail, the payload asks for `id` and `threadId`, which is
 what lets a notification be tagged and carry its actions, and the worker stays
