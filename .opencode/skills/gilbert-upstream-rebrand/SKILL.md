@@ -73,7 +73,7 @@ than inherited. This skill is that checklist.
   option that is not on the table — landing the hunk and leaving the claim
   standing is the defect this rule exists to prevent (repo rule: *a change that
   makes a claim false fixes the claim in the same diff*,
-  `.opencode/skills/gilbert-upstream-rebrand/SKILL.md`).
+  `AGENTS.md`).
 - **Some collisions are the owner's call — but read them before escalating
   them.** Two deliberate designs that both work, ours and theirs, are not
   something to settle inside a merge: name both, say what each costs, and put the
@@ -90,8 +90,8 @@ than inherited. This skill is that checklist.
   `v2026.9.15-pr369` rather than merging 227 files). A hand-take is where this
   rule is easiest to obey: each hunk is read on its own, against ours.
 - Excluded upstream files (CLAUDE.md, .github/FUNDING.yml, …) stay at
-  Gilbert's version, never absorbed: rule and ask-first list live in
-  `.opencode/skills/gilbert-upstream-rebrand/SKILL.md` (Upstream section) — read it before merging.
+  Gilbert's version, never absorbed: the rule and the ask-first list live in
+  `AGENTS.md` (*Excluded upstream files*) — read it before merging.
 - Rename the delta, not the repo. Only files the merge touched need a look:
   new upstream files, files whose upstream hunks added strings, and tests
   that assert on them. `git diff <merge-base>..HEAD --stat` bounds it.
@@ -156,7 +156,7 @@ the comment changes with it.
   `ihasmail:reloaded-for` from `gilbert:reloaded-for` (naming law), and a
   comment stating that **a deploy signs everyone out because an immutable
   instance holds sessions in memory**, which is false here, where sessions live
-  in the account's own document (ADR 0001). Reconcile by taking the *behaviour*
+  in the Master account's own document. Reconcile by taking the *behaviour*
   into our file; never by landing their module beside ours.
 - **The push subscription: upstream's diagnosis won, our design was kept, and
   the third thing was ours to fix.** ADR 0014 owns this surface. At the time of

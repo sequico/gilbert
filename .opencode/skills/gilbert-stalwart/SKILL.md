@@ -12,7 +12,8 @@ metadata:
 Stalwart is the single binary mail + collaboration server that backs Gilbert.
 Architecture law: **JMAP only, no own database, everything durable lives in
 Stalwart**, container disposable. The Gilbert Node server is a thin proxy
-(sign-in, sealed sessions, `/api/jmap` forwarding, `/api/config` policy) and
+(sign-in, sealed sessions, `/api/jmap` forwarding and the public facts
+`/api/config` serves) and
 the web client speaks JMAP directly through it. There is no other store: no
 Postgres behind Gilbert, no volume that matters, no server-side files for
 account data.
@@ -29,8 +30,8 @@ account data.
   server moves, re-read the dated comments before trusting them.
 - **1.2.0 is the release the tree follows**: the README's badge names it, and
   1.0.x remains supported (the only version-specific shapes the client reads
-  are the ones noted below). The four client-visible `CalendarEvent/get` and
-  `ContactCard/get` behaviours the client rests on are reproduced by the mock's
+  are the ones noted below). The four client-visible `CalendarEvent/get`
+  behaviours the client rests on are reproduced by the mock's
   `eventGetView`
   (`server/src/mock/recurrence.ts`): `baseEventId` is the master's id on a
   synthetic id and `null` otherwise; `recurrenceRule` and `recurrenceOverrides`
@@ -102,8 +103,9 @@ Where the integration lives:
   `mediaType`), and `server/src/shared/filenode.ts` is the one boundary that
   translates between the two on both JMAP transports. Rights are four separate
   `myRights` fields.
-- `server/src/app.ts`, `sessions.ts`, `crypto.ts` — proxy, in-memory sealed
-  sessions, sign-in. The server never holds a plaintext credential longer
+- `server/src/app.ts`, `sessions.ts`, `crypto.ts` — proxy, the sealed sessions
+  whose records live in the Master's app folder and are cached in memory, and
+  sign-in. The server never holds a plaintext credential longer
   than the exchange; `IMMUTABLE=1` means no writable filesystem at all.
 - `server/src/account.ts` — what sign-in learns from the account.
 - `web/src/store/sieve.ts` — `GILBERT_SCRIPT = "gilbert"` (data name, kept).
@@ -126,13 +128,17 @@ Where the integration lives:
   live-probed and **cannot work**: Stalwart caps a share at **10 principals per
   item** (see the live questions below), so the route is the door. The same
   applies to the KB's company tier (ADR 0020).
-- Installation policy: `server/src/config.ts` (settings-policy file/env),
-  served by `/api/config`; admin group concept in `docs/adr/0001` (admin is
-  membership of a Stalwart group, e.g. `admins@domain`; policy documents in
-  the admin group's own Files).
+- Installation policy: each account's own `installation-policy.json` in its
+  `gilbert` app folder, published into every account by impersonation
+  (`server/src/adminPolicy.ts`) and read at `GET /api/account/policy`. The
+  installation's own configuration is `installation.json` in the Master's app
+  folder (ADR 0009). `/api/config` serves only the image's public facts (name,
+  source URL, image proxy, upload ceiling). An administrator is marked by a
+  Stalwart permission (`isStalwartAdmin`, `server/src/upstream.ts`); there is no
+  product-admin group.
 - **New durable state goes into Stalwart, never into a new file/DB on the
-  Gilbert side.** Prefer an account's own Files (or the admin group's Files for
-  system documents) or a real JMAP object. If it must be readable before
+  Gilbert side.** Prefer an account's own Files (or the Master's own Files for
+  the installation's documents) or a real JMAP object. If it must be readable before
   authentication, it is configuration, not account data.
 
 ## Quirks confirmed live — read before assuming
@@ -238,8 +244,12 @@ Where the integration lives:
 ## Administration and access control (Stalwart side)
 
 - Directory principals: individual accounts and **group mailboxes**. Gilbert's
-  product admin = membership of the configured admin group (ADR 0001); the
-  group also owns system documents (per-user policy). Creating accounts,
+  product admin = the configured permission marker in the account's own
+  permission list (`isStalwartAdmin`, `server/src/upstream.ts`;
+  `GILBERT_ADMIN_PERMISSION`, default `sysAccountCreate`), re-read on every
+  privileged call; there is no product-admin group (ADR 0001). The installation's
+  documents live in the Master's account, and the per-account policy in each
+  account's own app folder. Creating accounts,
   groups, aliases, quotas is **Stalwart's own administration** (admin console /
   Management API / CLI) — out of product scope by ADR 0001. The read itself
   pages (`position`/`limit`, `calculateTotal`) and reports whether it reached

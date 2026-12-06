@@ -14,7 +14,8 @@ npm workspaces: the root coordinates, the two packages hold the code.
 - `web/` — `@gilbert/web`, the React 19 + TypeScript SPA (Vite): `web/src/jmap`
   (client, push, types), `store/` (zustand, one per feature: session, mail,
   compose, contacts, calendar, files, sieve, settings, mdn, scheduled,
-  chat, groupLabels), `lib/`, `views/`, `ui/`, `locales/`. Entry:
+  chat, groupLabels, knowledge, workorder, outbound), `lib/`, `views/`, `ui/`,
+  `locales/`. Entry:
   `web/src/main.tsx`.
 - `server/` — `@gilbert/server`, Node + Hono: `server/src/index.ts` serves the
   SPA and `/api/*`, assembled by `server/src/app.ts` and answered by the route
@@ -173,8 +174,8 @@ the local gate matches CI.
 **A web test file that needs no DOM declares `// @vitest-environment node` on its
 first line**; jsdom is the default for everything else, deliberately: a file that
 forgets gets a DOM and works, and one that declares `node` and then reaches for
-`window` fails loudly. Creating a jsdom is 71% of the web suite's time and 139 of
-its 331 files never touch one (`web/vite.config.ts`).
+`window` fails loudly. Creating a jsdom is most of the web suite's time, and a
+large share of its files never touch one (`web/vite.config.ts`).
 **`npm run check:ci` is the full gate**, in order: typecheck, Biome, `adr:owed`,
 `adr:cite`, `config:dead`, `workflow:pin`, `i18n:check`, `TZ=UTC npm test`, then
 `npm run build`. `npm run prepush` is the affected gate the hook runs (see

@@ -11,8 +11,10 @@ metadata:
 
 - **Settings follow the account, not the browser or the device.** The durable
   copy is a `settings.json` node in the account's own JMAP Files on Stalwart
-  (`web/src/lib/settingsSync.ts`, `const FILE = "settings.json"`), next to the
-  signature images. localStorage is only the first-frame cache (`PAINTED_FROM_CACHE`).
+  (`web/src/lib/settingsSync.ts`, the name from
+  `@gilbert/shared/settingsDocument`), next to the signature images.
+  localStorage is only the first-frame cache (`initialSettings` in the store,
+  read through the same schema the file is).
 - **Enforcement is one door, not many locks.** Everything — a toggle, an
   import, a keyboard shortcut, a future control — lands in `update()` in
   `web/src/store/settings.ts`, which re-applies `...policyEnforced()` over the
@@ -51,10 +53,10 @@ metadata:
   caller that must say why reports it instead of reading a silent no-op.
 - `hydrate(remote)` (the account's file arrived) re-applies `enforced` on top,
   so an older sign-in that wrote past the policy is corrected on next load.
-- `importJson` runs its parsed keys through `knownSettings` (the same schema as
-  the remote read), keeping only the deliberate legacy-`theme` migration, so an
-  unknown key is dropped here too rather than cached and re-pushed. A parse
-  error returns false.
+- `importJson` runs its parsed keys through `settingsFromDocument` (the same
+  schema as the remote read), keeping only the deliberate legacy-`theme`
+  migration, so an unknown key is dropped here too rather than cached and
+  re-pushed. A parse error returns false.
 - `appliedPolicyChanges: string[]` is the account's record of which policy
   `changes` it has had; it syncs like any other key. Never set it from a
   policy, never use it for anything else.
@@ -74,12 +76,13 @@ metadata:
 - The live document is not a file or a variable: `POST /admin/policy`
   (Admin > Installation policy) writes `installation-policy.json` into every
   individual account's own app folder, by impersonation (`fetchDirectoryUsers`
-  + `impersonateAs`, `server/src/app.ts`) — the publishing administrator's
-  account included — conditionally on that account's own file state
-  (`ifInState`, read after its app folder exists). `GET /admin/policy` and the
-  authenticated `GET /api/account/policy` each read from the signed-in
-  account's own file (`readAccountPolicy`, `server/src/adminPolicy.ts`), fetched
-  once by `web/src/lib/settingsPolicy.ts`.
+  in `server/src/upstream.ts` + `impersonateAs` in `server/src/groupAccess.ts`) —
+  the publishing administrator's account included — conditionally on that
+  account's own file state (`ifInState`, read after its app folder exists).
+  `GET /admin/policy` and the authenticated `GET /api/account/policy` each read
+  from the signed-in account's own file (`readAccountPolicy`,
+  `server/src/adminPolicy.ts`), fetched once by
+  `web/src/lib/settingsPolicy.ts`.
 - **A publish is a job with an id (ADR 0008).** One id is minted before the
   first copy goes out, every copy carries it beside the policy as
   `published: { id, at }` (`PolicyPublished`), and the job itself is one
