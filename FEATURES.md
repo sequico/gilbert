@@ -832,9 +832,9 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
 - **A save button offers only a change it would make**: every administration save
   is dimmed until there is something to apply, measured against what the surface
   last read back; a creating form asks whether there is enough to create.
-- **Nav grouping**: Gilbert Mailer (policy, the installation document, forced
-  passwords, group label catalogs, Identities), Stalwart (System Sieve), and About
-  ungrouped at the tail.
+- **Nav grouping**: Gilbert Agents (the agent's own surface), Gilbert Mailer
+  (policy, the installation document, forced passwords, group label catalogs,
+  Identities), Stalwart (System Sieve), and About ungrouped at the tail.
 - **Where the documents live**: policy and settings documents sit in each
   account's hidden `gilbert` app folder; the per-user policy layer (values and
   enforced flags per user, named profiles, publishing per user or per group) is
