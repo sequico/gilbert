@@ -97,7 +97,7 @@ if (!("doc" in parsed))
  * The answers this measure receives can be written down
  * (`GILBERT_EVAL_RECORD=src/agent/eval/recordings/<date>.jsonl`), and
  * `agent/replay.test.ts` reads them through today's parsers: that is the
- * regression that runs without a key (ADR 0038, *Owed*).
+ * regression that runs without a key (ADR 0038).
  */
 if (process.env.GILBERT_EVAL_RECORD) {
   const { installRecording } = await import("./eval/replay.js");

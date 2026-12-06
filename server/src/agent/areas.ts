@@ -23,10 +23,10 @@ import type { SurfaceMatrix } from "../shared/surfaces.js";
  * The areas one run may use: what its group's instruction declares and what the
  * run's own surface matrix named, plus the two every run has.
  *
- * Two declarations while the matrix is still in the tree: the instruction names
- * the areas, and the matrix says where it may act. A run with neither has nothing
- * to select from and is handed the whole catalogue, which is what every run got
- * before the areas existed.
+ * Two declarations hold the selection: the instruction names the areas, and the
+ * matrix says where it may act. A run with neither has nothing
+ * to select from and is handed the whole catalogue, the fallback for a run with
+ * no declaration.
  */
 export function selectedAreas(
   declared: readonly AreaName[],

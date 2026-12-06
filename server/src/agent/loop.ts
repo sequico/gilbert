@@ -25,8 +25,8 @@
  * name, their facts valid at that moment and one hop of their relations, inside a
  * ceiling, by exact subject first and by similarity where the installation
  * embeds — hands it to both turns fenced as data, and records on the run which
- * facts it carried, so a wrong conclusion traces to the fact that carried it. A change with nothing to recall is worked exactly
- * as it was before the memory existed.
+ * facts it carried, so a wrong conclusion traces to the fact that carried it. A
+ * change with nothing to recall is worked with no memory block.
  *
  * **Every call is told the two levels of prose the record names** (ADR 0038),
  * outermost first: the installation's own line, read from its document at the

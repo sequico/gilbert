@@ -43,8 +43,8 @@ type GateResult = { ok: true; body: string } | { ok: false; method: string | nul
  *   browser console of a deployment that said no.
  * - `needsOwnDevice` — an installation that additionally requires the session
  *   to have been signed in on a device marked as the person's own. Off, a
- *   session may administer wherever it was opened, which is what every
- *   installation did before this rule existed; on, a borrowed laptop cannot
+ *   session may administer wherever it was opened, which is what an installation
+ *   that does not ask for the rule permits; on, a borrowed laptop cannot
  *   reset a password however the operator's directory is set up.
  *
  * The two are separate because they answer different questions and are turned

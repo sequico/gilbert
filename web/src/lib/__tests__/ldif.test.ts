@@ -146,8 +146,8 @@ describe("an identity for an entry, from its distinguished name", () => {
   });
 
   it("has nothing to offer for an entry with no dn", () => {
-    // Such an entry gets an identity of its own instead, and duplicates on
-    // re-import as everything did before there was a dn to match on.
+    // Such an entry gets an identity of its own instead, so it duplicates on
+    // re-import: there is no dn to match on.
     expect(uidFromDn("")).toBeNull();
     expect(uidFromDn("   ")).toBeNull();
   });

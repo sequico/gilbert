@@ -91,7 +91,7 @@ describe("what changed, rather than everything again", () => {
 
   /*
    * A server that cannot compute changes is a normal answer rather than a
-   * fault: the fallback is what this did before.
+   * fault: the fallback is the full load.
    */
   it("falls back to the full load when the server cannot say", async () => {
     const { JmapMethodError } = await import("@/jmap/client");

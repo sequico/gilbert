@@ -131,8 +131,7 @@ export function turnData(question: DecisionQuestion, reads: readonly ReadMade[])
  * into — the agent itself, and a person from Administration — so it is data
  * like every other block somebody outside the group decided: fenced under the
  * token this call drew, and named as facts rather than instructions. A call
- * with nothing recalled carries no block at all, so the prompt is exactly what
- * it was before the memory existed.
+ * with nothing recalled carries no block at all, so the prompt carries no memory.
  */
 export function memoryBlock(token: string, memory?: readonly FactView[]): string[] {
   if (!memory?.length) return [];

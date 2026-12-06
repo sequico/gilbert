@@ -82,7 +82,7 @@ interface InstallationServer {
    * `ADMINISTRATION_NEEDS_OWN_DEVICE` (default `false`): whether administration
    * additionally requires the session to have been signed in on a device marked
    * as its owner's. Off, a session administers wherever it was opened, which is
-   * what every installation did before this rule existed. Off by default
+   * what an installation that does not ask for the rule permits. Off by default
    * because the sign-in form's box is about how long a session lasts, and a
    * shorter session is not a less trusted one: an installation that wants the
    * rule states it.

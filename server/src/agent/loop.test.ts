@@ -44,7 +44,7 @@
  *   reads.
  * - a fact one run learned is handed to the next change's call, and the run's
  *   record names what it recalled — while a change the memory holds nothing
- *   about is worked exactly as it was before the memory existed;
+ *   about is worked with no memory block;
  * - every call is told the installation's line and the group's standing
  *   instruction, in the record's order, above the run's own;
  * - two `memory.remember` calls in one answer leave one sheet for the subject:
@@ -3734,7 +3734,7 @@ test("a fact one run learns is handed to the next change's call, and the record 
   );
 
   // A run whose change names nothing the memory holds recalls nothing, and its
-  // calls are what they were before the memory existed.
+  // calls carry no memory block.
   freshCalls();
   answerWith({ facts: {} });
   answerWith({ done: "nothing to recall here" });
@@ -3754,7 +3754,7 @@ test("a fact one run learns is handed to the next change's call, and the record 
       .filter((call) => !isDecision(call.system))
       .some((call) => call.user.includes("installation's memory")),
     false,
-    "so its calls are what they were before the memory existed",
+    "so its calls carry no memory block",
   );
 });
 

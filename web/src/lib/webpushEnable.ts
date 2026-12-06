@@ -169,7 +169,7 @@ async function registerThisBrowser(key: string, force = false): Promise<void> {
       await extendSubscription(newest.id);
       return;
     } catch {
-      /* Not extendable: replaced below, which is what this did before. */
+      /* Not extendable: replaced below. */
     }
   }
 
