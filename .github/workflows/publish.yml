@@ -1,9 +1,8 @@
 # Publish the container image to GHCR.
 #
 # This repository's own image is `ghcr.io/sequico/gilbert` -- releases are cut
-# here and point here, never at the upstream org. The README and the docs
-# site still name upstream's image for people running ihasmail itself;
-# nothing in this workflow should publish there.
+# here and point here, never at the upstream org. Upstream's image belongs to
+# upstream; nothing in this workflow should publish there.
 #
 # FIRST RUN: a package GHCR creates for the first time is **private**, even in
 # a public repository, and an anonymous `docker pull` will still answer
