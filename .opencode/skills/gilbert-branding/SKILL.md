@@ -30,8 +30,9 @@ a migration ("it used to be X, then it became Y"); history lives in git.
   its addresses (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
   git.coffeylabs.org/coffey-labs/ihasmail, the GitHub-era issues and PRs in
   ihasmail-github-archive) — the lineage prose in `README`/ADR 0002, which
-  names upstream and points at `NOTICE`, and the legal lines in upstream-owned
-  docs ("If you run a modified ihasmail, set `SOURCE_URL`…"). A public doc
+  names upstream and points at `NOTICE`, the per-commit record in
+  `docs/upstream.md`, which quotes upstream's own history, and the legal lines
+  in upstream-owned docs ("If you run a modified ihasmail, set `SOURCE_URL`…"). A public doc
   links to none of them: `README`, `FEATURES.md`, `KNOWN-ISSUES.md`, `ROADMAP.md`
   and the ADRs cite upstream's issue numbers as plain numbers and send the
   reader to `NOTICE` for the address.

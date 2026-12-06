@@ -64,7 +64,9 @@ paths. `ihasmail` appears only where upstream's real name must stay: the AGPL
 attribution in `LICENSE`/`NOTICE` — `NOTICE` being the only file that carries
 its addresses (ihasmail.org, docs.ihasmail.org, git.coffeylabs.org/coffey-labs/ihasmail,
 and its GitHub-era ihasmail-github-archive) — and the lineage prose in
-`README`/ADR 0002, which names upstream and points at `NOTICE`. No public doc
+`README`/ADR 0002, which names upstream and points at `NOTICE`, together with
+the per-commit record in `docs/upstream.md`, which quotes upstream's own
+history. No public doc
 carries a link to upstream: `README`, `FEATURES.md`, `KNOWN-ISSUES.md`,
 `ROADMAP.md` and the ADRs name it plainly, cite an issue number as a plain
 number, and send the reader to `NOTICE` for the address.

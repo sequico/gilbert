@@ -42,7 +42,8 @@ metadata:
   its addresses (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
   git.coffeylabs.org/coffey-labs/ihasmail, the GitHub-era issues and PRs in
   ihasmail-github-archive) — and the lineage prose in `README`/ADR 0002, which
-  names upstream and points at `NOTICE`. **No public doc links to upstream** —
+  names upstream and points at `NOTICE`, together with the per-commit record in
+  `docs/upstream.md`, which quotes upstream's own history. **No public doc links to upstream** —
   not `README`, `FEATURES.md`, `KNOWN-ISSUES.md`, `ROADMAP.md` or an ADR — and
   a sentence that carried such a link is rewritten to stand without it. Never
   rename or unpresent the attribution itself.
