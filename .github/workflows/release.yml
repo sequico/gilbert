@@ -1,12 +1,10 @@
 # Cut a release when the user calls one, by hand -- never automatically.
-# Upstream's weekly schedule was removed on 2026-09-04 at the owner's request;
-# releases are manual (workflow_dispatch, with dry_run to preview).
+# Releases are manual (workflow_dispatch, with dry_run to preview); no schedule
+# runs one, because a release only makes sense when somebody cuts it.
 #
-# Releases had drifted 184 commits behind main, which made `:latest` describe
-# a build nobody was running -- the demo, prod and anyone building from source
-# were all ahead of it. Publishing on release is the right trigger only if
-# releases actually happen, so this is the workflow that makes that true when
-# one is called.
+# Publishing on release is the right trigger only if releases actually happen,
+# which is what this workflow makes true when one is called: `:latest` describes
+# the build somebody is running, not a tag nobody has moved.
 #
 # It does nothing on a quiet run. A release with no commits in it is worse
 # than no release: it moves `:latest` to an identical build, spends a version
