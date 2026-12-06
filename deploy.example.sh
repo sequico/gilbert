@@ -62,17 +62,14 @@ HOLD="${GILBERT_HOLD:-$APP/.deploy-hold}"
 # for a reverse proxy in front (see Caddyfile.example / nginx.example.conf).
 NAME="${GILBERT_NAME:-gilbert}"
 BIND="${GILBERT_BIND:-127.0.0.1:8080}"
-# Named volume at /data for a deployment that mounts one. The app writes
-# nothing durable there: sessions and every other record live in Stalwart.
-VOLUME="${GILBERT_VOLUME:-gilbert-data}"
-# Run the container immutably: read-only root filesystem, no volume. See
+# Run the container immutably: read-only root filesystem, nothing writable. See
 # "Running immutably" in the README. The server is told the same thing through
 # IMMUTABLE=1 and checks it, so a half-applied switch -- the flag without the
 # read-only filesystem -- refuses to start here instead of looking fine until
 # something needs to write and cannot.
 #
 # It defaults to on, and the reason is what happens when it does not: forgetting
-# the variable hands back a writable container with a volume mounted --
+# the variable hands back a writable container --
 # quietly, and then it reports healthy. Nothing in the output says the
 # immutability has gone; `docker inspect` is the only place it shows. So the safe
 # posture is what you get by default, and giving it up is the half that has to be
@@ -81,9 +78,6 @@ VOLUME="${GILBERT_VOLUME:-gilbert-data}"
 # Nothing is lost to this. Going back is this variable and nothing else:
 #
 #   IMMUTABLE=0 ./deploy.sh --yes
-#
-# The named volume is never touched either way, so whatever was in it when the
-# switch was thrown is still there to come back to.
 IMMUTABLE="${IMMUTABLE:-1}"
 # Image repository. Each build is tagged with its version as well, so an
 # earlier one can be run again without rebuilding it.
@@ -254,10 +248,9 @@ if [ "$IMMUTABLE" = "1" ]; then
   # -e wins over --env-file, so the switch is set here rather than needing the
   # environment file edited to match.
   RUN_ARGS+=(--read-only --tmpfs /tmp -e IMMUTABLE=1)
-  echo "==> restarting container -- immutable: read-only, no volume, nothing written"
-  echo "    (sessions live in Stalwart, so nothing is signed out; IMMUTABLE=0 puts the volume back)"
+  echo "==> restarting container -- immutable: read-only, nothing written"
+  echo "    (sessions live in Stalwart, so nothing is signed out)"
 else
-  RUN_ARGS+=(-v "$VOLUME:/data")
   echo "==> restarting container"
 fi
 # Stop, then remove: `rm -f` is a SIGKILL, and the server's own shutdown is

@@ -23,8 +23,8 @@ a migration ("it used to be X, then it became Y"); history lives in git.
   `gilbert-push-verification` path, the `[gilbert]` log prefix, the
   `session.gilbert` extension, the `gilbert` theme/palette id, the signature
   HTML marker `<!--gilbert:sig=…-->`, the crypto sealing context
-  `gilbert-session-v1`, and the docker service/volume and deploy script
-  (`gilbert`, `gilbert-data`, `GILBERT_*` envs).
+  `gilbert-session-v1`, and the docker service and deploy script
+  (`gilbert`, `GILBERT_*` envs).
 - `ihasmail` appears only where upstream's real name must stay: the AGPL
   attribution in `LICENSE`/`NOTICE` — `NOTICE` being the only file that carries
   its addresses (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
