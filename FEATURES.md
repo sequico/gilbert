@@ -1753,8 +1753,9 @@ The sidebar keeps the panes apart:
   another account, so a refusal is an ordinary answer rather than an error;
   Stalwart takes it on a shared calendar where it will not on a shared address
   book, and which of the two is the server's to change. The choice is then
-  remembered **on this device**, the calendar draws as added, and the surface
-  says so: subscribed here, and it will need subscribing again elsewhere.
+  remembered in the account's own settings (`addedShares`), so the calendar
+  draws as added on every device that signs in, and the surface says the server
+  itself did not record the subscription.
 
 Right-click your own to rename, recolour, share, stop sharing or delete;
 right-click a group calendar to hide or show it; right-click one of someone else's
@@ -1928,7 +1929,7 @@ JMAP Contacts and JSContact.
   actions run, so no second entry point can reach a shared collection without it.
 - **A contact can belong to several books of its account** without being copied:
   *Add to another book…* on a row files it into one more and keeps the one it is
-  in, up to the server's ten. Membership is the card's own (`addressBookIds`, RFC
+  in. Membership is the card's own (`addressBookIds`, RFC
   9553), so each book lists it; moving it to another **account** is the separate,
   administrator's action.
 - **LDIF import**, for address books from SOGo, Thunderbird or an LDAP directory.
