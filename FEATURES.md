@@ -836,9 +836,7 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
   (policy, the installation document, forced passwords, group label catalogs,
   Identities), Stalwart (System Sieve), and About ungrouped at the tail.
 - **Where the documents live**: policy and settings documents sit in each
-  account's hidden `gilbert` app folder; the per-user policy layer (values and
-  enforced flags per user, named profiles, publishing per user or per group) is
-  the next layer on the same document shape (ADR 0001).
+  account's hidden `gilbert` app folder (ADR 0001).
 
 ---
 

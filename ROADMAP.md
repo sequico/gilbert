@@ -233,3 +233,10 @@ See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for what is built but worth knowing about
   instruction reaches a campaign, no run reads a card's calls, and no run proposes a
   note. [ADR 0040](docs/adr/0040-outbound-calling-is-a-bounded-campaign.md)
   names them as future improvements.
+
+- **The policy is the installation's, not a person's.** The published
+  `installation-policy.json` is one document per account — `defaults`, `enforced`
+  and `changes` — shaped for everyone it reached
+  ([ADR 0001](docs/adr/0001-the-administration-surface.md), ADR 0008). Values and
+  enforced flags per user, named profiles, and publishing per user or per group
+  are the next layer on the same document shape; none of it is built.
