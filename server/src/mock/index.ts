@@ -3530,8 +3530,8 @@ const handlers: Record<string, Handler> = {
         /*
          * RFC 8621 gives a created `Email` no keywords, and a real server stores
          * it with none; every unread count below reads `keywords.$seen`, so a
-         * create that leaves the property out used to fail the whole call with a
-         * `serverFail`. The default belongs here, where the object is made.
+         * create that leaves the property out must be given `{}` here, where the
+         * object is made: otherwise it fails the whole call with `serverFail`.
          */
         o.keywords = (o.keywords as Obj | undefined) ?? {};
         /*
@@ -3937,9 +3937,9 @@ const handlers: Record<string, Handler> = {
       // Keep every create, even one repeating a `deviceClientId`, and refuse
       // past the ceiling. A live 0.16.22 was seen to do both (2026-09-16): the
       // second create with the same device id leaves the first in place, and
-      // the sixteenth is refused `overQuota`. This mock used to replace on a
-      // repeated id, which made the account's limit unreachable here and so
-      // hid the one path that can hit it -- a client that renews by creating.
+      // the sixteenth is refused `overQuota`. Replacing on a repeated id would
+      // make the account's limit unreachable here and hide the one path that
+      // can hit it -- a client that renews by creating.
       if (pushSubscriptions.length >= MAX_PUSH_SUBSCRIPTIONS) {
         notCreated[cid] = {
           type: "overQuota",

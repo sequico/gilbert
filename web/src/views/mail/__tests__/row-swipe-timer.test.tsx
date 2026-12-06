@@ -28,8 +28,8 @@ import { Row } from "../MessageList";
  * A swipe whose row is unmounted before the action runs (finding 1).
  *
  * The action fires a beat after the finger lifts, so the row is seen out first.
- * On a virtualised list a row scrolls out of the window in that beat, and the
- * pending write used to land for a row that is no longer on screen. The timer
+ * On a virtualised list a row scrolls out of the window in that beat, so the
+ * pending write must not land for a row that is no longer on screen. The timer
  * is held and cancelled with the row.
  */
 

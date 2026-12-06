@@ -89,8 +89,8 @@ describe("replying from a message that is not the last", () => {
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
-    // Both read, so only the last one opens by itself: the earlier message is
-    // the one that used to have no way back.
+    // Both read, so only the last one opens by itself: the earlier message
+    // carries the same reply actions.
     await act(async () => {
       useMail.setState({
         threads: { t1: { id: "t1", emailIds: ["m1", "m2"] } } as never,

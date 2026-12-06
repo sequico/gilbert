@@ -1089,10 +1089,9 @@ test("a conditional workorder write refuses an empty account state", () => {
 
 test("moving a root between folders is conditional and refuses a lost race", async () => {
   /*
-   * The move used to be an unconditional `FileNode/set`, so a concurrent writer
-   * could be silently overwritten. It now takes the account's compare-and-set,
-   * like every other workorder write — which is what makes the mock's
-   * `casLoses` able to refuse it, the failure this assertions rests on.
+   * The move takes the account's compare-and-set, so a concurrent writer cannot
+   * be silently overwritten: it is what makes the mock's `casLoses` able to
+   * refuse it, the failure this assertion rests on.
    */
   const template = await templateRef();
   const workorder = await createWorkorder("Move guard", template);

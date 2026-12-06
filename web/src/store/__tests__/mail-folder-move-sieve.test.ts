@@ -13,9 +13,9 @@ import { flushMicrotasks as flush } from "@/test/testkit";
  *
  * The rules the client keeps are the reader's, in their own account, and a
  * `fileinto` path is resolved inside the script's own account — so a folder in
- * somebody else's tree cannot appear in one. Moving a folder in a group used to
- * retarget them anyway: the paths the group came back with were written into
- * the reader's script, pointing filters at destinations that exist only in the
+ * somebody else's tree cannot appear in one. Moving a folder in a group must not
+ * retarget them: the paths the group comes back with would be written into the
+ * reader's script, pointing filters at destinations that exist only in the
  * group. Nothing about a group's folders is the reader's to retarget, and a
  * folder that left the group's tree is not a folder their rules ever filed
  * into, so the move is none of that module's business.

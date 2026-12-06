@@ -192,7 +192,7 @@ const INSTALLATION_POLICY_FILE = "installation-policy.json";
  * This account's own copy of the published policy, or null when publishing
  * has never reached it (a corrupt or unreadable document reads the same way:
  * ADR 0001's rule that a bad document must not refuse a surface, applied here
- * too — the caller falls back to the environment's bootstrap policy).
+ * too — the caller answers the empty policy).
  */
 export async function readAccountPolicy(
   ctx: Ctx,

@@ -7,10 +7,10 @@ import { flushMicrotasks as flush } from "@/test/testkit";
 /**
  * A refused write puts the message back.
  *
- * The rollback used to call `getEmails(ids)`, which answers from what is
- * already held -- so for a message on screen it fetched nothing and left the
- * optimistic keyword or folder write exactly where the refused write put it.
- * The list is read again instead, which is what this pins.
+ * The rollback must not call `getEmails(ids)`, which answers from what is
+ * already held -- so for a message on screen it would fetch nothing and leave
+ * the optimistic keyword or folder write exactly where the refused write put
+ * it. The list is read again instead, which is what this pins.
  */
 
 const email = (over: Partial<Email> = {}): Email =>

@@ -125,8 +125,8 @@ test("ContactCard/query applies inAddressBook and returns a real page", async ()
   /*
    * Everything the demo account holds is in one book, so `inAddressBook` cannot
    * narrow here — but it must still be consulted, and `text` is what shows the
-   * difference: a filter a real server applies, which this handler used to
-   * ignore while answering every card in the account.
+   * difference: a filter a real server applies, which this handler would ignore
+   * by answering every card in the account.
    */
   const named = await query("ContactCard/query", {
     filter: { text: "Hopper" },

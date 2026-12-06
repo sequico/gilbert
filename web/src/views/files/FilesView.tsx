@@ -254,7 +254,8 @@ export function FilesView({ nodeId }: { nodeId?: string }) {
    * cell empty rather than showing a number nobody measured, and the next
    * listing tries again — `counting` is what keeps this from asking twice for the
    * same folder while a count is in flight, without putting the counted map in
-   * the dependencies (a count that landed used to re-issue every pending query).
+   * the dependencies (a count that lands would otherwise re-issue every pending
+   * query).
    */
   useEffect(() => {
     if (!files.available || !files.accountId) return;

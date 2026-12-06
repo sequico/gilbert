@@ -187,8 +187,7 @@ export function CalendarSidebar() {
   /*
    * Every group's calendars in one run: the groups in session order, their
    * calendars by the groups' own order, so the section reads as one list rather
-   * than a heading per group. A calendar whose group a section used to announce
-   * now names its group on hover.
+   * than a heading per group. A calendar names its group on hover.
    */
   const groupRank = new Map(groups.map((g, i) => [g.accountId, i]));
   const groupCalendars = cal.sharedCalendars

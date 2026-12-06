@@ -8,12 +8,12 @@ import { listKey } from "@/store/mail/list";
 /**
  * What the list draws while a folder (or a search) is being read.
  *
- * Switching folders used to empty the window first: `query` replaced the rows
- * with nothing and the list drew a dozen skeleton rows until the answer landed
- * — the pane that empties, goes black and fills again on every click. The rows
- * of the window being replaced are now carried for the length of the read, and
- * the messages behind them are held with them, so nothing on screen loses its
- * content under the read that is about to replace it.
+ * Switching folders must not empty the window first: `query` replacing the rows
+ * with nothing would draw a dozen skeleton rows until the answer lands — the
+ * pane that empties, goes black and fills again on every click. The rows of the
+ * window being replaced are carried for the length of the read, and the messages
+ * behind them are held with them, so nothing on screen loses its content under
+ * the read that is about to replace it.
  *
  * The carried window is drawing only: `list.ids` stays empty until the answer,
  * so no action can name a row that belongs to another folder.

@@ -26,12 +26,12 @@ function setWidth(px: number) {
  *
  * Stalwart hands a freshly added member every folder of the group
  * unsubscribed, so a tree filtered by subscription would be Inbox and nothing
- * else for every member of every group. The rule that shows it whole used to
- * ask the mail store's group classifier, which answers "group" only once the
- * probe has listed the account -- so for the window a boot sits in, and for any
- * probe that failed, the member's tree was drawn down to Inbox while the
- * administrator's looked fine (their folders are subscribed). Whose tree it is,
- * is a question about the session, and that is where it is now asked.
+ * else for every member of every group. The rule that shows it whole asks the
+ * session, not the mail store's group classifier, which answers "group" only
+ * once the probe has listed the account -- so asking the classifier would draw a
+ * booting or failed-probe member's tree down to Inbox while the administrator's
+ * looked fine (their folders are subscribed). Whose tree it is, is a question
+ * about the session.
  */
 
 const rights = {

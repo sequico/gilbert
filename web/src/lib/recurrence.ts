@@ -249,11 +249,11 @@ export function describeRule(rule: JSCalendarRecurrenceRule | undefined): string
 /**
  * "first", "second", "last" -- words, not "1st".
  *
- * The suffix table this replaced ("st", "nd", "rd", "th") is English spelling
- * rules in code: German writes "1.", Japanese "第1", and no catalogue can
- * reach a suffix chosen by arithmetic. JSCalendar's nthOfPeriod is 1-5 or -1
- * in practice, so five words and "last" cover it; anything else falls back to
- * the bare number, which is wrong in no language.
+ * An English suffix table ("st", "nd", "rd", "th") would be spelling rules in
+ * code: German writes "1.", Japanese "第1", and no catalogue can reach a suffix
+ * chosen by arithmetic. JSCalendar's nthOfPeriod is 1-5 or -1 in practice, so
+ * five words and "last" cover it; anything else falls back to the bare number,
+ * which is wrong in no language.
  */
 function ordinal(n: number): string {
   switch (n) {

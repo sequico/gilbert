@@ -6,8 +6,8 @@
  * inside a group. Whether a member may make a group's mail final is therefore
  * the client's rule, and this is it, in one place: every surface asks here
  * rather than deciding for itself, which is also what stops the surfaces from
- * disagreeing — they did, about whether Junk Mail counts alongside Deleted
- * Items when a delete is described as final.
+ * disagreeing about whether Junk Mail counts alongside Deleted Items when a
+ * delete is described as final.
  *
  * Three things end a message for good: deleting it while it sits in Deleted
  * Items or Junk Mail, emptying one of those two folders, and deleting a folder
@@ -183,7 +183,7 @@ export function finalFoldersOf(
  * A message in Deleted Items or Junk Mail is one step past filing, so deleting
  * it is the end of it; anywhere else the same action files it in Deleted Items
  * and can be undone. Both folders count, which is the point of asking here: the
- * list, the message menu and the swipe used to answer this three ways.
+ * list, the message menu and the swipe need one answer.
  */
 export function deleteEffect(
   email: { mailboxIds?: Record<Id, boolean> } | undefined,

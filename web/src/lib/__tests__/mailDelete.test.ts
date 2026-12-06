@@ -5,12 +5,12 @@ import { finalFoldersOf, isFinalFolderRole } from "@/lib/mailDelete";
 /**
  * Which folders count as final, and which one wins when an account names two.
  *
- * `finalFoldersOf` used to resolve each role with its own early-returning scan,
- * so the first mailbox carrying a role was the folder. That answer is what the
- * toolbar, the swipe and the delete rule all read, so it is pinned here rather
- * than left to the iteration order of a rewrite: an account that somehow holds
- * two Trash folders answers with the one it lists first, and the answer does
- * not flip when the second one is reached.
+ * `finalFoldersOf` resolves each role in one pass, so the first mailbox
+ * carrying a role is the folder. That answer is what the toolbar, the swipe and
+ * the delete rule all read, so it is pinned here rather than left to the
+ * iteration order: an account that somehow holds two Trash folders answers with
+ * the one it lists first, and the answer does not flip when the second one is
+ * reached.
  */
 describe("the two final folders", () => {
   it("reads a role as one of the two, and nothing else", () => {

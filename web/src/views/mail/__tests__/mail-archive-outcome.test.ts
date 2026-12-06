@@ -8,12 +8,12 @@ import { useToasts } from "@/ui/toast";
 /**
  * A refused archive or spam answers `ok: false` (finding 1).
  *
- * `archive` and `spam` used to return nothing, so a caller read the ids'
- * folders back to guess whether anything had moved -- and a refused write
- * rolls its optimistic patch back through a refetch that has not landed yet
- * when the action returns, so the read-back said yes and the focus slid off a
- * row that was still here. Both now answer with the same `DeleteOutcome`
- * `trash` does, so the caller gates on the outcome and not on the state.
+ * `archive` and `spam` answer the ids' outcome, so a caller does not read the
+ * folders back to guess whether anything moved — a refused write rolls its
+ * optimistic patch back through a refetch that has not landed yet when the
+ * action returns, so the read-back would say yes and the focus would slide off
+ * a row that is still here. Both answer with the same `DeleteOutcome` `trash`
+ * does, so the caller gates on the outcome and not on the state.
  */
 
 const TREE = {

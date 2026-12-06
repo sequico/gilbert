@@ -13,7 +13,7 @@ const { config } = await import("./config.js");
  * arguments by hand and one of them — `accountCtx`, which eighteen endpoints
  * read behind it — left the base out, so on an installation with more than one
  * Stalwart those endpoints asked the default server for an account living on
- * another one. This asks the question the call sites used to: with a mapped
+ * another one. This asks the question every call site must ask: with a mapped
  * domain in place, is the base the account's own server?
  *
  * `fetchUpstreamSession` is stubbed through the network rather than the module,

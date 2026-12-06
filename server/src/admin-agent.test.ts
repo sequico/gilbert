@@ -184,9 +184,9 @@ test("an administrator writes a group's instruction through the route, and reads
   assert.equal(wroteLine.status, 200, JSON.stringify(wroteLine.body));
 
   /*
-   * The wake matrix travels with the instruction: a save that carried no
-   * surfaces used to leave the chat-only default behind, so an instruction
-   * declaring mail stopped waking on mail. The write and the read are the same
+   * The wake matrix travels with the instruction: a save that carries no
+   * surfaces would leave the chat-only default behind, so an instruction
+   * declaring mail would stop waking on mail. The write and the read are the same
    * document, and the conversation is always a wake.
    */
   const third = (await call(base)).body as { state: string };

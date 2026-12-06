@@ -160,10 +160,10 @@ test("a Sieve script larger than a compressing hop's threshold survives the prox
 test("only a PDF blob may be framed, and only by us", async () => {
   /*
    * The PDF preview is an iframe, and the blanket X-Frame-Options: DENY on
-   * every response blocked it -- the dialog showed Chrome's "refused to
-   * connect" where the file should have been. The middleware now leaves a
-   * header a route has already set, so this pins both halves: the exception
-   * exists, and it did not become the rule.
+   * every response would block it -- the dialog would show Chrome's "refused to
+   * connect" where the file should be. The middleware leaves a header a route has
+   * already set, so this pins both halves: the exception exists, and it did not
+   * become the rule.
    */
   const app = createApp();
   const health = await app.request("/api/health");

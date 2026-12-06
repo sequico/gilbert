@@ -86,13 +86,11 @@ export function gilbertDeviceClientId(identity: string): string {
  * By shape, never by the subscription's `types`: the two tiers build their names
  * from different identities (a random UUID against a derived 16-character one),
  * so the shape separates them exactly — while `types` is a property a client may
- * legitimately change, and reading the row's owner off it means a client that
- * subscribes to something else looks like a stranger's row.
- *
- * That is not hypothetical: gilbertserver's reclaim of its own past builds
- * (`server/src/push.ts`) used to recognise a browser by it asking for `Email`
- * alone, so the day a browser asked for anything else — `EmailDelivery`, say —
- * its own registration became a candidate for deletion on a full quota.
+ * legitimately change, and reading the row's owner off it would make a client
+ * that subscribes to something else look like a stranger's row. A browser that
+ * asks for `EmailDelivery` rather than `Email` stays a browser row: recognising
+ * it by its type would make its own registration a candidate for deletion on a
+ * full quota.
  */
 export function isBrowserDeviceClientId(id: string | null | undefined): boolean {
   if (typeof id !== "string" || !id.startsWith(GILBERT_DEVICE_PREFIX)) return false;

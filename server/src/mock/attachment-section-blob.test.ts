@@ -10,8 +10,8 @@ import { freePort, jmapCall, responseOf } from "../testkit.js";
  * (`crates/email/src/message/body.rs`, `get_blob_section`, v0.16.23). A
  * `FileNode/set` keeps only the blob and its whole length
  * (`crates/jmap/src/file/set.rs`, same version), so a node pointed at a part
- * serves the entire raw message — a file nothing can open, which is what the
- * agent's `files.save` used to produce.
+ * serves the entire raw message — a file nothing can open, which an agent's
+ * `files.save` produces when it points the node at a part.
  *
  * Both answers are pinned here, next to the simulation: the mock is what keeps
  * a re-pointing save from looking correct in this repository and failing on a

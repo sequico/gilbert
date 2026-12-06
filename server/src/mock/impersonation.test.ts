@@ -243,7 +243,7 @@ test("the impersonated session reaches no contacts of another account", async ()
   );
 
   // And the demo user's own session still sees its own contacts: the fix must
-  // empty the target, not the account the fall-through used to reach.
+  // empty the target, not the account a fall-through would reach.
   const own = await jmap(basic(DEMO, "demo-password"), [
     ["ContactCard/query", { accountId: "a1", calculateTotal: true }, "q"],
   ]);

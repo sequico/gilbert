@@ -194,9 +194,9 @@ describe("a change made but not yet written up", () => {
   it("runs one load per account, and a remount waits on it instead of reading again", async () => {
     /*
      * A remount while the read is in flight (picking a language unmounts the
-     * reading subtree) used to cancel it and leave the pushes unarmed, so every
-     * change made afterwards was dropped. The load belongs to the account now:
-     * both mounts wait on one promise, and it runs to the end.
+     * reading subtree) must not cancel it and leave the pushes unarmed, or every
+     * change made afterwards is dropped. The load belongs to the account: both
+     * mounts wait on one promise, and it runs to the end.
      */
     stopSettingsSync();
     useSession.setState({ accountId: "a1" });
@@ -641,11 +641,10 @@ describe("the save path itself", () => {
 /**
  * Reading the file, which is not the same question as finding it.
  *
- * What this pins: a read that failed used to be answered as "no file at all".
- * The boot then seeded the installation's defaults over the account's own
- * settings and pushed this device's copy, and the writer did the same again on
- * the next edit — so one transient failure silently replaced everything the
- * account held.
+ * What this pins: a read that fails is not "no file at all". Seeding the
+ * installation's defaults over the account's own settings and pushing this
+ * device's copy — as the writer does again on the next edit — would let one
+ * transient failure silently replace everything the account held.
  */
 describe("a settings file that could not be read", () => {
   beforeEach(() => {

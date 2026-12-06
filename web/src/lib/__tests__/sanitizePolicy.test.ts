@@ -11,13 +11,11 @@ import { renderMarkdown } from "../markdown";
 /**
  * One blocklist, three surfaces.
  *
- * The three sanitised surfaces used to carry their own copy of the list of tags
- * nobody may render, and the copies had drifted: the Markdown renderer still
- * allowed `option`, `slot` and `dialog`, which the mail body's list had grown to
- * forbid. A policy held in three places is a policy that agrees until it does
- * not, and this is the test that says so: it drives each surface with a
- * specimen that carries the tag, and fails the moment a surface stops asking
- * the shared list.
+ * Three copies of the list of tags nobody may render drift: a tag one list
+ * forbids is one another still allows. A policy held in three places is a policy
+ * that agrees until it does not, and this is the test that says so: it drives
+ * each surface with a specimen that carries the tag, and fails the moment a
+ * surface stops asking the shared list.
  */
 
 interface Surface {

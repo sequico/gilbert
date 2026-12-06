@@ -4,12 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 /**
  * One dialog, one sentence per action.
  *
- * Four surfaces ask before a delete and each used to carry its own copy of the
- * sentences, which is how the same action came to be described two ways ("{n}
- * message will be permanently deleted" in a folder list, "This permanently
- * deletes the folder and its {n} messages" in the sidebar beside it). These pin
- * the composition, and the plural forms a language with more than two of them
- * depends on.
+ * Four surfaces ask before a delete; four copies of the sentences is how the
+ * same action comes to be described two ways ("{n} message will be permanently
+ * deleted" in a folder list, "This permanently deletes the folder and its {n}
+ * messages" in the sidebar beside it). These pin the composition, and the plural
+ * forms a language with more than two of them depends on.
  *
  * `confirmDialog` is mocked so the test reads what a reader *would* be shown —
  * the point is the sentence, not the dialog's own rendering, which

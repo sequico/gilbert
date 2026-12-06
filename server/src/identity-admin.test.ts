@@ -235,8 +235,8 @@ test("a conditional identity write refuses an empty account state", () => {
 
 test("an over-sized signature reuses one stored file per identity, never piling them up", async () => {
   /*
-   * Every save used to write `signature-<timestamp>.html` and never remove the
-   * previous one, so Files and blob quota grew without bound as a signature was
+   * Writing `signature-<timestamp>.html` on every save and never removing the
+   * previous one would grow Files and blob quota without bound as a signature is
    * edited. The marker the client stores names the blob, not the file, so one
    * stable name per identity stops the pile — and two identities of one account
    * keep their own copy rather than overwriting each other.

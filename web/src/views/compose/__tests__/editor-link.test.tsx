@@ -11,8 +11,8 @@ import { RichEditor } from "../RichEditor";
  * The editor engine sets the href on the anchor itself instead of building
  * markup out of the string, so a `"` in the URL cannot leave the attribute and
  * nothing after it becomes an element of its own. The `js/xss-through-dom`
- * finding these tests used to guard is gone by construction; what they check
- * now is that no URL is ever put back into markup as text.
+ * finding is gone by construction; what these tests check is that no URL is ever
+ * put back into markup as text.
  *
  * The anchor is read through the DOM rather than matched as a string: what
  * matters is the href a browser parses.

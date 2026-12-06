@@ -173,16 +173,16 @@ export async function replaceRun(
 /**
  * One page of the history, without reading the history.
  *
- * The listing used to download every run document and then cut a page out of the
- * result: a group with a thousand runs paid a thousand downloads to draw thirty,
- * on every ask that was not inside the thirty-second cache — the slowness a person
- * felt as "it loads everything and then pages".
+ * The folder answers with each node's name, size stamp and blob id, so the page
+ * is **chosen** from that and only its own documents are read. Downloading every
+ * run document to cut a page out of the result would make a group with a
+ * thousand runs pay a thousand downloads to draw thirty, on every ask that is
+ * not inside the thirty-second cache — the slowness a person feels as "it loads
+ * everything and then pages".
  *
- * The folder already answers with each node's name, size stamp and blob id, so the
- * page is **chosen** from that and only its own documents are read. The order is
- * the document's own creation — a run starts when its document is made — and the
- * cursor is the last row's `startedAt|id`, so a page boundary is the same one the
- * unpaged list drew.
+ * The order is the document's own creation — a run starts when its document is
+ * made — and the cursor is the last row's `startedAt|id`, so a page boundary is
+ * the same one the unpaged list drew.
  */
 export async function pageRunsForReading(
   ctx: Ctx,

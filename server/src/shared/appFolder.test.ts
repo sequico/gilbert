@@ -14,12 +14,12 @@ import {
  * The folder's rule, and the reason it is one rule.
  *
  * The server looks this folder up and ensures it exists; the client does the
- * same from its own side and hides the folder from the Files listing. Each tier
- * used to carry the predicate and the find-then-create, and the client's copy
- * read `!n.parentId` where the server's read `n.parentId == null` — the same
- * answer for the shapes a server sends, and two answers to keep in step by hand
- * for the ones it does not. The tests below are the rule's own, so a tier that
- * stops asking it is a failure here rather than a folder nobody finds.
+ * same from its own side and hides the folder from the Files listing. The
+ * predicate and the find-then-create are one definition; a client-side copy that
+ * read `!n.parentId` where the server's read `n.parentId == null` would be the
+ * same answer for the shapes a server sends, and two answers to keep in step by
+ * hand for the ones it does not. The tests below are the rule's own, so a tier
+ * that stops asking it is a failure here rather than a folder nobody finds.
  */
 
 test("a top-level directory by that name is the app folder", () => {

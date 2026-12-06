@@ -81,7 +81,7 @@ export function treeSlice(
      * account whose calendar or contacts were the thing actually shared.
      *
      * The questions go out together -- `client.call` batches the calls made in one
-     * tick -- rather than one account after another as they used to.
+     * tick -- rather than one account after another.
      */
     async discoverShared() {
       const session = useSession.getState();

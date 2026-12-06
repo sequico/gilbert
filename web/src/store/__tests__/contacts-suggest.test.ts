@@ -4,9 +4,10 @@ import type { ContactCard } from "@/jmap/types";
 import { useContacts } from "@/store/contacts";
 
 /*
- * What the recipient field offers as you type. Matching used to take the typed
- * text as one piece, so "jane smi" found nobody filed as "Smith, Jane", and a
- * nickname or a company name found nothing at all.
+ * What the recipient field offers as you type. Matching must not take the typed
+ * text as one piece: "jane smi" would find nobody filed as "Smith, Jane", and a
+ * nickname or a company name would find nothing at all. The words match in any
+ * order, each starting a word of the name, nickname, organization or address.
  */
 
 const card = (

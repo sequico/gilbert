@@ -25,8 +25,8 @@ window.matchMedia = ((q: string) => ({
 /*
  * Opening a conversation draws that conversation.
  *
- * The pane used to keep the previous one on screen until the new one arrived,
- * so a long conversation -- whose bodies take the server a moment -- was
+ * The pane must not keep the previous one on screen until the new one arrives:
+ * a long conversation -- whose bodies take the server a moment -- would be
  * announced under the subject the reader had just asked for while somebody
  * else's mail was in it. Nothing of another conversation may appear, however
  * long this one takes: a conversation that is not here yet is a wait, and the

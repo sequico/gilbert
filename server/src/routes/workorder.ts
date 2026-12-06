@@ -36,13 +36,12 @@ export function registerWorkorderRoutes(api: Hono<Env>): void {
   /*
    * The creation body, narrowed to what the door writes.
    *
-   * Narrowed by **refusing**, never by dropping: this used to skip a variant
-   * whose value was not a string, an `items` entry whose `data` was an object
-   * instead of a list, and a field whose value was a number or a boolean — and
-   * then answer `{ ok: true }`. The caller was told the workorder was created
-   * while its steps and its field values were quietly missing, and the missing
-   * half was exactly the half a person would notice at the workface. A body
-   * that does not fit is a mistake to correct, not a limb to remove.
+   * Narrowed by **refusing**, never by dropping: a variant whose value is not a
+   * string, an `items` entry whose `data` is not a list, and a field whose value
+   * is a number or a boolean are each a body that does not fit, not a limb to
+   * remove. Dropping them answers `{ ok: true }` while the steps and field
+   * values are quietly missing — exactly the half a person notices at the
+   * workface. A body that does not fit is a mistake to correct.
    */
   const badBody = (what: string) =>
     new WorkorderAdminError("bad_request", `A workorder's ${what} is not its shape.`);

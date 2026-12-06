@@ -18,7 +18,7 @@ import { after, test } from "node:test";
  * commit a push carries is what git says on the hook's stdin, so that is read
  * and acted on: a push whose tip is not HEAD is refused rather than gated
  * against this branch's tree — the hole this file pins, because
- * `git push origin <other-branch>` used to run the gate over the current branch
+ * `git push origin <other-branch>` would run the gate over the current branch
  * and the tree-hash cache could even skip that.
  *
  * The gate itself is replaced by a stub `npm` on the path. What is under test is

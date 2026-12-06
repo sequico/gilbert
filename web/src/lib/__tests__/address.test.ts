@@ -33,8 +33,8 @@ describe("address parsing", () => {
     /*
      * The client and the server name an address with one predicate, so an
      * address one of them accepts the other accepts too. An apostrophe is legal
-     * in the local part: the client used to exclude it, and a person with one
-     * could not write to anybody — the composer refused the send.
+     * in the local part: excluding it would stop a person with one writing to
+     * anybody, because the composer refuses the send.
      */
     expect(isValidEmail("o'brien@example.com")).toBe(true);
     expect(isValidEmail("first last@example.com")).toBe(false);

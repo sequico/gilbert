@@ -9,9 +9,9 @@ import { useMail } from "@/store/mail";
  *
  * A folder click in another account's tree is a switch. The tree is what the
  * screen needs; the identities serve the composer and fall back to the account's
- * own. A failed `Identity/get` used to reject the whole switch, which reached
+ * own. A failed `Identity/get` must not reject the whole switch: that reaches
  * every caller that fires one without awaiting it (the mail route, a click) as
- * an unhandled rejection — what a `Failed to fetch` blip looked like on a
+ * an unhandled rejection — what a `Failed to fetch` blip would look like on a
  * switch.
  */
 

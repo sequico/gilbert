@@ -8,11 +8,12 @@ import { useMail } from "@/store/mail";
  * Reading an account's out-of-office response.
  *
  * `vacation: null` means the server answered that there is none. A read that
- * **failed** is a different answer, and it used to be dressed as that one: the
- * settings page seeds its form from `vacation` and draws nothing when there is
- * none, so an account answering everybody with a message was shown as an "off"
- * form with empty fields — and that form's Save writes the emptiness over what
- * the account is really doing. `vacationError` is what says the difference.
+ * **failed** is a different answer, and dressing it as `vacation: null` would be
+ * wrong: the settings page seeds its form from `vacation` and draws nothing when
+ * there is none, so an account answering everybody with a message would be shown
+ * as an "off" form with empty fields — and that form's Save writes the emptiness
+ * over what the account is really doing. `vacationError` is what says the
+ * difference.
  */
 describe("reading the out-of-office response", () => {
   const response: VacationResponse = {

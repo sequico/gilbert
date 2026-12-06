@@ -19,12 +19,10 @@ vi.mock("@/ui/dialog", async (importOriginal) => ({
 /**
  * Every group's calendars in one run, not a heading each.
  *
- * The section used to announce one group at a time, so a reader belonging to
- * several groups scrolled past a label per group to reach the calendar they
- * wanted. They are now one **Group calendars** list, each row naming its group
- * on hover, and the section's single **+** still creates a calendar the group
- * owns. This pins both: one heading, every calendar present, and the create
- * still routed to the group the reader picks.
+ * One **Group calendars** list holds every group's calendars, each row naming
+ * its group on hover, rather than a heading per group, and the section's single
+ * **+** creates a calendar the group owns. This pins both: one heading, every
+ * calendar present, and the create still routed to the group the reader picks.
  */
 
 const cal = (id: string, name: string, sortOrder = 0) =>

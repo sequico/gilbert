@@ -176,8 +176,7 @@ export function ContactsSidebar() {
   /*
    * Every group's books in one run: the groups in session order, their books by
    * the groups' own order, so the section reads as one list rather than a
-   * heading per group. A book whose group a section used to announce now says
-   * which group it came from in its own tooltip.
+   * heading per group. A book says which group it came from in its own tooltip.
    */
   const groupRank = new Map(groups.map((g, i) => [g.accountId, i]));
   const groupBooks = contacts.sharedBooks

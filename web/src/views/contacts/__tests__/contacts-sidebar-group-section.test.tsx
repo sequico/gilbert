@@ -18,11 +18,9 @@ vi.mock("@/ui/dialog", async (importOriginal) => ({
 /**
  * Every group's books in one run, not a heading each.
  *
- * The section used to announce one group at a time -- its name as a subheading,
- * its books under it -- so a reader belonging to several groups scrolled past a
- * label per group to reach the book they wanted. They are now one **Group
- * contacts** list, each row naming its group on hover, and the section's single
- * **+** still creates a book the group owns. This pins both: one heading, every
+ * One **Group contacts** list holds every group's books, each row naming its
+ * group on hover, rather than a heading per group, and the section's single
+ * **+** creates a book the group owns. This pins both: one heading, every
  * book present, and the create still routed to the group the reader picks.
  */
 

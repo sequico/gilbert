@@ -122,8 +122,8 @@ export async function turnOnNotificationsHere(): Promise<NotificationsTurnOn> {
  * with exactly one row there, and that one current.
  *
  * Shared by turning push on and by renewing it, because they are the same call.
- * It used to release its own row and create another, which is how an account
- * filled up: a renewal inside the window added one every time. Now —
+ * Releasing its own row and creating another is how an account fills up: a
+ * renewal inside the window would add one every time. Instead —
  *
  * - the same endpoint as last time, already registered: extend the newest row
  *   when it is close to expiring, and release any extra copies of its own;

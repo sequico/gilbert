@@ -121,8 +121,8 @@ export interface PersonIdentitiesView {
  * A group's identities, its roster, and who sends as which of them.
  *
  * A group holds one identity per member (ADR 0005) — the group's own address,
- * each member's own display name and signature — so this is a list where the
- * surface used to hold one, and an administrator assigns them by member.
+ * each member's own display name and signature — so this is a list rather than
+ * one identity, and an administrator assigns them by member.
  * `granted: false` is a state, not a failure: the agent is not on that group,
  * so nothing here writes it, and the surface names the grant that is missing
  * rather than showing a permission error that would read as a bug.

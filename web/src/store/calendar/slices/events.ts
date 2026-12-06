@@ -235,9 +235,9 @@ export function occurrencePatch(patch: Record<string, unknown>): {
 /**
  * How many loaded windows are held.
  *
- * Every week or month the reader visited used to stay, and each was queried
- * again whenever any event changed, and walked by every render. A window
- * dropped here is simply loaded again if the reader goes back to it.
+ * A window kept without a bound would be queried again whenever any event
+ * changed, and walked by every render; a window dropped here is simply loaded
+ * again if the reader goes back to it.
  */
 export const RANGES_KEPT = 4;
 
@@ -622,9 +622,9 @@ export function eventsSlice(
       } = get();
       /*
        * Built once per call, not once per event. `instancesIn` runs on every
-       * render of the calendar, and the set it used to build sits inside the
-       * loop over every event in range -- a new Set per event, per render, over
-       * a list of settings that has not changed.
+       * render of the calendar, and building the set inside the loop over every
+       * event in range would make a new Set per event, per render, over a list
+       * of settings that has not changed.
        */
       const addedShares = new Set(settings().addedShares);
       /*

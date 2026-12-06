@@ -409,8 +409,8 @@ export function MailView({
         const mail = useMail.getState();
         /*
          * The ask follows the one rule (ADR 0013) rather than the trash role
-         * alone: Junk Mail destroys too, so a selection sitting there used to
-         * be destroyed under a dialog that said only "Delete?".
+         * alone: Junk Mail destroys too, so a selection sitting there would be
+         * destroyed under a dialog that said only "Delete?".
          */
         const folders = finalFoldersOf(mail.mailboxes);
         const permanent = t.every(

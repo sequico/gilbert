@@ -234,10 +234,10 @@ function AuthedApp() {
    * "Already painted" is asked of the account rather than of the browser
    * (`settingsInHandFor`): a cache that survived into this sign-in is this
    * account's, and one that did not -- every sign-out clears it -- leaves the
-   * tree waiting instead of painting the last reader's settings. The constant
-   * this replaced answered "is there a cache at all", computed once at module
-   * load, so a second sign-in in the same tab painted the first reader's copy
-   * and could push it into the new account before its file landed.
+   * tree waiting instead of painting the last reader's settings. A constant
+   * computed once at module load would answer "is there a cache at all", so a
+   * second sign-in in the same tab would paint the first reader's copy and
+   * could push it into the new account before its file landed.
    */
   const [ready, setReady] = useState(() => settingsInHandFor(accountId));
   useEffect(() => {
@@ -346,8 +346,8 @@ function AuthedApp() {
      * included -- for the whole life of the subscription.
      *
      * `autoEnableWebPush` renews a browser that already has push, and makes
-     * the subscription for one whose permission is granted but whose switch was
-     * never turned on -- the state that used to get no prompt at all.
+     * the subscription for one whose permission is granted but whose switch is
+     * off -- the state a granted permission with no subscription leaves.
      */
     void mail
       .loadMailboxes()

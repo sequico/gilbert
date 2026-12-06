@@ -228,7 +228,7 @@ describe("the worker's install, activation and offline rules", () => {
 
   it("answers a first offline navigation from the pre-cached root", () => {
     // The kept copy is written by a navigation that succeeded, so the very
-    // first offline load has none and used to resolve undefined.
+    // first offline load has none and must not resolve undefined.
     expect(worker).toMatch(
       /\(await caches\.match\(SHELL_KEY\)\)\s*\?\?\s*\(await caches\.match\(`\$\{BASE\}\/`\)\)/,
     );

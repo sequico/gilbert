@@ -1391,9 +1391,9 @@ test("a run records the limits in force and the time each step took", async () =
 test("a note the model keeps is a file the next turn reads, under the case it names", async () => {
   /*
    * The instruction asks for it — "record what you need in memory, do not re-read a
-   * page you have already read" — and a run used to obey by re-reading because the
-   * harness gave it nowhere to write. The note is the **case's** file in the agent's
-   * own bookkeeping (ADR 0034), so the next increment of the same case reads it; the
+   * page you have already read" — so a run needs somewhere to write what it learns
+   * instead of re-reading. The note is the **case's** file in the agent's own
+   * bookkeeping (ADR 0034), so the next increment of the same case reads it; the
    * run records the key it was filed under, and keeping it spends no step.
    */
   await putInstruction();
@@ -1551,8 +1551,7 @@ test("a done with nothing finished is put back once, then refused", async () => 
    * Asking whether it really finished costs a step, and the question is put
    * **once**: a model that answers it by claiming the same thing again has
    * nothing left to add, so the run closes `refused` with the gap in the record.
-   * (This used to be a budget question — "is there a step left to spend" — and a
-   * run has no step ceiling now.)
+   * A run has no step ceiling.
    */
   const id = "done-nothing";
   await putInstruction();
@@ -3077,7 +3076,7 @@ test("a malformed answer costs a step and is asked again, not the run", async ()
    * model call and a step that ended refused — so the run stops on the budget it
    * declares, not on a counter invisible in the record. A live run died after
    * three all-refused rounds with its budget untouched; the person heard nothing,
-   * which is the ending this replaced.
+   * which is the failure this test keeps out of the product.
    */
   const id = "intake-stuck-model";
   await putInstruction();

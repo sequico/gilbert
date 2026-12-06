@@ -7,9 +7,10 @@ import { freePort, jmapCall, responseOf } from "../testkit.js";
  *
  * RFC 8620 §5.3 answers `notUpdated`/`notDestroyed` with `notFound` for an id
  * the account does not have -- it is not a silent success. The mock's generic
- * `/set` used to skip a missing id without a word for both update and destroy,
- * so a client acting on a stale id looked correct here and would be refused on
- * a real server. Pinned here so a mock that stops modelling it fails this file.
+ * `/set` must answer it rather than skip a missing id without a word for both
+ * update and destroy, so a client acting on a stale id is refused here as a
+ * real server refuses it. Pinned here so a mock that stops modelling it fails
+ * this file.
  */
 
 const PORT = await freePort();

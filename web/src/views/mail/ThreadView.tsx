@@ -188,13 +188,13 @@ export function ThreadView({
   /*
    * Which messages have been read while this conversation was open.
    *
-   * Mark as unread on an open message used to undo itself: clearing `$seen`
-   * re-ran the timer below, which found an expanded unread message and marked
-   * it read again a moment later (issue #25). A message that has been read here
-   * and is unread again was made so on purpose -- by this reader or on another
-   * device -- so the timer leaves it alone until the conversation is opened
-   * again. Mail that arrives unread was never read here, and is still marked
-   * read as before. Accumulated during render, like the set above.
+   * Mark as unread on an open message must not undo itself: clearing `$seen`
+   * re-runs the timer below, which would find an expanded unread message and
+   * mark it read again a moment later (issue #25). A message that has been read
+   * here and is unread again was made so on purpose -- by this reader or on
+   * another device -- so the timer leaves it alone until the conversation is
+   * opened again. Mail that arrives unread was never read here, and is still
+   * marked read as before. Accumulated during render, like the set above.
    */
   const readWhileOpen = useRef<{ key: Id | null; ids: Set<Id> }>({
     key: null,

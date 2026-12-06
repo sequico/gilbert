@@ -7,9 +7,9 @@ import { freePort } from "./testkit.js";
  *
  * The data path signs the reader out on a 401 by design, and the browser's
  * `fetchBlob`/`fetchBlobText` are written to do exactly that. The blob route
- * used to answer a 502 for any non-OK upstream, so an expired credential on a
- * download surfaced as a server error and that branch was unreachable. This
- * pins the route to the same 401 the `/api/jmap` route answers.
+ * answers the same 401 the `/api/jmap` route answers; a 502 for any non-OK
+ * upstream would surface an expired credential on a download as a server error
+ * and leave that branch unreachable. This pins the route to that answer.
  */
 
 const PORT = await freePort();

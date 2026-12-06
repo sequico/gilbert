@@ -13,13 +13,13 @@ import { useContacts } from "@/store/contacts";
  * pick up one card. `ContactCard/changes` names what happened since the state
  * the cards were read at, and only those cards are fetched.
  *
- * A calendar window used to stay loaded for ever: every week or month the
- * reader had visited was queried again whenever any event changed, and walked
- * by every render. The four most recently shown are kept; a window dropped is
+ * A calendar window must not stay loaded for ever: every week or month the
+ * reader visits would be queried again whenever any event changed, and walked by
+ * every render. The four most recently shown are kept; a window dropped is
  * loaded again when the reader goes back to it.
  *
  * The fallback is the other half of both: a server that cannot say what changed
- * gets the full load, which is what happened before.
+ * gets the full load.
  */
 
 const A = "a1";

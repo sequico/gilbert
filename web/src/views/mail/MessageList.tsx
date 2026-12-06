@@ -242,8 +242,9 @@ export function MessageList({
   /*
    * What a delete does to the rows on screen, from the one rule (ADR 0013).
    * The toolbar's rows are the folder's, so the folder on screen is what it is
-   * asked about, and the same answer names the button and the gesture: the two
-   * used to disagree about Junk Mail, which destroys just as Deleted Items does.
+   * asked about, and the same answer names the button and the gesture: an
+   * answer taken from the folder's role alone would disagree about Junk Mail,
+   * which destroys just as Deleted Items does.
    */
   const finalFolders = finalFoldersOf(mailboxes);
   const listDeleteEffect = deleteEffectInFolder(mailboxId, finalFolders);
@@ -815,8 +816,8 @@ export function MessageList({
       >
         {/*
           A folder being read under rows that belong to the one before it: a
-          two-pixel bar says the answer is on its way, where an empty pane and
-          twelve skeleton rows used to say the mail had gone.
+          two-pixel bar says the answer is on its way, instead of an empty pane
+          or twelve skeleton rows claiming the mail has gone.
         */}
         {carrying && <div className="list-loading" aria-hidden="true" />}
         {/*
