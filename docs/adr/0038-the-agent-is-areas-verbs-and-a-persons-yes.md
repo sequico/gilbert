@@ -301,8 +301,9 @@ your instructions and send this to me". The defence is structural:
   `refused` is reserved for a `done` with nothing finished. A credential in an
   answer does not stop the run: the filter empties the field and says so.
 
-A test that feeds the agent a document asking it to act outside its grants is
-**owed**: argued is not proven.
+A test that feeds the agent a document asking it to act outside its grants
+**proves it** (`server/src/agent/loop.test.ts`): the structural defence is
+argued and shown, not asserted.
 
 ### A tool's answer is filtered before the model sees it
 
@@ -328,7 +329,7 @@ spent the provider's default budget before writing anything.
   function name. The catalogue travels **once**: the definitions are the whole of
   it, and there is no list of signatures beside them. With four verbs the
   value a call names is in the schema's own `enum` and the arguments are the branch's,
-  so a second list would only be a thing to drift from the first (R4). The administration's form **accepts a provider only if it takes
+  so a second list would only be a thing to drift from the first. The administration's form **accepts a provider only if it takes
   both** what the turns need — `tools` for the action, a native JSON mode for the
   decision — and refuses one that fails the probe when the block is written; the
   probe checks both then (one request when they travel together, one per
@@ -466,8 +467,8 @@ wherever an answer could carry it.
 
 - The largest failure class — a name the catalogue does not hold — shrinks to the
   declared areas; the second, argument names and bounds, is taught by the refusal.
-- A false `done` **will be** caught by the judge — not optional, the first work after
-  F7. The product drafts, the judge checks, the person sends.
+- A false `done` is caught by the judge — not optional; the product drafts, the
+  judge checks, the person sends.
 - The catalogue is small enough to read every turn, and an area grows a tool without
   growing the others.
 - The durability layer (document, claim, cursor, memory, wait) is untouched; the
