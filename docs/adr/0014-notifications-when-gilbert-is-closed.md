@@ -138,8 +138,8 @@ gone.
 
 The accounts a browser registers for become **the reader's own, plus every
 account the mail probe answered with a folder tree** — `mailAccounts` with
-`kind: "group"`, the one classifier (ADR 0001 removed the product-admin special
-case). A calendar or files share is not a mailbox and is not registered.
+`kind: "group"`, the one classifier, with no product-admin special case
+(ADR 0001). A calendar or files share is not a mailbox and is not registered.
 
 They go into **one** subscription, in the reader's own account, as the
 `emailPush` **map** Stalwart's object is: one entry per account, each with its

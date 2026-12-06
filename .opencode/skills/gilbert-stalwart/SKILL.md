@@ -1,6 +1,6 @@
 ---
 name: gilbert-stalwart
-description: Working directly with Stalwart in the Gilbert repository — the mail/collaboration server that holds every durable byte. Covers the 1.0 requirement and its live-verified behaviours and quirks, where the JMAP integration lives, what the mock server does and does not reproduce, administration and access-control facts (admin group, impersonation), and how to check Stalwart's own docs and source. Load before touching any Stalwart-facing surface (JMAP calls, mock handlers, version gates, server auth, account/principal logic, FileNode storage).
+description: Working directly with Stalwart in the Gilbert repository — the mail/collaboration server that holds every durable byte. Covers the 1.0 requirement and its live-verified behaviours and quirks, where the JMAP integration lives, what the mock server does and does not reproduce, administration and access-control facts (admin marker, impersonation), and how to check Stalwart's own docs and source. Load before touching any Stalwart-facing surface (JMAP calls, mock handlers, version gates, server auth, account/principal logic, FileNode storage).
 metadata:
   short-description: Stalwart architecture, quirks & integration map
 ---
@@ -563,9 +563,9 @@ citizen, and its changes ride the same push rail as Email:
 - Member sessions on a **group account** can create and destroy calendars and
   address books in the group's own account (live, freight/`e` on
   the owner's test instance, 2026-09-07) and can read the group account's Files
-  (`FileNode/query` answers). The **admin group account answers `FileNode/
-  query` with nothing** for members: its Files are admin-surface data, not
-  member-readable through JMAP.
+  (`FileNode/query` answers). The installation's own documents do not live in a
+  group account; they live in the Master's, which the client's admin surfaces
+  reach.
 - Blobs uploaded but never referenced are not deletable through JMAP; the
   server's GC reclaims them. `FileNode/set` returns no `blobId` on create —
   ask with a follow-up get (`nodeBlobId`).

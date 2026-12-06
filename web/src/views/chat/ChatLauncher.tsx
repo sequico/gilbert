@@ -5,7 +5,7 @@
  * bottom-right corner and the account avatar is the corner anchor, so the
  * launcher lives in the top bar and its
  * panel opens under it. Offered only when the session holds group mailboxes;
- * the product-admin group is not a chat account (ADR 0001). The panel is a
+ * there is no product-admin special case to exclude (ADR 0001). The panel is a
  * popover on desktop and a sheet in the content area on mobile -- portaled to
  * the body so the top bar's stacking context cannot trap it -- and it closes
  * itself when a composer covers the screen (the composer is the persistent

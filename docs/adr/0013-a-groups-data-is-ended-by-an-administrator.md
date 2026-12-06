@@ -261,8 +261,8 @@ administrator's to ask for, and asking is the action this record keeps.
   again.** The flag is ADR 0001's, resolved at sign-in and re-read when the
   session state changes — a group added or removed is discovered at the same
   moment. Between those moments the client answers from what it holds, so a
-  person removed from the admin group can still end a group's data in a tab that
-  was open across the change. It is the same order of staleness ADR 0001 already
+  person whose admin marker is withdrawn can still end a group's data in a tab
+  that was open across the change. It is the same order of staleness ADR 0001 already
   accepts for the client's view of its own privilege, and the server's own door
   is the one that closes it.
 - **The Trash's name is the folder.** A top-level folder a person already keeps

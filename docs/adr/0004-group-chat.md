@@ -183,4 +183,4 @@ any member.
   store
 - `scripts/probe-group-membership.mjs` — the live probe of the registry read
 - `server/src/push.ts` — the per-account push relay this rides
-- ADR 0001 — the admin group and impersonation
+- ADR 0001 — the admin marker and impersonation

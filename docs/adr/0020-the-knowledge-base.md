@@ -79,9 +79,9 @@ this tree, not a preference.
   principals per item; `docs/adr/0019`, live-probed 2026-10-02), so the route,
   not a share, is how an installation-wide resource reaches every account
   (`server/src/globalContactsAdmin.ts`, `docs/adr/0019`).
-- **The admin group's Files are not member-readable.** A member's `FileNode/
-  query` against the admin group's account answers nothing (`gilbert-stalwart`).
-  So an installation-wide document cannot live in the admin group; the Master's
+- **A group's Files are the group's, not the installation's.** A member's
+  `FileNode/query` against a group account answers (`gilbert-stalwart`), and an
+  installation-wide document must not live in a group account: the Master's
   account is where installation things live.
 - **The composer's editor is Squire, an email editor.**
   `web/src/views/compose/RichEditor.tsx` wraps Squire (`squire-rte`, MIT), whose
