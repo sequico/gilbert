@@ -71,12 +71,12 @@ VOLUME="${GILBERT_VOLUME:-gilbert-data}"
 # read-only filesystem -- refuses to start here instead of looking fine until
 # something needs to write and cannot.
 #
-# It defaults to on, and the reason is what happens when it does not. Forgetting
-# the variable used to hand back a writable container with a volume mounted --
-# quietly, and then report healthy. Nothing in the output said the immutability
-# had gone; `docker inspect` was the only place it showed. So the safe posture
-# is what you get by default, and giving it up is the half that has to be
-# deliberate, which is the way round these two should always have been.
+# It defaults to on, and the reason is what happens when it does not: forgetting
+# the variable hands back a writable container with a volume mounted --
+# quietly, and then it reports healthy. Nothing in the output says the
+# immutability has gone; `docker inspect` is the only place it shows. So the safe
+# posture is what you get by default, and giving it up is the half that has to be
+# deliberate, which is the way round these two belong.
 #
 # Nothing is lost to this. Going back is this variable and nothing else:
 #
