@@ -154,7 +154,6 @@ an administrator.
 - `server/src/identityAdmin.ts` — the identity lock file
 - `server/src/sessions.ts` — sealed session, impersonation authorization,
   `destroyAllForUser`
-- `server/src/config.ts` — the environment bootstrap policy
 - `server/src/groupAccess.ts` — the installation's own session onto a group's
   documents
 - ADR 0005 — identity administration
