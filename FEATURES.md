@@ -219,7 +219,7 @@ before the memory existed. The agent records a fact with `act` (`what: "fact"`),
 within the authority classes, and **a fact a person wrote is in force**:
 the write refuses to overwrite it, in a code, rather than correcting it in
 silence. An installation administrator reads, corrects and removes the facts from
-**Administration → Agent**, through the server's own route as the Master — a
+**Administration → AI Agents**, through the server's own route as the Master — a
 correction replaces the sentence in place and stamps the person on it, so what the
 agent concludes about that subject afterwards is a **proposal** kept beside the
 person's sentence — a person accepts it, which makes those words their own
@@ -706,7 +706,7 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
   Master's credential are not in the document (`GET`/`POST
   /api/admin/installation`; `server/src/installationAdmin.ts`,
   `server/src/shared/installation.ts`).
-- **The agent's own surface** (ADR 0038, 0030, 0032, 0033): the Agent section
+- **The agent's own surface** (ADR 0038, 0030, 0032, 0033): the AI Agents section
   shows where the installation's agent is — the claim it holds and the ten-second
   pass — and **starts nothing**: the server's own boot does that, so a control
   here would promise something no route can keep. The model is **linked** to the
@@ -721,7 +721,7 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
   stamps the person on it, which is what puts the fact in force against the
   agent's own write (`fact_in_force`); a fact the agent learned in one pass is in
   the next one, and an administrator's correction is in the pass after that, with
-  no restart (`GET /api/admin/agent`, `GET /api/admin/groups/<group>/runs`,
+  no restart (`GET /api/admin/agent`, `GET /api/groups/<group>/runs`,
   `GET`/`PUT`/`DELETE /api/admin/memory`; `server/src/routes/agent.ts`,
   `web/src/views/admin/agents/AgentMemory.tsx`).
 - **Forced password change** (ADR 0001): the directive is a file in the target
@@ -2294,12 +2294,12 @@ needs about thirty tokens and these projects publish between twelve and twenty, 
 `scripts/build-palettes.py` computes the tiers and measures every text colour
 against the surface it sits on — 4.5:1 for prose, 3:1 for borders and marks — and
 lifts anything short, towards white on a dark ground and black on a light one. The
-script refuses to write a palette that would not pass. **Twenty-one of the
-twenty-two palette halves needed at least one lift** (Dracula's comment grey is
-3.03:1 on its own background; Rosé Pine's gold is 2.7:1 on Dawn). Body text is
-lifted the same way to the 7:1 Gilbert asks of the text a reader looks at all day;
-Solarized Light moves 4.13 to 7.07 that way, and Primer needed nothing in either
-half.
+script refuses to write a palette that would not pass. **Every one of the
+twenty-one generated palette halves needed at least one lift** (Dracula's comment
+grey is 3.03:1 on its own background; Rosé Pine's gold is 2.05:1 on Dawn). Body
+text is lifted the same way to the 7:1 Gilbert asks of the text a reader looks at
+all day; Solarized Light moves 4.13 to 7.07 that way, and Primer needed only its
+faint grey, star and border lifted in the two halves.
 
 ---
 
@@ -2668,7 +2668,8 @@ are in [docs/adr](docs/adr/README.md).
 
 The full list with reasons is [ROADMAP.md](ROADMAP.md). In short: no snooze (nothing
 in JMAP or Stalwart supports it, and Gilbert holds no password to act on a mailbox
-while you are away), no language yet checked by a native speaker, no two-factor
+while you are away), no language outside Dutch and Turkish yet checked by a native
+speaker, no two-factor
 sign-in without an app password, no sharing of mail folders (the server stores the
 share and never delivers it), no public links (JMAP shares with accounts on the same
 server, and Gilbert has no storage of its own to mint a link from), and no

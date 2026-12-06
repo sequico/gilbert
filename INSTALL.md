@@ -74,9 +74,11 @@ is yours and the posture is Gilbert's. Its header has the whole of it.
 
 ## The reverse proxy
 
-The application listens on `127.0.0.1:8080`; put a TLS reverse proxy in front
+The compose file publishes the application on `127.0.0.1:8080`. A host install
+listens where its installation document says (`server.host`, `0.0.0.0` by
+default), so keep that port behind the firewall and a TLS reverse proxy in front
 ([Caddyfile.example](Caddyfile.example) or
-[nginx.example.conf](nginx.example.conf)) and it is ready.
+[nginx.example.conf](nginx.example.conf)), and it is ready.
 
 ## The Master account
 
@@ -327,12 +329,12 @@ replacement would miss.
 Live updates reach a tab by one of two transports, and both carry the same types,
 so which one a deployment is on does not decide which parts of the app update.
 
-By default Gilbert holds one Server-Sent Events stream per tab, upstream to
-Stalwart and back — no configuration, and what a tab falls back to. It then
-registers one subscription per account with Stalwart and fans its change
-notifications out to that account's open tabs, holding **no upstream connection
-per tab**, so a reconnect is local and a deployment's open-connection count stops
-tracking its open tabs.
+By default Gilbert registers one subscription per account with Stalwart and fans
+its change notifications out to that account's open tabs, holding **no upstream
+connection per tab**, so a reconnect is local and a deployment's open-connection
+count stops tracking its open tabs. The other transport holds one Server-Sent
+Events stream per tab, upstream to Stalwart and back — no configuration, and
+what a tab falls back to.
 
 There is no address to configure: the origin Stalwart POSTs back to is taken from
 the request itself, and only when that request is believable — it arrived over

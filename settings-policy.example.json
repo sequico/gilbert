@@ -8,7 +8,7 @@
     "of them behaves exactly as Gilbert always has.",
     "Keys and values are the ones a settings export uses: configure one account",
     "by hand, Settings > General > Export, and copy out what you care about.",
-    "Docs: README.md#settings-the-installation-decides"
+    "Docs: INSTALL.md#settings-the-installation-decides"
   ],
 
   "_defaults_comment": [

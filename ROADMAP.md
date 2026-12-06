@@ -129,11 +129,13 @@ See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for what is built but worth knowing about
 - **Snooze** — unsupported by JMAP and Stalwart, and Gilbert stores no password,
   so nothing could act on a mailbox while you are away.
 
-- **A translation anybody has checked.** Twelve languages ship (English plus
-  eleven translations), and their extraction is done — what each one is, which are
-  out of Beta and what is still owed is
-  [FEATURES.md](FEATURES.md#interface-language). Reading a few hundred strings
-  and saying so is the most useful contribution available right now.
+- **A native speaker's review of the nine Beta translations.** Twelve languages
+  ship (English plus eleven translations), and their extraction is done; Dutch
+  and Turkish are out of Beta because a native speaker read them, and the other
+  nine want the same reading — what each one is, which are out of Beta and what
+  is still owed is [FEATURES.md](FEATURES.md#interface-language). Reading a few
+  hundred strings and saying so is the most useful contribution available right
+  now.
 
 - **Right-to-left languages.** Arabic, Hebrew and Persian are held back
   deliberately, not for want of translators: RTL is bidi and layout work
