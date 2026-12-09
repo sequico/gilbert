@@ -63,6 +63,13 @@ metadata:
 - `npm run dev` (real Stalwart) · `npm run dev:mock` (demo@example.com / demo, mock on :8788) · `npm run dev:mock:no-future-release` · `npm run dev:mock:no-keyword-sort` · `npm run typecheck` · `npm test` (vitest for web, node:test for server) · `npm run build` · `npm start` · `npm run prepush:full` (alias of `check:ci`).
 - i18n: `npm run i18n:coverage`, `npm run i18n:check`; catalogs in `web/src/locales/*.ts`.
 - Lint + format: **Biome** (`biome.jsonc`) via `npm run lint` / `npm run lint:fix`; part of `prepush` and of the CI release pre-check. The config is calibrated to this repo's measured style and its off-rules are deliberate and commented — never re-enable a disabled rule just to silence a file; adjust the code or argue the rule.
+- **A file is written in the shape Biome prints, not reformatted after.** `biome check` is both the
+  formatter and the import organiser (`assist/source/organizeImports`): two-space indentation, lines
+  wrapped at 90 columns, double quotes, semicolons, trailing commas, and imports sorted by group —
+  package specifiers (including `@gilbert/*`) alphabetically first, then the `@/…` aliases, with a new
+  import placed inside its group rather than at the top of the file. The push gate refuses anything
+  else, so the cheapest repair for a finding is `npm run lint:fix` on the touched files, folded into
+  the unit's own commit — never a second "format" commit and never a disabled rule.
 - **CodeQL runs with the release, on GitHub only** (ADR 0023): `.github/workflows/codeql.yml` is called by `release.yml` as a pre-check (nothing is cut on an unclean analysis) and runs weekly and on demand besides; it is deliberately not in the per-push gate. There is **no local analysis and no local toolchain** — no script, no `CODEQL_CLI`, no database built in a checkout. A finding the hosted run prints is work to do in the same change, like any other finding a gate prints.
 - Version comes from git at build time: `node scripts/version.mjs`; nothing writes a version into the tree.
 - Done means: typecheck passes, the relevant tests pass, the diff has been read, and claims are verified against tests or a live server — not exit codes alone.
