@@ -2,7 +2,7 @@ import {
   accountForCapability,
   ownAccountForCapability,
 } from "@gilbert/shared/accountRouting";
-import { errorMessage } from "@gilbert/shared/errors";
+import { errorMessage, isNetworkFailure } from "@gilbert/shared/errors";
 import { create } from "zustand";
 import { ApiError, apiFetch, CAP, client } from "@/jmap/client";
 import { type PushState, push } from "@/jmap/push";
@@ -18,6 +18,39 @@ type AuthStatus = "loading" | "anonymous" | "authenticated";
 
 /** A session probe already on its way, so two callers share one request. */
 let bootstrapInFlight: Promise<void> | null = null;
+
+/**
+ * The boot's own retry, for a server that is not there yet.
+ *
+ * A restart, a deploy, a host that is coming back: the probe fails with a
+ * network error while the person's cookie is still perfectly valid. That is a
+ * wait, not a sign-out -- dropping to the login form would ask someone who is
+ * already signed in to sign in again, and the form has no way back. The boot
+ * therefore stays in "loading" and probes again on a short backoff, until the
+ * server answers; a 401, which is the server answering, is what makes a client
+ * anonymous.
+ */
+let bootstrapRetry: ReturnType<typeof setTimeout> | null = null;
+/** How many probes in a row found no server, for the backoff. */
+let bootstrapMisses = 0;
+const BOOTSTRAP_RETRY_MS = [2_000, 4_000, 8_000, 15_000];
+
+function stopBootstrapRetry(): void {
+  if (bootstrapRetry) clearTimeout(bootstrapRetry);
+  bootstrapRetry = null;
+  bootstrapMisses = 0;
+}
+
+function retryBootstrapSoon(): void {
+  if (bootstrapRetry) return;
+  const wait =
+    BOOTSTRAP_RETRY_MS[Math.min(bootstrapMisses, BOOTSTRAP_RETRY_MS.length - 1)];
+  bootstrapMisses += 1;
+  bootstrapRetry = setTimeout(() => {
+    bootstrapRetry = null;
+    void useSession.getState().bootstrap();
+  }, wait);
+}
 
 interface SessionState {
   status: AuthStatus;
@@ -84,17 +117,42 @@ export const useSession = create<SessionState>((set, get) => ({
     bootstrapInFlight = (async () => {
       try {
         const s = await apiFetch<JmapSession>("/api/auth/session");
+        stopBootstrapRetry();
         applySession(s, set);
       } catch (err) {
-        if (err instanceof ApiError && err.status === 401)
+        if (err instanceof ApiError && err.status === 401) {
+          stopBootstrapRetry();
           set({
             status: "anonymous",
             session: null,
             accountId: null,
             forcedPasswordChange: false,
             identityLocked: false,
+            error: null,
           });
-        else
+        } else if (isNetworkFailure(err)) {
+          /*
+           * The request never reached the server: a restart, a deploy, a lost
+           * network. The cookie may be fine, so this is a wait rather than a
+           * sign-out -- the boot keeps its spinner, says why, and probes again
+           * on a backoff. A person who is signed in is never sent to the login
+           * form by a server that was merely away for a moment.
+           */
+          set({
+            error: errorMessage(err),
+            ...(get().status === "authenticated"
+              ? {}
+              : {
+                  status: "loading" as const,
+                  session: null,
+                  accountId: null,
+                  forcedPasswordChange: false,
+                  identityLocked: false,
+                }),
+          });
+          retryBootstrapSoon();
+        } else {
+          stopBootstrapRetry();
           set({
             status: "anonymous",
             session: null,
@@ -103,6 +161,7 @@ export const useSession = create<SessionState>((set, get) => ({
             identityLocked: false,
             error: errorMessage(err),
           });
+        }
       } finally {
         bootstrapInFlight = null;
       }
@@ -120,6 +179,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   async logout() {
+    stopBootstrapRetry();
     push.stop();
     setServerLocale(null);
     // Anything still sitting in the debounce is written while the session can

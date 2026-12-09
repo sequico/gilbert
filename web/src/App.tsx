@@ -80,6 +80,7 @@ const AdminView = lazyView(() =>
 
 export function App() {
   const status = useSession((s) => s.status);
+  const bootError = useSession((s) => s.error);
   const bootstrap = useSession((s) => s.bootstrap);
   /*
    * The forced-password-change wall (ADR 0001): while it stands, the data
@@ -127,6 +128,16 @@ export function App() {
     return (
       <div className="center" style={{ height: "100%" }}>
         <Spinner size="lg" />
+        {/*
+          A boot that has not reached the server yet says so while it keeps
+          trying: a restart is a wait, and silence would be indistinguishable
+          from a page that is stuck.
+        */}
+        {bootError && (
+          <p className="muted" style={{ marginTop: 12 }}>
+            {bootError}
+          </p>
+        )}
       </div>
     );
   }

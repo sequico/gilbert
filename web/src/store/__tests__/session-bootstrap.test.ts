@@ -1,3 +1,4 @@
+import { UNREACHABLE } from "@gilbert/shared/errors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CAP } from "@/jmap/client";
 import type { JmapSession } from "@/jmap/types";
@@ -75,5 +76,60 @@ describe("session bootstrap", () => {
     expect(calls).toHaveLength(1);
     await boot();
     expect(calls).toHaveLength(2);
+  });
+
+  /*
+   * A restart is not a sign-out.
+   *
+   * The probe failing with a network error means the request never reached the
+   * server -- a deploy, a reboot, a host coming back. The cookie may be
+   * perfectly valid, and sending a signed-in person to the login form, with
+   * nothing on it to clear the message, is a wait dressed as a refusal. The
+   * boot keeps its spinner, says what happened, and probes again by itself.
+   */
+  it("waits out a server that is not there, and signs in when it answers", async () => {
+    vi.useFakeTimers();
+    try {
+      let up = false;
+      const calls: string[] = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          calls.push(String(url));
+          if (!up) throw new TypeError("Failed to fetch");
+          return { ok: true, status: 200, json: async () => SESSION() } as Response;
+        }),
+      );
+
+      await useSession.getState().bootstrap();
+      expect(calls).toHaveLength(1);
+      expect(useSession.getState().status).toBe("loading");
+      expect(useSession.getState().error).toBe(UNREACHABLE);
+
+      up = true;
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(calls).toHaveLength(2);
+      expect(useSession.getState().status).toBe("authenticated");
+      expect(useSession.getState().error).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a 401 is the server answering, and makes the client anonymous", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          ({
+            ok: false,
+            status: 401,
+            json: async () => ({ error: "unauthenticated" }),
+          }) as Response,
+      ),
+    );
+    await useSession.getState().bootstrap();
+    expect(useSession.getState().status).toBe("anonymous");
+    expect(useSession.getState().error).toBeNull();
   });
 });
