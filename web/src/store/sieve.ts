@@ -385,9 +385,12 @@ async function adoptServerScript(get: () => SieveState): Promise<void> {
   if (!ours?.isActive) return;
   const content = contents[ours.id];
   if (content === undefined) return;
+  const desired = includeFor(scripts, content);
+  const current = includedScript(content);
+  if (desired === null ? current === null : current === desired) return;
   const rules = sieveToRules(content);
   if (rules === null) return;
-  const next = rulesToSieve(rules, { include: includeFor(scripts, content) });
+  const next = rulesToSieve(rules, { include: desired });
   if (next === content) return;
   /*
    * Once per script and session: the repair ends in a reload, and a server
