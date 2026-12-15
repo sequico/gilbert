@@ -1635,9 +1635,11 @@ minimisable and maximisable; full-screen on mobile.
   **assigned** to the reader and the group's own behind it (ADR 0005); the composer
   says so only when the group holds no identity at all.
 - **Signatures** in HTML per identity, inserted above or below the quote. Stalwart
-  caps an identity signature at 2047 **bytes** of UTF-8, so Gilbert compacts the
-  HTML and, where it still will not fit, stores the full signature in the account's
-  Files and leaves a marker plus a plain-text fallback in the identity. Signature
+  caps a signature at 2047 **bytes** of UTF-8 through 1.2.1 (1.2.2 makes the limit
+  configurable, default 100 KB, but does not publish it and 1.0 keeps the fixed
+  cap), so Gilbert keeps that conservative ceiling: it compacts the HTML and,
+  where it still will not fit, stores the full signature in the account's Files
+  and leaves a marker plus a plain-text fallback in the identity. Signature
   images live in Files and become inline `cid:` parts at send.
 - **Templates**: named subject + body, and the To, Cc and Bcc they are for,
   inserted into any draft, managed in Settings. Inserting one adds its

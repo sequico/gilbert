@@ -203,9 +203,12 @@ yet, see [ROADMAP.md](ROADMAP.md).
   server.
 
 - **HTML signatures** — Stalwart caps a signature at 2047 **bytes** (`value.len()
-  < 2048`, UTF-8 bytes not characters). Gilbert compacts pasted HTML, moves images
-  to Files, and keeps an oversized signature in Files behind a short marker with a
-  text fallback for other clients.
+  < 2048`, UTF-8 bytes not characters) through 1.2.1; from 1.2.2 `maxSignatureSize`
+  is configurable with a 100 KB default but is not published to JMAP clients, and
+  1.0 keeps the fixed cap. Gilbert therefore keeps the conservative 2047-byte
+  form: it compacts pasted HTML, moves images to Files, and keeps an oversized
+  signature in Files behind a short marker with a text fallback for other
+  clients.
 
 - **An identity's Bcc is deferred to the client by the spec; Stalwart carries
   it.** RFC 8621 says the client adds `Identity.bcc` recipients to the message;

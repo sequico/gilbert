@@ -1,8 +1,13 @@
 /**
- * Helpers to fit rich signatures into Stalwart's 2 KB identity signature limit:
+ * Helpers to fit rich signatures into the conservative identity signature limit
+ * that every supported Stalwart version accepts:
  *  - compactHtml(): strips Office/Gmail cruft and non-essential inline styles
  *  - marker signatures: when still too big, the full HTML lives in Files and the
  *    identity only stores `<!--gilbert:sig=<blobId>-->` + a plain-text fallback.
+ *
+ * Stalwart 1.2.2 raised its configurable `maxSignatureSize` default to 100 KB,
+ * but the value is not published to JMAP clients and 1.0 still enforces 2047
+ * bytes; the shared 2047 ceiling stays the safe one across the floor.
  */
 import { SIGNATURE_LIMIT } from "@gilbert/shared/signature";
 import { escapeHtml, htmlToText } from "./text";

@@ -4061,15 +4061,17 @@ const handlers: Record<string, Handler> = {
   "Identity/get": (a) => genericGet(identitiesFor(a.accountId), "Identity")(a),
   "Identity/set": (a) => {
     /*
-     * Stalwart's cap is `value.len() < 2048` on a Rust string: 2047 bytes of
-     * UTF-8, not characters. Anything longer is refused by name — and refused
-     * **by name**, one entry at a time. Returning on the first over-long
-     * signature threw the rest of the request away: a client saving two
-     * identities at once, one of them with a long signature, got a 200 carrying
-     * a single refusal and no word about the other, which it read as saved. A
-     * real server applies it, and RFC 8620 §5.3 requires every id in a set to be
-     * accounted for in `created`/`updated` or `notCreated`/`notUpdated` — never
-     * in neither.
+     * The conservative cap Gilbert writes for is 2047 bytes of UTF-8, not
+     * characters: Stalwart 1.0 and up to 1.2.1 enforce `value.len() < 2048`, and
+     * 1.2.2's configurable `maxSignatureSize` is not published to clients. The
+     * mock keeps the strict floor so the client's 2 KB form is what is checked
+     * here. Anything longer is refused **by name**, one entry at a time:
+     * returning on the first over-long signature threw the rest of the request
+     * away — a client saving two identities at once, one of them with a long
+     * signature, got a 200 carrying a single refusal and no word about the
+     * other, which it read as saved. RFC 8620 §5.3 requires every id in a set
+     * to be accounted for in `created`/`updated` or `notCreated`/`notUpdated` —
+     * never in neither.
      */
     const create = { ...((a.create as Obj) ?? {}) };
     const update = { ...((a.update as Obj) ?? {}) };

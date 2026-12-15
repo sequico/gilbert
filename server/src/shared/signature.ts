@@ -16,11 +16,15 @@
 export const SIGNATURE_SEPARATOR = "-- ";
 
 /**
- * The cap on an identity's signature, in the bytes the mail server counts.
+ * The conservative cap on an identity's signature, in the bytes the mail server
+ * counts.
  *
- * One number for both tiers: the editor shows the count against it and the
- * server refuses what the editor would have warned about, so a signature that
- * saves is one the server accepts.
+ * Stalwart capped a signature at 2047 UTF-8 bytes through 1.2.1; from 1.2.2 the
+ * limit is `maxSignatureSize`, defaulting to 100 KB, but the server does not
+ * publish the configured value to JMAP clients and this product still supports
+ * 1.0, where the fixed cap applies. Keeping the 2047-byte form works on every
+ * supported server; one number for both tiers so the editor shows the count and
+ * the proxy refuses what the editor would have warned about.
  */
 export const SIGNATURE_LIMIT = 2047;
 
