@@ -151,7 +151,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
   async reorder(ids) {
     const accountId = get().accountId;
     if (!accountId) return;
-    const byId = new Map(get().rules.map((r) => [r.id, r]));
+    const byId = new Map<string, MailRule>(get().rules.map((r) => [r.id, r]));
     const update: Record<string, Record<string, unknown>> = {};
     ids.forEach((id, position) => {
       const rule = byId.get(id);
