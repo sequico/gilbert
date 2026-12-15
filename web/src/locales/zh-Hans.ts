@@ -1245,6 +1245,10 @@ export const catalog: Catalog = {
     "Any keyword": "任意关键词",
     Keyword: "关键词",
     "Header exists": "标头存在",
+    "A rule that rejects mail cannot have other actions.":
+      "拒绝邮件的规则不能包含其他操作。",
+    "Fill in the conditions and actions before saving.":
+      "保存前请填写条件和操作。",
     "Folder changed, but its filter rules could not be updated: {error}":
       "文件夹已修改，但其过滤规则无法更新：{error}",
     "Folder created": "文件夹已创建",

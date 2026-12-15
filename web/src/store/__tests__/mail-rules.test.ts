@@ -47,6 +47,32 @@ describe("the native mail rules store", () => {
     expect(useMailRules.getState().rules.map((r) => r.id)).toEqual(["r1"]);
   });
 
+  it("puts a new rule after the highest existing position", async () => {
+    useMailRules.setState({
+      accountId: "a1",
+      available: true,
+      rules: [
+        { ...rule(), id: "a", position: 1 },
+        { ...rule(), id: "b", position: 2 },
+      ],
+    });
+    const call = vi.spyOn(client, "call").mockImplementation((async (method: string) => {
+      if (method === "x:MailRule/get")
+        return { accountId: "a1", state: "1", list: [], notFound: [] };
+      if (method === "x:BlockedSender/get" || method === "x:SafeSender/get")
+        return { accountId: "a1", state: "1", list: [], notFound: [] };
+      return { created: { r: { id: "r1" } } };
+    }) as never);
+    await useMailRules.getState().createRule(rule());
+    expect(call).toHaveBeenCalledWith(
+      "x:MailRule/set",
+      expect.objectContaining({
+        accountId: "a1",
+        create: { r: expect.objectContaining({ position: 3 }) },
+      }),
+    );
+  });
+
   it("reorders by sending position patches", async () => {
     useMailRules.setState({
       accountId: "a1",

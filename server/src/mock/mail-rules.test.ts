@@ -96,6 +96,56 @@ test("a mail rule is created, read back, updated, ordered and destroyed", async 
     "invalidProperties",
   );
 
+  const invalidShapes = [
+    {
+      name: "Empty values",
+      conditions: {
+        matchAll: [{ "@type": "From", operator: "contains", values: {} }],
+        matchAny: [],
+        matchNone: [],
+      },
+      actions: { stopProcessing: true },
+    },
+    {
+      name: "Reject plus move",
+      conditions: {},
+      actions: { reject: { reason: "No" }, moveTo: { inbox: true } },
+    },
+    {
+      name: "Conflicting keywords",
+      conditions: {},
+      actions: { addKeywords: { work: true }, removeKeywords: { work: true } },
+    },
+  ];
+  for (const [i, candidate] of invalidShapes.entries()) {
+    const res = await jmap([
+      ["x:MailRule/set", { accountId: ACCOUNT, create: { r: candidate } }, `i${i}`],
+    ]);
+    assert.equal(
+      (responseOf(res, `i${i}`)[1].notCreated as Record<string, { type: string }>)!.r!
+        .type,
+      "invalidProperties",
+      candidate.name,
+    );
+  }
+
+  const invalidUpdate = await jmap([
+    [
+      "x:MailRule/set",
+      {
+        accountId: ACCOUNT,
+        update: { [id]: { actions: { reject: { reason: "No" }, moveTo: { news: true } } } },
+      },
+      "iu",
+    ],
+  ]);
+  assert.equal(
+    (responseOf(invalidUpdate, "iu")[1].notUpdated as Record<string, { type: string }>)[
+      id
+    ]!.type,
+    "invalidProperties",
+  );
+
   const destroyed = await jmap([
     ["x:MailRule/set", { accountId: ACCOUNT, destroy: [id] }, "d"],
   ]);

@@ -1266,6 +1266,10 @@ export const catalog: Catalog = {
     "Any keyword": "Willekeurig trefwoord",
     Keyword: "Trefwoord",
     "Header exists": "Header bestaat",
+    "A rule that rejects mail cannot have other actions.":
+      "Een regel die mail weigert, kan geen andere acties hebben.",
+    "Fill in the conditions and actions before saving.":
+      "Vul de voorwaarden en acties in voordat je opslaat.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Map gewijzigd, maar de filterregels konden niet worden bijgewerkt: {error}",
     "Folder created": "Map aangemaakt",

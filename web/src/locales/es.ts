@@ -1280,6 +1280,10 @@ export const catalog: Catalog = {
     "Any keyword": "Cualquier palabra clave",
     Keyword: "Palabra clave",
     "Header exists": "La cabecera existe",
+    "A rule that rejects mail cannot have other actions.":
+      "Una regla que rechaza correo no puede tener otras acciones.",
+    "Fill in the conditions and actions before saving.":
+      "Completa las condiciones y acciones antes de guardar.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Carpeta modificada, pero no se pudieron actualizar sus reglas de filtrado: {error}",
     "Folder created": "Carpeta creada",

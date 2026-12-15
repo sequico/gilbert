@@ -8,6 +8,7 @@ import {
   actionsToItems,
   conditionTypeLabel,
   itemsToActions,
+  mailRuleInvalid,
   newMailRuleCondition,
   textToValues,
   valuesText,
@@ -24,6 +25,12 @@ interface FolderOption {
   id: Id;
   path: string;
 }
+
+const CONDITION_LISTS = [
+  { key: "matchAll", label: "all of the following match" },
+  { key: "matchAny", label: "any of the following match" },
+  { key: "matchNone", label: "none of the following match" },
+] as const;
 
 const ADDRESS_TYPES = ["From", "To", "Cc", "ToOrCc", "RecipientAddress"] as const;
 const TEXT_TYPES = [
@@ -127,14 +134,6 @@ export function MailRuleDialog({
   onSave: (rule: MailRule) => Promise<void>;
 }) {
   const [name, setName] = useState(rule.name);
-  const initialMode = rule.conditions.matchAny.length
-    ? "matchAny"
-    : rule.conditions.matchNone.length
-      ? "matchNone"
-      : "matchAll";
-  const [mode, setMode] = useState<"matchAll" | "matchAny" | "matchNone">(
-    initialMode as "matchAll" | "matchAny" | "matchNone",
-  );
   const [conditions, setConditions] = useState<MailRuleConditions>(() => ({
     matchAll: [...rule.conditions.matchAll],
     matchAny: [...rule.conditions.matchAny],
@@ -145,11 +144,23 @@ export function MailRuleDialog({
   );
   const [busy, setBusy] = useState(false);
 
-  const list = conditions[mode];
-  const setList = (next: MailRuleCondition[]) =>
-    setConditions((c) => ({ ...c, [mode]: next }));
-  const setCondition = (i: number, next: MailRuleCondition) =>
-    setList(list.map((c, j) => (j === i ? next : c)));
+  const setCondition = (
+    listKey: (typeof CONDITION_LISTS)[number]["key"],
+    i: number,
+    next: MailRuleCondition,
+  ) =>
+    setConditions((c) => ({
+      ...c,
+      [listKey]: c[listKey].map((x, j) => (j === i ? next : x)),
+    }));
+  const removeCondition = (
+    listKey: (typeof CONDITION_LISTS)[number]["key"],
+    i: number,
+  ) =>
+    setConditions((c) => ({
+      ...c,
+      [listKey]: c[listKey].filter((_, j) => j !== i),
+    }));
   const setAction = (i: number, next: MailRuleActionItem) =>
     setItems((xs) => xs.map((x, j) => (j === i ? next : x)));
 
@@ -171,17 +182,23 @@ export function MailRuleDialog({
         .filter(Boolean).length,
   );
   const nameMissing = !name.trim();
+  const candidate: MailRule = {
+    ...rule,
+    name: name.trim(),
+    conditions,
+    actions: itemsToActions(items, rule.actions),
+  };
+  const hasRejectConflict =
+    Boolean(candidate.actions.reject) &&
+    (items.some((a) => a.kind !== "reject" && a.kind !== "stop") ||
+      Boolean(candidate.actions.reply) ||
+      candidate.actions.clearKeywords);
+  const invalidRule = mailRuleInvalid(candidate);
 
   const submit = async () => {
     setBusy(true);
     try {
-      const next: MailRule = {
-        ...rule,
-        name: name.trim(),
-        conditions,
-        actions: itemsToActions(items, rule.actions),
-      };
-      await onSave(next);
+      await onSave(candidate);
       onClose();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -207,15 +224,31 @@ export function MailRuleDialog({
           <button className="btn" onClick={onClose}>
             {translate("Cancel")}
           </button>
-          {nameMissing && (
+          {nameMissing ? (
             <span className="hint" style={{ color: "var(--danger)" }}>
               {translate("Give the rule a name before it can be saved.")}
             </span>
+          ) : hasRejectConflict ? (
+            <span className="hint" style={{ color: "var(--danger)" }}>
+              {translate("A rule that rejects mail cannot have other actions.")}
+            </span>
+          ) : (
+            invalidRule && (
+              <span className="hint" style={{ color: "var(--danger)" }}>
+                {translate("Fill in the conditions and actions before saving.")}
+              </span>
+            )
           )}
           <button
             className="btn btn-primary"
             onClick={() => void submit()}
-            disabled={busy || nameMissing || invalidRedirect || missingRedirect}
+            disabled={
+              busy ||
+              nameMissing ||
+              invalidRule ||
+              invalidRedirect ||
+              missingRedirect
+            }
           >
             {translate("Save")}
           </button>
@@ -233,163 +266,182 @@ export function MailRuleDialog({
       </div>
       <div className="row" style={{ marginBottom: 8 }}>
         <span className="label">{translate("When")}</span>
-        <select
-          className="select"
-          style={{ width: "auto" }}
-          value={mode}
-          onChange={(e) => {
-            const next = e.target.value as "matchAll" | "matchAny" | "matchNone";
-            if (next === mode) return;
-            setConditions((c) => ({
-              ...c,
-              [mode]: [],
-              [next]: [...c[next], ...c[mode]],
-            }));
-            setMode(next);
-          }}
-        >
-          <option value="matchAll">{translate("all of the following match")}</option>
-          <option value="matchAny">{translate("any of the following match")}</option>
-          <option value="matchNone">{translate("none of the following match")}</option>
-        </select>
       </div>
-      {list.map((c, i) => {
-        const key = conditionKey(c);
-        const address = isAddress(c);
-        const text = isText(c);
-        const op =
-          isAddress(c) || text || c["@type"] === "Header"
-            ? (c as { operator: string }).operator
-            : "";
-        return (
-          <div
-            key={i}
-            className={`rule-row${c["@type"] === "Header" ? " named-header" : ""}`}
-          >
-            <select
-              className="select"
-              value={key}
-              onChange={(e) =>
-                setCondition(i, newMailRuleCondition(e.target.value))
-              }
-            >
-              <option value="from">{translate("From")}</option>
-              <option value="to">{translate("To")}</option>
-              <option value="cc">{translate("Cc")}</option>
-              <option value="subject">{translate("Subject")}</option>
-              <option value="body">{translate("Body")}</option>
-              <option value="header">{translate("Other header…")}</option>
-              <option value="size">{translate("Message size")}</option>
-              <option value="attachment">{translate("Has attachment")}</option>
-              <option value="importance">{translate("Priority")}</option>
-              <option value="mailingList">{translate("Mailing list")}</option>
-              {key === "other" && (
-                <option value="other">{c["@type"]}</option>
-              )}
-            </select>
-            {c["@type"] === "Header" && (
-              <input
-                className="input"
-                placeholder={translate("Header name")}
-                aria-label={translate("Header name")}
-                value={c.header}
-                onChange={(e) => setCondition(i, { ...c, header: e.target.value })}
-              />
-            )}
-            {c["@type"] === "Importance" ? (
-              <>
+      {CONDITION_LISTS.map(({ key: listKey, label }) => (
+        <div key={listKey} style={{ marginBottom: 12 }}>
+          <div className="hint" style={{ marginBottom: 6 }}>
+            {translate(label)}
+          </div>
+          {conditions[listKey].map((c, i) => {
+            const key = conditionKey(c);
+            const address = isAddress(c);
+            const text = isText(c);
+            const op =
+              isAddress(c) || text || c["@type"] === "Header"
+                ? (c as { operator: string }).operator
+                : "";
+            return (
+              <div
+                key={`${listKey}-${i}`}
+                className={`rule-row${c["@type"] === "Header" ? " named-header" : ""}`}
+              >
                 <select
                   className="select"
-                  value={c.level}
+                  value={key}
                   onChange={(e) =>
-                    setCondition(i, {
-                      ...c,
-                      level: e.target.value as typeof c.level,
-                    })
+                    setCondition(listKey, i, newMailRuleCondition(e.target.value))
                   }
                 >
-                  <option value="low">{translate("Low")}</option>
-                  <option value="normal">{translate("Normal")}</option>
-                  <option value="high">{translate("High")}</option>
+                  <option value="from">{translate("From")}</option>
+                  <option value="to">{translate("To")}</option>
+                  <option value="cc">{translate("Cc")}</option>
+                  <option value="subject">{translate("Subject")}</option>
+                  <option value="body">{translate("Body")}</option>
+                  <option value="header">{translate("Other header…")}</option>
+                  <option value="size">{translate("Message size")}</option>
+                  <option value="attachment">{translate("Has attachment")}</option>
+                  <option value="importance">{translate("Priority")}</option>
+                  <option value="mailingList">{translate("Mailing list")}</option>
+                  {key === "other" && (
+                    <option value="other">{conditionTypeLabel(c)}</option>
+                  )}
                 </select>
-                <span />
-              </>
-            ) : c["@type"] === "SizeOver" || c["@type"] === "SizeUnder" ? (
-              <>
-                <select
-                  className="select"
-                  value={c["@type"] === "SizeOver" ? "over" : "under"}
-                  onChange={(e) =>
-                    setCondition(i, {
-                      "@type": e.target.value === "over" ? "SizeOver" : "SizeUnder",
-                      kilobytes: c.kilobytes,
-                    })
-                  }
-                >
-                  <option value="over">{translate("is larger than")}</option>
-                  <option value="under">{translate("is smaller than")}</option>
-                </select>
-                <div className="row">
+                {c["@type"] === "Header" && (
                   <input
                     className="input"
-                    type="number"
-                    min={1}
-                    value={c.kilobytes}
+                    placeholder={translate("Header name")}
+                    aria-label={translate("Header name")}
+                    value={c.header}
                     onChange={(e) =>
-                      setCondition(i, {
-                        ...c,
-                        kilobytes: Math.max(1, Number(e.target.value) || 1),
-                      })
+                      setCondition(listKey, i, { ...c, header: e.target.value })
                     }
                   />
-                  <span className="muted">{translate("KB")}</span>
-                </div>
-              </>
-            ) : address || text || c["@type"] === "Header" ? (
-              <>
-                <select
-                  className="select"
-                  value={op}
-                  onChange={(e) =>
-                    setCondition(i, { ...c, operator: e.target.value } as MailRuleCondition)
-                  }
+                )}
+                {c["@type"] === "Importance" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={c.level}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          level: e.target.value as typeof c.level,
+                        })
+                      }
+                    >
+                      <option value="low">{translate("Low")}</option>
+                      <option value="normal">{translate("Normal")}</option>
+                      <option value="high">{translate("High")}</option>
+                    </select>
+                    <span />
+                  </>
+                ) : c["@type"] === "SizeOver" ||
+                  c["@type"] === "SizeUnder" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={c["@type"] === "SizeOver" ? "over" : "under"}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          "@type":
+                            e.target.value === "over" ? "SizeOver" : "SizeUnder",
+                          kilobytes: c.kilobytes,
+                        })
+                      }
+                    >
+                      <option value="over">{translate("is larger than")}</option>
+                      <option value="under">{translate("is smaller than")}</option>
+                    </select>
+                    <div className="row">
+                      <input
+                        className="input"
+                        type="number"
+                        min={1}
+                        value={c.kilobytes}
+                        onChange={(e) =>
+                          setCondition(listKey, i, {
+                            ...c,
+                            kilobytes: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                      />
+                      <span className="muted">{translate("KB")}</span>
+                    </div>
+                  </>
+                ) : c["@type"] === "Keyword" ? (
+                  <>
+                    <input
+                      className="input"
+                      placeholder={translate("Value")}
+                      value={valuesText(c.keywords)}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          keywords: textToValues(e.target.value),
+                        })
+                      }
+                    />
+                    <span />
+                  </>
+                ) : address || text || c["@type"] === "Header" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={op}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          operator: e.target.value,
+                        } as MailRuleCondition)
+                      }
+                    >
+                      <option value="contains">{translate("contains")}</option>
+                      <option value="is">{translate("is")}</option>
+                      <option value="matches">
+                        {translate("matches (wildcards * ?)")}
+                      </option>
+                      {address && (
+                        <option value="domain">{translate("domain")}</option>
+                      )}
+                    </select>
+                    <input
+                      className="input"
+                      placeholder={translate("Value")}
+                      value={valueOf(c)}
+                      onChange={(e) =>
+                        setCondition(listKey, i, withValue(c, e.target.value))
+                      }
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span />
+                    <span />
+                  </>
+                )}
+                <button
+                  className="icon-btn sm danger"
+                  aria-label={translate("Remove condition")}
+                  onClick={() => removeCondition(listKey, i)}
                 >
-                  <option value="contains">{translate("contains")}</option>
-                  <option value="is">{translate("is")}</option>
-                  <option value="matches">
-                    {translate("matches (wildcards * ?)")}
-                  </option>
-                  {address && <option value="domain">{translate("domain")}</option>}
-                </select>
-                <input
-                  className="input"
-                  placeholder={translate("Value")}
-                  value={valueOf(c)}
-                  onChange={(e) => setCondition(i, withValue(c, e.target.value))}
-                />
-              </>
-            ) : (
-              <>
-                <span />
-                <span />
-              </>
-            )}
-            <button
-              className="icon-btn sm danger"
-              aria-label={translate("Remove condition")}
-              onClick={() => setList(list.filter((_, j) => j !== i))}
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-        );
-      })}
-      <button
-        className="btn btn-ghost btn-sm"
-        onClick={() => setList([...list, newMailRuleCondition("from")])}
-      >
-        <Plus size={14} /> {translate("Add condition")}
-      </button>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            );
+          })}
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() =>
+              setConditions((cur) => ({
+                ...cur,
+                [listKey]: [...cur[listKey], newMailRuleCondition("from")],
+              }))
+            }
+          >
+            <Plus size={14} /> {translate("Add condition")}
+          </button>
+        </div>
+      ))}
 
       <div className="row" style={{ margin: "16px 0 8px" }}>
         <span className="label">{translate("Then")}</span>

@@ -761,6 +761,10 @@ export const catalog: Catalog = {
     "Any keyword": "Herhangi bir anahtar sözcük",
     Keyword: "Anahtar sözcük",
     "Header exists": "Başlık var",
+    "A rule that rejects mail cannot have other actions.":
+      "Postayı reddeden bir kuralın başka eylemleri olamaz.",
+    "Fill in the conditions and actions before saving.":
+      "Kaydetmeden önce koşulları ve eylemleri doldurun.",
     "Filters unavailable": "Filtreler kullanılamıyor",
     Fingerprint: "Parmak izi",
     "First day of the week: 0 Sunday, 1 Monday, 6 Saturday.":

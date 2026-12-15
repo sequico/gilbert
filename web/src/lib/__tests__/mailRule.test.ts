@@ -5,6 +5,7 @@ import {
   describeMailRule,
   emptyActions,
   itemsToActions,
+  mailRuleInvalid,
   mailRuleOf,
   mailRuleWire,
   newMailRule,
@@ -83,5 +84,24 @@ describe("native Stalwart mail rules", () => {
     const summary = describeMailRule(rule, () => "Inbox");
     expect(summary).toContain("news@example.com");
     expect(summary).toContain("Inbox");
+  });
+
+  it("catches the shapes Stalwart refuses before saving", () => {
+    const rule = newMailRule("inbox");
+    rule.name = "Newsletters";
+    expect(mailRuleInvalid(rule)).toBe(true); // empty From value
+    rule.conditions.matchAll[0] = {
+      "@type": "From",
+      operator: "contains",
+      values: { "news@example.com": true },
+    };
+    expect(mailRuleInvalid(rule)).toBe(false);
+    rule.actions.reject = { reason: "No thanks" };
+    expect(mailRuleInvalid(rule)).toBe(true); // reject with move
+    rule.actions.moveTo = {};
+    expect(mailRuleInvalid(rule)).toBe(false);
+    rule.actions.addKeywords = { work: true };
+    rule.actions.removeKeywords = { work: true };
+    expect(mailRuleInvalid(rule)).toBe(true);
   });
 });

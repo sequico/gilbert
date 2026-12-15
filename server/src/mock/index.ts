@@ -1244,6 +1244,97 @@ const safeSendersFor = (accountId: string): Obj[] => {
 let mailRuleSeq = 1;
 let senderSeq = 1;
 
+const RULE_HEADER_NAME_RE = /^[A-Za-z0-9._-]+$/;
+const RULE_VALUE_CONDITIONS = new Set([
+  "From",
+  "To",
+  "Cc",
+  "ToOrCc",
+  "RecipientAddress",
+  "Subject",
+  "Body",
+  "SubjectOrBody",
+  "AttachmentName",
+  "AttachmentType",
+  "RecipientDetail",
+  "Header",
+]);
+
+/** The reasons Stalwart's canonicalisation refuses a mail rule, or null. */
+function mailRuleValidationError(rule: Obj): string | null {
+  if (!String(rule.name ?? "").trim()) return "The rule name must not be empty.";
+  const conditions = (rule.conditions as Obj | undefined) ?? {};
+  for (const listName of ["matchAll", "matchAny", "matchNone"]) {
+    const list = conditions[listName];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) return `The rule ${listName} must be a list.`;
+    for (const raw of list as Obj[]) {
+      const type = String(raw["@type"] ?? "");
+      if (RULE_VALUE_CONDITIONS.has(type)) {
+        const values = Object.keys((raw.values as Obj | undefined) ?? {});
+        if (!values.length) return "The rule values must not be empty.";
+        if (type === "Header") {
+          if (!RULE_HEADER_NAME_RE.test(String(raw.header ?? "")))
+            return `Invalid header name ${JSON.stringify(String(raw.header ?? ""))}.`;
+        }
+        if (
+          ["From", "To", "Cc", "ToOrCc", "RecipientAddress"].includes(type) &&
+          raw.operator === "domain"
+        ) {
+          for (const value of values)
+            if (!/^[^\s@*?\\]+$/.test(value.replace(/^@/, "")))
+              return `Invalid domain ${JSON.stringify(value)}.`;
+        }
+      } else if (type === "HeaderExists") {
+        if (!RULE_HEADER_NAME_RE.test(String(raw.header ?? "")))
+          return `Invalid header name ${JSON.stringify(String(raw.header ?? ""))}.`;
+      } else if (type === "Keyword") {
+        if (!Object.keys((raw.keywords as Obj | undefined) ?? {}).length)
+          return "The rule keywords must not be empty.";
+      } else if (type === "SizeOver" || type === "SizeUnder") {
+        const kb = Number(raw.kilobytes);
+        if (!Number.isFinite(kb) || kb < 1) return "Invalid rule size.";
+      } else if (type === "Schedule") {
+        if (!Array.isArray(raw.slots) || !raw.slots.length)
+          return "The rule schedule slots must not be empty.";
+      }
+    }
+  }
+  const actions = (rule.actions as Obj | undefined) ?? {};
+  const added = Object.keys((actions.addKeywords as Obj | undefined) ?? {}).map((k) =>
+    k.trim().toLowerCase(),
+  );
+  const removed = Object.keys((actions.removeKeywords as Obj | undefined) ?? {}).map((k) =>
+    k.trim().toLowerCase(),
+  );
+  if (added.some((k) => !k) || removed.some((k) => !k)) return "Invalid keyword.";
+  if (added.some((k) => removed.includes(k)))
+    return "A keyword cannot be both added and removed.";
+  const redirect = actions.redirect as Obj | undefined;
+  if (redirect && !Object.keys((redirect.addresses as Obj | undefined) ?? {}).length)
+    return "The rule redirect addresses must not be empty.";
+  const moves =
+    Object.keys((actions.moveTo as Obj | undefined) ?? {}).length +
+    Object.keys((actions.copyTo as Obj | undefined) ?? {}).length;
+  const hasOther =
+    added.length > 0 ||
+    removed.length > 0 ||
+    actions.clearKeywords === true ||
+    Boolean(actions.setImportance) ||
+    Boolean(actions.redirect) ||
+    Boolean(actions.reply) ||
+    moves > 0 ||
+    actions.discard === true;
+  const hasAny = hasOther || Boolean(actions.reject) || actions.stopProcessing === true;
+  if (!hasAny) return "The rule actions must not be empty.";
+  if (actions.reject) {
+    if (!String((actions.reject as Obj).reason ?? "").trim())
+      return "The rule reject reason must not be empty.";
+    if (hasOther) return "A rule that rejects mail cannot have other actions.";
+  }
+  return null;
+}
+
 /**
  * The three methods of one sender-list object (`x:BlockedSender` /
  * `x:SafeSender`): get, create/destroy (entries cannot be edited), query.
@@ -4459,8 +4550,34 @@ const handlers: Record<string, Handler> = {
         };
         continue;
       }
+      const contentType = String(
+        e["header:Content-Type:asRaw"] ?? e["header:Content-Type:asText"] ?? "",
+      ).toLowerCase();
+      if (contentType.includes("multipart/report")) {
+        notSent[cid] = {
+          type: "forbidden",
+          description: "MDNs are not sent in response to reports.",
+        };
+        continue;
+      }
+      const requested = e["header:Disposition-Notification-To:asAddresses"];
+      if (!Array.isArray(requested) || requested.length === 0) {
+        notSent[cid] = {
+          type: "notFound",
+          description: "Email has no Disposition-Notification-To header.",
+        };
+        continue;
+      }
       const disposition = mdn.disposition as Obj | undefined;
-      if (!disposition?.actionMode || !disposition.sendingMode || !disposition.type) {
+      const validDisposition =
+        (disposition?.actionMode === "manual-action" ||
+          disposition?.actionMode === "automatic-action") &&
+        (disposition?.sendingMode === "mdn-sent-manually" ||
+          disposition?.sendingMode === "mdn-sent-automatically") &&
+        ["deleted", "dispatched", "displayed", "processed"].includes(
+          String(disposition?.type ?? ""),
+        );
+      if (!validDisposition) {
         notSent[cid] = {
           type: "invalidProperties",
           properties: ["disposition"],
@@ -4602,60 +4719,46 @@ const handlers: Record<string, Handler> = {
     const notDestroyed: Obj = {};
     for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
       const o = raw as Obj;
-      const name = String(o.name ?? "").trim();
-      const actions = (o.actions as Obj | undefined) ?? {};
-      const hasAction = [
-        Object.keys((actions.addKeywords as Obj | undefined) ?? {}).length,
-        Object.keys((actions.removeKeywords as Obj | undefined) ?? {}).length,
-        actions.clearKeywords === true ? 1 : 0,
-        actions.setImportance ? 1 : 0,
-        actions.redirect ? 1 : 0,
-        actions.reply ? 1 : 0,
-        Object.keys((actions.copyTo as Obj | undefined) ?? {}).length,
-        Object.keys((actions.moveTo as Obj | undefined) ?? {}).length,
-        actions.discard === true ? 1 : 0,
-        actions.reject ? 1 : 0,
-        actions.stopProcessing === true ? 1 : 0,
-      ].some(Boolean);
-      if (!name || !hasAction) {
-        notCreated[cid] = {
-          type: "invalidProperties",
-          description: !name ? "The rule name must not be empty." : "The rule actions must not be empty.",
-        };
-        continue;
-      }
       const id = `mr${mailRuleSeq++}`;
       const rule: Obj = {
         id,
-        name,
+        name: String(o.name ?? "").trim(),
         isEnabled: o.isEnabled === undefined ? true : Boolean(o.isEnabled),
         position:
           o.position === undefined
             ? list.reduce((max, x) => Math.max(max, Number(x.position ?? 0) + 1), 0)
             : Number(o.position),
-        conditions: (o.conditions as Obj | undefined) ?? { matchAll: [], matchAny: [], matchNone: [] },
-        actions,
+        conditions: (o.conditions as Obj | undefined) ?? {
+          matchAll: [],
+          matchAny: [],
+          matchNone: [],
+        },
+        actions: (o.actions as Obj | undefined) ?? {},
       };
+      const problem = mailRuleValidationError(rule);
+      if (problem) {
+        notCreated[cid] = { type: "invalidProperties", description: problem };
+        continue;
+      }
       list.push(rule);
       created[cid] = { ...rule, id };
     }
     for (const [id, raw] of Object.entries((a.update as Obj) ?? {})) {
-      const rule = list.find((x) => x.id === id);
-      if (!rule) {
+      const at = list.findIndex((x) => x.id === id);
+      if (at < 0) {
         notUpdated[id] = { type: "notFound" };
         continue;
       }
       const patch = raw as Obj;
-      if (patch.name !== undefined && !String(patch.name).trim()) {
-        notUpdated[id] = {
-          type: "invalidProperties",
-          properties: ["name"],
-          description: "The rule name must not be empty.",
-        };
+      const candidate = JSON.parse(JSON.stringify(list[at])) as Obj;
+      applyPatch(candidate, patch);
+      if (patch.name !== undefined) candidate.name = String(candidate.name).trim();
+      const problem = mailRuleValidationError(candidate);
+      if (problem) {
+        notUpdated[id] = { type: "invalidProperties", description: problem };
         continue;
       }
-      applyPatch(rule, patch);
-      if (patch.name !== undefined) rule.name = String(rule.name).trim();
+      list[at] = candidate;
       updated[id] = null;
     }
     for (const id of (a.destroy as string[]) ?? []) {

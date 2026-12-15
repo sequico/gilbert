@@ -1264,6 +1264,10 @@ export const catalog: Catalog = {
     "Any keyword": "Будь-яке ключове слово",
     Keyword: "Ключове слово",
     "Header exists": "Заголовок існує",
+    "A rule that rejects mail cannot have other actions.":
+      "Правило, що відхиляє пошту, не може мати інших дій.",
+    "Fill in the conditions and actions before saving.":
+      "Заповніть умови та дії перед збереженням.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Теку змінено, але оновити її правила фільтрування не вдалося: {error}",
     "Folder created": "Теку створено",

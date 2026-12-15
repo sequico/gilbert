@@ -122,9 +122,11 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
   async createRule(rule) {
     const accountId = get().accountId;
     if (!accountId) return;
+    const position =
+      get().rules.reduce((max, r) => Math.max(max, r.position), -1) + 1;
     const res = await client.call<SetResponse>("x:MailRule/set", {
       accountId,
-      create: { r: mailRuleWire(rule) },
+      create: { r: { ...mailRuleWire(rule), position } },
     });
     const err = res.notCreated?.r;
     if (err) throw new Error(setErrorMessage(err));

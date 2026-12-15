@@ -152,7 +152,7 @@ export function MailRulesSettings() {
           onClick={() =>
             setEditing({
               ...newMailRule(folders[0]?.id),
-              position: rules.rules.length,
+              position: rules.rules.reduce((max, r) => Math.max(max, r.position), -1) + 1,
             })
           }
         >

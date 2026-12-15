@@ -433,48 +433,26 @@ export function describeMailRule(rule: MailRule, folderName?: (id: Id) => string
     level === "high" ? t("High") : level === "low" ? t("Low") : t("Normal");
   const conditionsFor = (list: MailRuleCondition[]) =>
     list.map((c) => {
+      if ("values" in c)
+        return t("{field} {op} {value}", {
+          field:
+            c["@type"] === "Header" ? c.header : conditionTypeLabel(c),
+          op: opLabel(c.operator),
+          value: valuesText(c.values),
+        });
       switch (c["@type"]) {
-        case "From":
-        case "To":
-        case "Cc":
-        case "ToOrCc":
-        case "RecipientAddress":
-          return t("{field} {op} {value}", {
-            field: conditionTypeLabel(c),
-            op: opLabel(c.operator),
-            value: valuesText(c.values),
-          });
-        case "Subject":
-        case "Body":
-        case "SubjectOrBody":
-        case "AttachmentName":
-        case "AttachmentType":
-        case "RecipientDetail":
-          return t("{field} {op} {value}", {
-            field: conditionTypeLabel(c),
-            op: opLabel(c.operator),
-            value: valuesText(c.values),
-          });
-        case "Header":
-          return t("{field} {op} {value}", {
-            field: c.header,
-            op: opLabel(c.operator),
-            value: valuesText(c.values),
-          });
         case "HeaderExists":
           return t("{field} exists", { field: c.header });
         case "SizeOver":
           return t("size is over {n} KB", { n: c.kilobytes });
         case "SizeUnder":
           return t("size is under {n} KB", { n: c.kilobytes });
-        case "HasAttachment":
-          return t("Has attachment");
-        case "MailingList":
-          return t("Mailing list");
         case "Importance":
           return t("Priority: {level}", { level: levelLabel(c.level) });
+        case "Keyword":
+          return `${conditionTypeLabel(c)}: ${valuesText(c.keywords)}`;
         default:
-          return c["@type"];
+          return conditionTypeLabel(c);
       }
     });
   const parts: string[] = [];
@@ -608,6 +586,68 @@ export function itemsToActions(
     }
   }
   return next;
+}
+
+const HEADER_NAME_RE = /^[A-Za-z0-9._-]+$/;
+
+/**
+ * Whether Stalwart would refuse this rule, or the editor left a required part
+ * blank. Mirrors the validation the server performs on create and update:
+ * conditions need non-empty values (and valid header names), actions need at
+ * least one thing to do, reject stands alone, and no keyword is both added and
+ * removed.
+ */
+export function mailRuleInvalid(rule: MailRule): boolean {
+  for (const list of [
+    rule.conditions.matchAll,
+    rule.conditions.matchAny,
+    rule.conditions.matchNone,
+  ]) {
+    for (const c of list) {
+      if ("values" in c) {
+        const values = Object.keys(c.values);
+        if (!values.length) return true;
+        if (c["@type"] === "Header" && !HEADER_NAME_RE.test(c.header)) return true;
+        if ("operator" in c && c.operator === "domain") {
+          for (const value of values) {
+            if (!/^[^\s@*?\\]+$/.test(value.replace(/^@/, ""))) return true;
+          }
+        }
+      }
+      if (c["@type"] === "HeaderExists" && !HEADER_NAME_RE.test(c.header))
+        return true;
+      if (c["@type"] === "Keyword" && !Object.keys(c.keywords).length) return true;
+      if (
+        (c["@type"] === "SizeOver" || c["@type"] === "SizeUnder") &&
+        (!Number.isFinite(c.kilobytes) || c.kilobytes < 1)
+      )
+        return true;
+      if (c["@type"] === "Schedule" && !c.slots.length) return true;
+    }
+  }
+  const a = rule.actions;
+  const added = Object.keys(a.addKeywords).map((k) => k.trim().toLowerCase());
+  const removed = Object.keys(a.removeKeywords).map((k) => k.trim().toLowerCase());
+  if (added.some((k) => !k) || removed.some((k) => !k)) return true;
+  if (added.some((k) => removed.includes(k))) return true;
+  const moveCopy =
+    Object.keys(a.moveTo).length + Object.keys(a.copyTo).length;
+  const hasOther =
+    added.length > 0 ||
+    removed.length > 0 ||
+    a.clearKeywords ||
+    Boolean(a.setImportance) ||
+    Boolean(a.redirect) ||
+    Boolean(a.reply) ||
+    moveCopy > 0 ||
+    a.discard;
+  const hasAny = hasOther || Boolean(a.reject) || a.stopProcessing;
+  if (!hasAny) return true;
+  if (a.reject) {
+    if (!a.reject.reason.trim() || hasOther) return true;
+  }
+  if (a.redirect && !Object.keys(a.redirect.addresses).length) return true;
+  return false;
 }
 
 export function newMailRuleCondition(kind: string): MailRuleCondition {

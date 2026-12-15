@@ -1272,6 +1272,10 @@ export const catalog: Catalog = {
     "Any keyword": "任意のキーワード",
     Keyword: "キーワード",
     "Header exists": "ヘッダーが存在する",
+    "A rule that rejects mail cannot have other actions.":
+      "メールを拒否するルールには他のアクションを設定できません。",
+    "Fill in the conditions and actions before saving.":
+      "保存する前に条件とアクションを入力してください。",
     "Folder changed, but its filter rules could not be updated: {error}":
       "フォルダーは変更しましたが、そのフィルタールールを更新できませんでした: {error}",
     "Folder created": "フォルダーを作成しました",

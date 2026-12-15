@@ -251,12 +251,14 @@ export function registerMailRoutes(api: Hono<Env>): void {
       // way `/api/jmap` does, so the browser's own 401 handling for a blob
       // download is reachable rather than masked as a server error.
       if (res.status === 401) {
+        if (res.body) void res.body.cancel().catch(() => {});
         sessions.destroy(session.id);
         forgetUpstreamSession(session.id);
         deleteCookie(c, config.cookieName, { path: cookiePath() });
         return c.json({ error: "unauthenticated" }, 401);
       }
       if (res.status === 416) {
+        if (res.body) void res.body.cancel().catch(() => {});
         const headers = new Headers();
         const span = res.headers.get("content-range");
         if (span) headers.set("Content-Range", span);
@@ -265,7 +267,10 @@ export function registerMailRoutes(api: Hono<Env>): void {
         headers.set("Accept-Ranges", "bytes");
         return new Response(null, { status: 416, headers });
       }
-      if (!res.ok) return c.json({ error: "not_found" }, res.status === 404 ? 404 : 502);
+      if (!res.ok) {
+        if (res.body) void res.body.cancel().catch(() => {});
+        return c.json({ error: "not_found" }, res.status === 404 ? 404 : 502);
+      }
       const headers = new Headers();
       const type = blobContentType(res.headers.get("content-type"), accept, name);
       headers.set("Content-Type", type);
