@@ -1,4 +1,4 @@
-import { CAPABILITIES } from "@gilbert/shared/capabilities";
+import { CAPABILITIES, STALWART_REGISTRY } from "@gilbert/shared/capabilities";
 import { errorMessage, isNetworkFailure } from "@gilbert/shared/errors";
 import {
   fileNodeRequestArguments,
@@ -829,6 +829,7 @@ function usingFor(method: string): string[] {
     case "PushSubscription":
       return [];
     default:
+      if (type.startsWith("x:")) return [STALWART_REGISTRY];
       return [];
   }
 }

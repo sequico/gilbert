@@ -8,15 +8,14 @@
  * whatever the credential's role allows — so without this, an administrator
  * could still manage accounts, or the whole server, from the browser console
  * of an installation whose operator said no. With it off, the proxy refuses
- * every `x:` method except a **read** of the few objects that are about the
- * signed-in account itself.
+ * every `x:` method except the account's own: reads of a few self-service
+ * objects, and writes to the personal mail rules and sender lists.
  *
  * An allowlist rather than a list of administrative objects, because the
  * registry has dozens of them — listeners, stores, tracers, system settings —
  * and a new release adds more. An object not named here is refused, which errs
- * toward the operator's decision; and the allowlist is for reads, because a
- * write to any of them mints or changes a credential that outlives the
- * session doing it.
+ * toward the operator's decision; credential writes stay refused because a
+ * credential minted here would outlive the session doing it.
  *
  * The standard JMAP methods (mail, calendars, contacts, files, sharing) are
  * not touched: they act on what the account can already reach.
@@ -27,7 +26,17 @@ const SELF_SERVICE = new Set([
   "AppPassword",
   "PublicKey",
   "MaskedEmail",
+  "MailRule",
+  "BlockedSender",
+  "SafeSender",
 ]);
+
+/**
+ * The self-service objects that are also the account's own to write from the
+ * product itself: a person's mail rules and blocked/safe sender lists. Unlike
+ * credentials, these grant nothing that outlives the session.
+ */
+const SELF_SERVICE_WRITABLE = new Set(["MailRule", "BlockedSender", "SafeSender"]);
 
 type GateResult = { ok: true; body: string } | { ok: false; method: string | null };
 
@@ -101,7 +110,11 @@ export function gateAdministration(raw: string): GateResult {
      * working the console of a session on a borrowed machine, and
      * `x:AppPassword/set` would hand them a credential that outlives it.
      */
-    if (!SELF_SERVICE.has(object) || op === "set") return { ok: false, method: name };
+    if (
+      !SELF_SERVICE.has(object) ||
+      (op === "set" && !SELF_SERVICE_WRITABLE.has(object))
+    )
+      return { ok: false, method: name };
   }
   return { ok: true, body: JSON.stringify(parsed) };
 }

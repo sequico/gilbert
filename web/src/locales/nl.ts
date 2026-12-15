@@ -1230,6 +1230,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "Het afwezigheidsbericht of de serverregels zijn elders gewijzigd, waardoor je filters zijn uitgeschakeld. Schakel ze weer in, dan blijven beide werken.",
     "Turn filters back on": "Filters weer inschakelen",
+    "Auto-reply": "Automatisch antwoord",
+    "Mail rules": "Serverregels",
+    "Mailing list": "Mailinglijst",
+    "Address or @domain": "Adres of @domein",
+    "Remove label / keyword": "Label / trefwoord verwijderen",
+    "Blocked senders": "Geblokkeerde afzenders",
+    "Safe senders": "Veilige afzenders",
+    "Blocked senders are moved to Junk Mail.":
+      "Geblokkeerde afzenders worden naar Junk verplaatst.",
+    "Safe senders are never marked as Junk.":
+      "Veilige afzenders worden nooit als Junk gemarkeerd.",
+    "none of the following match": "geen van de volgende komt overeen",
+    "copy to {folder}": "kopiëren naar {folder}",
+    "Priority: {level}": "Prioriteit: {level}",
+    "{field} exists": "{field} bestaat",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "domein",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Regels die de server bewaart en voor elke mailclient uitvoert. Ze staan in het beheerde script van de server samen met het afwezigheidsbericht en de afzenderlijsten hieronder.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Map gewijzigd, maar de filterregels konden niet worden bijgewerkt: {error}",
     "Folder created": "Map aangemaakt",

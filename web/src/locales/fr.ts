@@ -1248,6 +1248,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "La réponse d'absence ou les règles du serveur ont été modifiées ailleurs, ce qui a désactivé vos filtres. Réactivez-les et les deux continueront de fonctionner.",
     "Turn filters back on": "Réactiver les filtres",
+    "Auto-reply": "Réponse automatique",
+    "Mail rules": "Règles serveur",
+    "Mailing list": "Liste de diffusion",
+    "Address or @domain": "Adresse ou @domaine",
+    "Remove label / keyword": "Retirer l'étiquette / le mot-clé",
+    "Blocked senders": "Expéditeurs bloqués",
+    "Safe senders": "Expéditeurs de confiance",
+    "Blocked senders are moved to Junk Mail.":
+      "Les expéditeurs bloqués sont déplacés dans le courrier indésirable.",
+    "Safe senders are never marked as Junk.":
+      "Les expéditeurs de confiance ne sont jamais marqués comme indésirables.",
+    "none of the following match": "aucune des conditions suivantes ne correspond",
+    "copy to {folder}": "copier dans {folder}",
+    "Priority: {level}": "Priorité : {level}",
+    "{field} exists": "{field} existe",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "domaine",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Règles conservées par le serveur et exécutées pour chaque client de messagerie. Elles vivent dans le script géré du serveur avec la réponse d'absence et les listes d'expéditeurs ci-dessous.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Dossier modifié, mais ses règles de filtrage n’ont pas pu être mises à jour : {error}",
     "Folder created": "Dossier créé",

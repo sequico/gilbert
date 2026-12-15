@@ -25,6 +25,7 @@ import {
 } from "@/lib/sieve";
 import { confirmLeaveUnsaved, useUnsavedChanges } from "@/lib/unsavedChanges";
 import { useMail } from "@/store/mail";
+import { useMailRules } from "@/store/mailRules";
 import { useSieve } from "@/store/sieve";
 import { confirmDialog, promptDialog } from "@/ui/dialog";
 import { Spinner, Switch } from "@/ui/misc";
@@ -32,27 +33,35 @@ import { toast } from "@/ui/toast";
 import { SieveScriptList } from "@/views/sieve/SieveScriptList";
 import { SieveScriptPanel } from "@/views/sieve/SieveScriptPanel";
 import { saveAndApply } from "../mail/FilterFromMessage";
+import { MailRulesSettings } from "./MailRulesSettings";
 import { RuleDialog } from "./RuleDialog";
+
+type FilterTab = "rules" | "mail" | "scripts";
 
 export function FiltersSettings() {
   const sieve = useSieve();
-  const [tab, setTab] = useState<"rules" | "scripts">("rules");
+  const mailRules = useMailRules();
+  const [chosen, setChosen] = useState<FilterTab | null>(null);
+  const tab: FilterTab = chosen ?? (mailRules.available ? "mail" : "rules");
   /*
    * Switching tabs unmounts the editor you were in, which is a way of losing
    * work that never leaves the page and so never reaches the router's guard.
    * Ask here for the same reason navigation asks.
    */
-  const switchTab = (next: "rules" | "scripts") => {
+  const switchTab = (next: FilterTab) => {
     if (next === tab) return;
     void confirmLeaveUnsaved().then((ok) => {
-      if (ok) setTab(next);
+      if (ok) setChosen(next);
     });
   };
+  useEffect(() => {
+    void useMailRules.getState().init();
+  }, []);
   useEffect(() => {
     if (sieve.available && !sieve.scripts.length && !sieve.loading) void sieve.load();
   }, [sieve.available]);
 
-  if (!sieve.available) {
+  if (!sieve.available && !mailRules.available) {
     return (
       <div>
         <h1>{t("Filters & rules")}</h1>
@@ -70,25 +79,39 @@ export function FiltersSettings() {
         )}
       </p>
       <div className="view-switch" style={{ marginBottom: 16 }}>
-        <button
-          className={tab === "rules" ? "active" : ""}
-          onClick={() => switchTab("rules")}
-        >
-          <Wand2 size={15} /> {t("Rules")}
-        </button>
-        <button
-          className={tab === "scripts" ? "active" : ""}
-          onClick={() => switchTab("scripts")}
-        >
-          <Code size={15} /> {t("Scripts (advanced)")}
-        </button>
+        {sieve.available && (
+          <button
+            className={tab === "rules" ? "active" : ""}
+            onClick={() => switchTab("rules")}
+          >
+            <Wand2 size={15} /> {t("Rules")}
+          </button>
+        )}
+        {mailRules.available && (
+          <button
+            className={tab === "mail" ? "active" : ""}
+            onClick={() => switchTab("mail")}
+          >
+            <Wand2 size={15} /> {t("Mail rules")}
+          </button>
+        )}
+        {sieve.available && (
+          <button
+            className={tab === "scripts" ? "active" : ""}
+            onClick={() => switchTab("scripts")}
+          >
+            <Code size={15} /> {t("Scripts (advanced)")}
+          </button>
+        )}
       </div>
-      {sieve.loading && !sieve.scripts.length ? (
+      {tab === "mail" && mailRules.available ? (
+        <MailRulesSettings />
+      ) : sieve.loading && !sieve.scripts.length ? (
         <Spinner />
-      ) : tab === "rules" ? (
-        <RulesEditor />
-      ) : (
+      ) : tab === "scripts" ? (
         <ScriptsEditor />
+      ) : (
+        <RulesEditor />
       )}
     </div>
   );

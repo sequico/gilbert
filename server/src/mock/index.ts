@@ -1210,6 +1210,142 @@ let vacation: Obj = {
   htmlBody: null,
 };
 const sieveScripts: Obj[] = [];
+/** Native Stalwart mail rules and sender lists, per account (`x:MailRule`). */
+const mailRulesByAccount = new Map<string, Obj[]>();
+const blockedSendersByAccount = new Map<string, Obj[]>();
+const safeSendersByAccount = new Map<string, Obj[]>();
+const mailRulesFor = (accountId: string): Obj[] => {
+  const key = String(accountId);
+  let list = mailRulesByAccount.get(key);
+  if (!list) {
+    list = [];
+    mailRulesByAccount.set(key, list);
+  }
+  return list;
+};
+const blockedSendersFor = (accountId: string): Obj[] => {
+  const key = String(accountId);
+  let list = blockedSendersByAccount.get(key);
+  if (!list) {
+    list = [];
+    blockedSendersByAccount.set(key, list);
+  }
+  return list;
+};
+const safeSendersFor = (accountId: string): Obj[] => {
+  const key = String(accountId);
+  let list = safeSendersByAccount.get(key);
+  if (!list) {
+    list = [];
+    safeSendersByAccount.set(key, list);
+  }
+  return list;
+};
+let mailRuleSeq = 1;
+let senderSeq = 1;
+
+/**
+ * The three methods of one sender-list object (`x:BlockedSender` /
+ * `x:SafeSender`): get, create/destroy (entries cannot be edited), query.
+ */
+function senderListHandlers(
+  type: "BlockedSender" | "SafeSender",
+  listFor: (accountId: string) => Obj[],
+  prefix: string,
+) {
+  const full = `x:${type}`;
+  return {
+    [`${full}/get`]: (a: Obj) => {
+      const accountId = accountOf(a);
+      const list = listFor(accountId);
+      const ids = a.ids as string[] | null | undefined;
+      const found = ids
+        ? (ids.map((id) => list.find((x) => x.id === id)).filter(Boolean) as Obj[])
+        : list;
+      return {
+        accountId: String(a.accountId ?? ACCOUNT),
+        state: stateOf(accountId, full),
+        list: found,
+        notFound: ids ? ids.filter((id) => !list.some((x) => x.id === id)) : [],
+      };
+    },
+    [`${full}/set`]: (a: Obj) => {
+      const accountId = accountOf(a);
+      const list = listFor(accountId);
+      checkIfInState(a, full);
+      const created: Obj = {};
+      const notCreated: Obj = {};
+      const notUpdated: Obj = {};
+      const destroyed: string[] = [];
+      const notDestroyed: Obj = {};
+      for (const id of Object.keys((a.update as Obj) ?? {}))
+        notUpdated[id] = {
+          type: "forbidden",
+          description: "Entries cannot be changed, remove the entry and add a new one.",
+        };
+      for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
+        const address = String((raw as Obj).address ?? "").trim().toLowerCase();
+        const invalid =
+          !address ||
+          (!address.startsWith("@") && !address.includes("@")) ||
+          /\s/.test(address);
+        if (invalid) {
+          notCreated[cid] = {
+            type: "invalidProperties",
+            properties: ["address"],
+            description: `Invalid entry ${JSON.stringify(address)}: use an email address or a domain written as @example.org.`,
+          };
+          continue;
+        }
+        const existing = list.find((x) => x.address === address);
+        if (existing) {
+          notCreated[cid] = {
+            type: "alreadyExists",
+            existingId: existing.id,
+            description: "The entry is already in the list.",
+          };
+          continue;
+        }
+        const row = { id: `${prefix}${senderSeq++}`, address };
+        list.push(row);
+        created[cid] = row;
+      }
+      for (const id of (a.destroy as string[]) ?? []) {
+        const i = list.findIndex((x) => x.id === id);
+        if (i < 0) {
+          notDestroyed[id] = { type: "notFound" };
+          continue;
+        }
+        list.splice(i, 1);
+        destroyed.push(id);
+      }
+      return setResp(accountId, full, {
+        created,
+        destroyed,
+        ...(Object.keys(notCreated).length ? { notCreated } : {}),
+        ...(Object.keys(notUpdated).length ? { notUpdated } : {}),
+        ...(Object.keys(notDestroyed).length ? { notDestroyed } : {}),
+      });
+    },
+    [`${full}/query`]: (a: Obj) => {
+      const accountId = accountOf(a);
+      const list = [...listFor(accountId)].sort((x, y) =>
+        String(x.id).localeCompare(String(y.id)),
+      );
+      const { position: pos, limit } = queryPaging(a);
+      const page = limit ?? 50;
+      return {
+        accountId: String(a.accountId ?? ACCOUNT),
+        queryState: stateOf(accountId, full),
+        canCalculateChanges: false,
+        position: pos,
+        ids: list.slice(pos, pos + page).map((x) => x.id),
+        ...(a.calculateTotal ? { total: list.length } : {}),
+        limit: page,
+      };
+    },
+  };
+}
 /**
  * System Sieve scripts (ADR 0006): the `x:SieveSystemScript` registry
  * object, installation-wide rather than per-account — one list, not one per
@@ -4438,6 +4574,130 @@ const handlers: Record<string, Handler> = {
       notFound: [],
     };
   },
+  "x:MailRule/get": (a) => {
+    const accountId = accountOf(a);
+    const list = mailRulesFor(accountId);
+    const ids = a.ids as string[] | null | undefined;
+    const found = ids
+      ? (ids.map((id) => list.find((x) => x.id === id)).filter(Boolean) as Obj[])
+      : [...list].sort(
+          (x, y) => Number(x.position) - Number(y.position) || String(x.id).localeCompare(String(y.id)),
+        );
+    return {
+      accountId: String(a.accountId ?? ACCOUNT),
+      state: stateOf(accountId, "x:MailRule"),
+      list: found.map((x) => pick(x, a.properties as string[] | null)),
+      notFound: ids ? ids.filter((id) => !list.some((x) => x.id === id)) : [],
+    };
+  },
+  "x:MailRule/set": (a) => {
+    const accountId = accountOf(a);
+    const list = mailRulesFor(accountId);
+    checkIfInState(a, "x:MailRule");
+    const created: Obj = {};
+    const updated: Obj = {};
+    const destroyed: string[] = [];
+    const notCreated: Obj = {};
+    const notUpdated: Obj = {};
+    const notDestroyed: Obj = {};
+    for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
+      const o = raw as Obj;
+      const name = String(o.name ?? "").trim();
+      const actions = (o.actions as Obj | undefined) ?? {};
+      const hasAction = [
+        Object.keys((actions.addKeywords as Obj | undefined) ?? {}).length,
+        Object.keys((actions.removeKeywords as Obj | undefined) ?? {}).length,
+        actions.clearKeywords === true ? 1 : 0,
+        actions.setImportance ? 1 : 0,
+        actions.redirect ? 1 : 0,
+        actions.reply ? 1 : 0,
+        Object.keys((actions.copyTo as Obj | undefined) ?? {}).length,
+        Object.keys((actions.moveTo as Obj | undefined) ?? {}).length,
+        actions.discard === true ? 1 : 0,
+        actions.reject ? 1 : 0,
+        actions.stopProcessing === true ? 1 : 0,
+      ].some(Boolean);
+      if (!name || !hasAction) {
+        notCreated[cid] = {
+          type: "invalidProperties",
+          description: !name ? "The rule name must not be empty." : "The rule actions must not be empty.",
+        };
+        continue;
+      }
+      const id = `mr${mailRuleSeq++}`;
+      const rule: Obj = {
+        id,
+        name,
+        isEnabled: o.isEnabled === undefined ? false : Boolean(o.isEnabled),
+        position:
+          o.position === undefined
+            ? list.reduce((max, x) => Math.max(max, Number(x.position ?? 0) + 1), 0)
+            : Number(o.position),
+        conditions: (o.conditions as Obj | undefined) ?? { matchAll: [], matchAny: [], matchNone: [] },
+        actions,
+      };
+      list.push(rule);
+      created[cid] = { ...rule, id };
+    }
+    for (const [id, raw] of Object.entries((a.update as Obj) ?? {})) {
+      const rule = list.find((x) => x.id === id);
+      if (!rule) {
+        notUpdated[id] = { type: "notFound" };
+        continue;
+      }
+      const patch = raw as Obj;
+      if (patch.name !== undefined && !String(patch.name).trim()) {
+        notUpdated[id] = {
+          type: "invalidProperties",
+          properties: ["name"],
+          description: "The rule name must not be empty.",
+        };
+        continue;
+      }
+      applyPatch(rule, patch);
+      if (patch.name !== undefined) rule.name = String(rule.name).trim();
+      updated[id] = null;
+    }
+    for (const id of (a.destroy as string[]) ?? []) {
+      const i = list.findIndex((x) => x.id === id);
+      if (i < 0) {
+        notDestroyed[id] = { type: "notFound" };
+        continue;
+      }
+      list.splice(i, 1);
+      destroyed.push(id);
+    }
+    return setResp(accountId, "x:MailRule", {
+      created,
+      updated,
+      destroyed,
+      ...(Object.keys(notCreated).length ? { notCreated } : {}),
+      ...(Object.keys(notUpdated).length ? { notUpdated } : {}),
+      ...(Object.keys(notDestroyed).length ? { notDestroyed } : {}),
+    });
+  },
+  "x:MailRule/query": (a) => {
+    const accountId = accountOf(a);
+    const list = [...mailRulesFor(accountId)].sort((x, y) => {
+      const sort = (a.sort as Obj[] | undefined)?.[0];
+      if (sort && sort.property === "position")
+        return Number(x.position) - Number(y.position);
+      return String(x.id).localeCompare(String(y.id));
+    });
+    const { position: pos, limit } = queryPaging(a);
+    const page = limit ?? 50;
+    return {
+      accountId: String(a.accountId ?? ACCOUNT),
+      queryState: stateOf(accountId, "x:MailRule"),
+      canCalculateChanges: false,
+      position: pos,
+      ids: list.slice(pos, pos + page).map((x) => x.id),
+      ...(a.calculateTotal ? { total: list.length } : {}),
+      limit: page,
+    };
+  },
+  ...senderListHandlers("BlockedSender", blockedSendersFor, "bs"),
+  ...senderListHandlers("SafeSender", safeSendersFor, "ss"),
   "SieveScript/get": genericGet(sieveScripts, "SieveScript"),
   "SieveScript/set": (a) => {
     const r = genericSet(

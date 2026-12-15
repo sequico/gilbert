@@ -18,6 +18,14 @@ Stalwart **0.16 and older is not supported** — and a behaviour below was
 measured on the 0.16 line unless the entry says otherwise. For what is not built
 yet, see [ROADMAP.md](ROADMAP.md).
 
+- **Native mail rules need the 1.2 role permissions.** The **Mail rules** tab
+  and the Blocked/Safe senders lists call Stalwart's `x:MailRule`,
+  `x:BlockedSender` and `x:SafeSender` objects. On a server upgraded from
+  before 1.2, default roles that were created earlier do not carry the
+  `sysMailRule*`, `sysBlockedSender*` and `sysSafeSender*` permissions until
+  the operator restarts once with `STALWART_UPDATE_ROLE_PERMISSIONS=true`; the
+  surface shows the server's refusal instead of hiding the tab.
+
 - **Out of office and filters switched each other off (#77).** Stalwart runs one
   Sieve script per account. Out of office lives in a script the server writes
   itself (`vacation` on 1.0; `managed` on 1.2, which also holds the server-side

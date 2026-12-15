@@ -1234,6 +1234,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "Ответ об отсутствии или правила сервера были изменены в другом месте, и это отключило ваши фильтры. Включите их снова — и оба будут работать.",
     "Turn filters back on": "Снова включить фильтры",
+    "Auto-reply": "Автоответ",
+    "Mail rules": "Правила сервера",
+    "Mailing list": "Рассылка",
+    "Address or @domain": "Адрес или @домен",
+    "Remove label / keyword": "Удалить метку / ключевое слово",
+    "Blocked senders": "Заблокированные отправители",
+    "Safe senders": "Доверенные отправители",
+    "Blocked senders are moved to Junk Mail.":
+      "Заблокированные отправители перемещаются в Спам.",
+    "Safe senders are never marked as Junk.":
+      "Доверенные отправители никогда не помечаются как Спам.",
+    "none of the following match": "ни одно из следующих условий не выполняется",
+    "copy to {folder}": "копировать в {folder}",
+    "Priority: {level}": "Приоритет: {level}",
+    "{field} exists": "{field} существует",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "домен",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Правила, которые сервер хранит и выполняет для каждого почтового клиента. Они находятся в управляемом скрипте сервера вместе с автоответом и списками отправителей ниже.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Папка изменена, но её правила фильтрации обновить не удалось: {error}",
     "Folder created": "Папка создана",

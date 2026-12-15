@@ -725,6 +725,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "Yokluk yanıtı veya sunucu kuralları başka bir yerde değiştirildi ve bu, filtrelerinizi kapattı. Yeniden açtığınızda ikisi de çalışmaya devam eder.",
     "Turn filters back on": "Filtreleri yeniden aç",
+    "Auto-reply": "Otomatik yanıt",
+    "Mail rules": "Sunucu kuralları",
+    "Mailing list": "Posta listesi",
+    "Address or @domain": "Adres veya @alan",
+    "Remove label / keyword": "Etiketi / anahtar sözcüğü kaldır",
+    "Blocked senders": "Engellenen gönderenler",
+    "Safe senders": "Güvenli gönderenler",
+    "Blocked senders are moved to Junk Mail.":
+      "Engellenen gönderenler Spam'a taşınır.",
+    "Safe senders are never marked as Junk.":
+      "Güvenli gönderenler hiçbir zaman Spam olarak işaretlenmez.",
+    "none of the following match": "aşağıdakilerin hiçbiri eşleşmez",
+    "copy to {folder}": "{folder} klasörüne kopyala",
+    "Priority: {level}": "Önem: {level}",
+    "{field} exists": "{field} var",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "alan adı",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Sunucunun sakladığı ve her posta istemcisi için çalıştırdığı kurallar. Sunucunun yönettiği betikte yokluk yanıtı ve aşağıdaki gönderen listeleriyle birlikte bulunurlar.",
     "Filters unavailable": "Filtreler kullanılamıyor",
     Fingerprint: "Parmak izi",
     "First day of the week: 0 Sunday, 1 Monday, 6 Saturday.":

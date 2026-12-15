@@ -1236,6 +1236,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "不在応答またはサーバーのルールが別の場所で変更され、フィルターが無効になりました。フィルターを再度有効にすると、両方が引き続き機能します。",
     "Turn filters back on": "フィルターを再度有効にする",
+    "Auto-reply": "自動返信",
+    "Mail rules": "サーバールール",
+    "Mailing list": "メーリングリスト",
+    "Address or @domain": "アドレスまたは @ドメイン",
+    "Remove label / keyword": "ラベル / キーワードを削除",
+    "Blocked senders": "差出人ブロック",
+    "Safe senders": "差出人許可",
+    "Blocked senders are moved to Junk Mail.":
+      "ブロックした差出人は迷惑メールに移動されます。",
+    "Safe senders are never marked as Junk.":
+      "許可した差出人が迷惑メールとして扱われることはありません。",
+    "none of the following match": "以下のいずれにも一致しない",
+    "copy to {folder}": "{folder} にコピー",
+    "Priority: {level}": "優先度: {level}",
+    "{field} exists": "{field} が存在する",
+    "{field} {op} {value}": "{field} が {op} {value}",
+    domain: "ドメイン",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "サーバーが保持し、すべてのメールクライアントで実行されるルールです。不在応答および下の差出人リストと同じく、サーバーの管理スクリプト内にあります。",
     "Folder changed, but its filter rules could not be updated: {error}":
       "フォルダーは変更しましたが、そのフィルタールールを更新できませんでした: {error}",
     "Folder created": "フォルダーを作成しました",

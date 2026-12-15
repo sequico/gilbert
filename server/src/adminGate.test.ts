@@ -69,6 +69,19 @@ test("but not written: a credential minted here would outlive a borrowed session
   }
 });
 
+test("mail rules and sender lists are personal settings, readable and writable", () => {
+  const calls = [
+    "x:MailRule/get",
+    "x:MailRule/query",
+    "x:MailRule/set",
+    "x:BlockedSender/get",
+    "x:BlockedSender/set",
+    "x:SafeSender/get",
+    "x:SafeSender/set",
+  ];
+  assert.equal(gateAdministration(req(...calls)).ok, true);
+});
+
 test("directory and server objects are refused, and named", () => {
   for (const m of [
     "x:Account/get",

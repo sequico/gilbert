@@ -63,7 +63,11 @@ account data.
   `Principal/getAvailability`, a status RFC 9591 already defines),
   `Identity/set`/`EmailSubmission/set` state tokens, server-side `x:MailRule`
   and `x:CalendarSettings`, and destroys push subscriptions whose endpoint
-  answers 404/410. `FileNode/get` still answers `myRights` on directories only,
+  answers 404/410. Gilbert's native **Mail rules** surface reads and writes
+  `x:MailRule` and the `x:BlockedSender` / `x:SafeSender` lists directly
+  (`web/src/store/mailRules.ts`), with the Sieve builder kept as the 1.0
+  fallback; the privileged proxy allows those self-service writes even when
+  administration is off. `FileNode/get` still answers `myRights` on directories only,
   and `CalendarEvent/get` still refuses `recurrenceOverrides` beside
   `utcStart`/`utcEnd` — both live-checked against the 1.2.0 source (2026-11-24).
 - **Sieve `reject` accepts and mails a notice; `ereject` refuses** (RFC 5429).

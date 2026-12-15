@@ -1209,6 +1209,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "外出回复或服务器规则在别处被更改，导致你的筛选器被关闭。重新开启后，两者都会继续工作。",
     "Turn filters back on": "重新开启筛选器",
+    "Auto-reply": "自动回复",
+    "Mail rules": "服务器规则",
+    "Mailing list": "邮件列表",
+    "Address or @domain": "地址或 @域名",
+    "Remove label / keyword": "移除标签 / 关键词",
+    "Blocked senders": "已屏蔽的发件人",
+    "Safe senders": "安全发件人",
+    "Blocked senders are moved to Junk Mail.":
+      "已屏蔽的发件人会被移到垃圾邮件。",
+    "Safe senders are never marked as Junk.":
+      "安全发件人永远不会被标记为垃圾邮件。",
+    "none of the following match": "以下条件均不匹配",
+    "copy to {folder}": "复制到 {folder}",
+    "Priority: {level}": "优先级：{level}",
+    "{field} exists": "{field} 存在",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "域名",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "由服务器保存并为每个邮件客户端运行的规则。它们与外出回复和下方的发件人名单一起保存在服务器的托管脚本中。",
     "Folder changed, but its filter rules could not be updated: {error}":
       "文件夹已修改，但其过滤规则无法更新：{error}",
     "Folder created": "文件夹已创建",

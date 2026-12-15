@@ -1266,6 +1266,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "Abwesenheitsantwort oder Serverregeln wurden anderswo geändert, wodurch Ihre Filter ausgeschaltet wurden. Schalten Sie sie wieder ein, dann funktionieren beide.",
     "Turn filters back on": "Filter wieder einschalten",
+    "Auto-reply": "Automatische Antwort",
+    "Mail rules": "Serverregeln",
+    "Mailing list": "Mailingliste",
+    "Address or @domain": "Adresse oder @Domain",
+    "Remove label / keyword": "Label / Schlüsselwort entfernen",
+    "Blocked senders": "Blockierte Absender",
+    "Safe senders": "Vertrauenswürdige Absender",
+    "Blocked senders are moved to Junk Mail.":
+      "Blockierte Absender werden in den Junk-Ordner verschoben.",
+    "Safe senders are never marked as Junk.":
+      "Vertrauenswürdige Absender werden nie als Junk markiert.",
+    "none of the following match": "keine der folgenden Bedingungen trifft zu",
+    "copy to {folder}": "in {folder} kopieren",
+    "Priority: {level}": "Priorität: {level}",
+    "{field} exists": "{field} vorhanden",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "Domain",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Vom Server gehaltene Regeln, die für jeden Mailclient laufen. Sie liegen im verwalteten Skript des Servers zusammen mit der Abwesenheitsantwort und den Absenderlisten unten.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Ordner geändert, aber seine Filterregeln konnten nicht aktualisiert werden: {error}",
     "Folder created": "Ordner erstellt",

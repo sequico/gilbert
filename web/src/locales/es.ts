@@ -1244,6 +1244,25 @@ export const catalog: Catalog = {
     "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
       "La respuesta de ausencia o las reglas del servidor se cambiaron en otro lugar, y eso desactivó tus filtros. Vuelve a activarlos y ambos seguirán funcionando.",
     "Turn filters back on": "Volver a activar los filtros",
+    "Auto-reply": "Respuesta automática",
+    "Mail rules": "Reglas del servidor",
+    "Mailing list": "Lista de correo",
+    "Address or @domain": "Dirección o @dominio",
+    "Remove label / keyword": "Quitar etiqueta / palabra clave",
+    "Blocked senders": "Remitentes bloqueados",
+    "Safe senders": "Remitentes seguros",
+    "Blocked senders are moved to Junk Mail.":
+      "Los remitentes bloqueados se mueven a Spam.",
+    "Safe senders are never marked as Junk.":
+      "Los remitentes seguros nunca se marcan como Spam.",
+    "none of the following match": "ninguna de las siguientes coincide",
+    "copy to {folder}": "copiar en {folder}",
+    "Priority: {level}": "Prioridad: {level}",
+    "{field} exists": "{field} existe",
+    "{field} {op} {value}": "{field} {op} {value}",
+    domain: "dominio",
+    "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
+      "Reglas que el servidor guarda y ejecuta para cada cliente de correo. Viven en el script gestionado del servidor junto con la respuesta de ausencia y las listas de remitentes de abajo.",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Carpeta modificada, pero no se pudieron actualizar sus reglas de filtrado: {error}",
     "Folder created": "Carpeta creada",

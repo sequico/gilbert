@@ -2095,6 +2095,14 @@ remove a flag, mark read, star, and stop.
 - **Nothing is discarded without asking.** Both editors keep their edits until
   save, and every way off the page asks first, offering to save. The save bar is
   pinned to the foot of the pane.
+- **Native server rules and sender lists.** On Stalwart 1.2+ a **Mail rules**
+  tab manages the server's own `x:MailRule` rules — name, enabled state,
+  ordering, conditions and actions — and the **Blocked senders** and **Safe
+  senders** lists (`x:BlockedSender`, `x:SafeSender`). The server compiles them
+  into its `managed` script with out of office; the client keeps any fields the
+  visual editor does not draw when saving a rule. Account roles created before
+  1.2 need Stalwart's `STALWART_UPDATE_ROLE_PERMISSIONS=true` upgrade pass for
+  the `sysMailRule*`, `sysBlockedSender*` and `sysSafeSender*` permissions.
 - **A server that keeps its own rules still runs them.** On Stalwart 1.2 the
   server compiles its server-side rules and the away reply into a read-only
   `managed` script; the filter script runs it first with
