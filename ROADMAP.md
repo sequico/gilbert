@@ -7,6 +7,31 @@ Gilbert's own and listed in this repository.
 
 See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for what is built but worth knowing about.
 
+## Stalwart features not built yet
+
+- **Booking pages, meeting polls and video meetings (Stalwart 1.3.0).** The
+  server now exposes public booking pages (`x:BookingProfile`, `x:BookingPage`,
+  `x:Booking`, `x:BookingSlot`), date/availability polls (`x:Poll`,
+  `x:PollResponse`) and video-meeting providers with separate host and guest
+  links. Gilbert does not consume any of these yet: booking management and
+  public scheduling links, poll creation and voting, and video rooms in events
+  and bookings are all unbuilt and need a product design before implementation.
+
+- **Server-side working hours and shared free/busy (Stalwart 1.2.0).** The
+  server holds working hours in `x:CalendarSettings` and a `shareFreeBusy`
+  setting, and reports time outside working hours as `BUSY-UNAVAILABLE` in
+  `Principal/getAvailability`. Gilbert reads the availability list and draws
+  `unavailable` periods, but does not edit the server's working hours or the
+  sharing switch yet; those settings remain local defaults in the client.
+
+- **Restoring archived deleted items (Stalwart 1.2.3).** Stalwart archives
+  deleted calendar events, contacts, files and Sieve scripts and can restore
+  them under per-type retention settings. Gilbert does not offer that restore
+  surface yet; its own Trash covers Files only, and the JMAP surface for the
+  server archive still needs to be wired when the restore UI is designed.
+
+## Not yet
+
 - **Timed runs are a placeholder.** The chat's header carries a clock between the
   open questions and the runs, and pressing it says "To be implemented": the place
   where an instruction will schedule an act for a time (a report at 08:00, a
