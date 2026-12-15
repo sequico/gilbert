@@ -18,6 +18,12 @@ import { CAPABILITIES, STALWART_REGISTRY } from "../shared/capabilities.js";
 import { fileNodeLocalKind, fileNodeWireKind } from "../shared/filenode.js";
 import { GLOBAL_CONTACTS_BOOK_NAME } from "../shared/globalContacts.js";
 import { localDateTime } from "../shared/localDateTime.js";
+import {
+  isValidSenderEntry,
+  mailRuleInvalid,
+  mailRuleOf,
+  mailRuleWire,
+} from "../shared/mailRule.js";
 import { parseOtpauthUrl, verifyTotp } from "../totp.js";
 import { holdUntilOf, NO_HOLD, undoStatusOf } from "./futurerelease.js";
 import { demoSeedNodes } from "./knowledgeSeed.js";
@@ -1244,97 +1250,6 @@ const safeSendersFor = (accountId: string): Obj[] => {
 let mailRuleSeq = 1;
 let senderSeq = 1;
 
-const RULE_HEADER_NAME_RE = /^[A-Za-z0-9._-]+$/;
-const RULE_VALUE_CONDITIONS = new Set([
-  "From",
-  "To",
-  "Cc",
-  "ToOrCc",
-  "RecipientAddress",
-  "Subject",
-  "Body",
-  "SubjectOrBody",
-  "AttachmentName",
-  "AttachmentType",
-  "RecipientDetail",
-  "Header",
-]);
-
-/** The reasons Stalwart's canonicalisation refuses a mail rule, or null. */
-function mailRuleValidationError(rule: Obj): string | null {
-  if (!String(rule.name ?? "").trim()) return "The rule name must not be empty.";
-  const conditions = (rule.conditions as Obj | undefined) ?? {};
-  for (const listName of ["matchAll", "matchAny", "matchNone"]) {
-    const list = conditions[listName];
-    if (list === undefined) continue;
-    if (!Array.isArray(list)) return `The rule ${listName} must be a list.`;
-    for (const raw of list as Obj[]) {
-      const type = String(raw["@type"] ?? "");
-      if (RULE_VALUE_CONDITIONS.has(type)) {
-        const values = Object.keys((raw.values as Obj | undefined) ?? {});
-        if (!values.length) return "The rule values must not be empty.";
-        if (type === "Header") {
-          if (!RULE_HEADER_NAME_RE.test(String(raw.header ?? "")))
-            return `Invalid header name ${JSON.stringify(String(raw.header ?? ""))}.`;
-        }
-        if (
-          ["From", "To", "Cc", "ToOrCc", "RecipientAddress"].includes(type) &&
-          raw.operator === "domain"
-        ) {
-          for (const value of values)
-            if (!/^[^\s@*?\\]+$/.test(value.replace(/^@/, "")))
-              return `Invalid domain ${JSON.stringify(value)}.`;
-        }
-      } else if (type === "HeaderExists") {
-        if (!RULE_HEADER_NAME_RE.test(String(raw.header ?? "")))
-          return `Invalid header name ${JSON.stringify(String(raw.header ?? ""))}.`;
-      } else if (type === "Keyword") {
-        if (!Object.keys((raw.keywords as Obj | undefined) ?? {}).length)
-          return "The rule keywords must not be empty.";
-      } else if (type === "SizeOver" || type === "SizeUnder") {
-        const kb = Number(raw.kilobytes);
-        if (!Number.isFinite(kb) || kb < 1) return "Invalid rule size.";
-      } else if (type === "Schedule") {
-        if (!Array.isArray(raw.slots) || !raw.slots.length)
-          return "The rule schedule slots must not be empty.";
-      }
-    }
-  }
-  const actions = (rule.actions as Obj | undefined) ?? {};
-  const added = Object.keys((actions.addKeywords as Obj | undefined) ?? {}).map((k) =>
-    k.trim().toLowerCase(),
-  );
-  const removed = Object.keys((actions.removeKeywords as Obj | undefined) ?? {}).map((k) =>
-    k.trim().toLowerCase(),
-  );
-  if (added.some((k) => !k) || removed.some((k) => !k)) return "Invalid keyword.";
-  if (added.some((k) => removed.includes(k)))
-    return "A keyword cannot be both added and removed.";
-  const redirect = actions.redirect as Obj | undefined;
-  if (redirect && !Object.keys((redirect.addresses as Obj | undefined) ?? {}).length)
-    return "The rule redirect addresses must not be empty.";
-  const moves =
-    Object.keys((actions.moveTo as Obj | undefined) ?? {}).length +
-    Object.keys((actions.copyTo as Obj | undefined) ?? {}).length;
-  const hasOther =
-    added.length > 0 ||
-    removed.length > 0 ||
-    actions.clearKeywords === true ||
-    Boolean(actions.setImportance) ||
-    Boolean(actions.redirect) ||
-    Boolean(actions.reply) ||
-    moves > 0 ||
-    actions.discard === true;
-  const hasAny = hasOther || Boolean(actions.reject) || actions.stopProcessing === true;
-  if (!hasAny) return "The rule actions must not be empty.";
-  if (actions.reject) {
-    if (!String((actions.reject as Obj).reason ?? "").trim())
-      return "The rule reject reason must not be empty.";
-    if (hasOther) return "A rule that rejects mail cannot have other actions.";
-  }
-  return null;
-}
-
 /**
  * The three methods of one sender-list object (`x:BlockedSender` /
  * `x:SafeSender`): get, create/destroy (entries cannot be edited), query.
@@ -1356,7 +1271,7 @@ function senderListHandlers(
       return {
         accountId: String(a.accountId ?? ACCOUNT),
         state: stateOf(accountId, full),
-        list: found,
+        list: found.map((x) => pick(x, a.properties as string[] | null)),
         notFound: ids ? ids.filter((id) => !list.some((x) => x.id === id)) : [],
       };
     },
@@ -1370,17 +1285,16 @@ function senderListHandlers(
       const destroyed: string[] = [];
       const notDestroyed: Obj = {};
       for (const id of Object.keys((a.update as Obj) ?? {}))
-        notUpdated[id] = {
-          type: "forbidden",
-          description: "Entries cannot be changed, remove the entry and add a new one.",
-        };
+        notUpdated[id] = list.some((x) => x.id === id)
+          ? {
+              type: "forbidden",
+              description:
+                "Entries cannot be changed, remove the entry and add a new one.",
+            }
+          : { type: "notFound" };
       for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
         const address = String((raw as Obj).address ?? "").trim().toLowerCase();
-        const invalid =
-          !address ||
-          (!address.startsWith("@") && !address.includes("@")) ||
-          /\s/.test(address);
-        if (invalid) {
+        if (!isValidSenderEntry(address)) {
           notCreated[cid] = {
             type: "invalidProperties",
             properties: ["address"],
@@ -4720,28 +4634,21 @@ const handlers: Record<string, Handler> = {
     for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
       const o = raw as Obj;
       const id = `mr${mailRuleSeq++}`;
-      const rule: Obj = {
-        id,
-        name: String(o.name ?? "").trim(),
-        isEnabled: o.isEnabled === undefined ? true : Boolean(o.isEnabled),
-        position:
-          o.position === undefined
-            ? list.reduce((max, x) => Math.max(max, Number(x.position ?? 0) + 1), 0)
-            : Number(o.position),
-        conditions: (o.conditions as Obj | undefined) ?? {
-          matchAll: [],
-          matchAny: [],
-          matchNone: [],
-        },
-        actions: (o.actions as Obj | undefined) ?? {},
-      };
-      const problem = mailRuleValidationError(rule);
+      const parsed = mailRuleOf({ ...o, name: String(o.name ?? "").trim() });
+      parsed.id = id;
+      parsed.isEnabled = o.isEnabled === undefined ? true : Boolean(o.isEnabled);
+      parsed.position =
+        o.position === undefined
+          ? list.reduce((max, x) => Math.max(max, Number(x.position ?? 0) + 1), 0)
+          : Number(o.position);
+      const problem = mailRuleInvalid(parsed, { rejectOpaque: true });
       if (problem) {
         notCreated[cid] = { type: "invalidProperties", description: problem };
         continue;
       }
+      const rule: Obj = { ...mailRuleWire(parsed), id };
       list.push(rule);
-      created[cid] = { ...rule, id };
+      created[cid] = { ...rule };
     }
     for (const [id, raw] of Object.entries((a.update as Obj) ?? {})) {
       const at = list.findIndex((x) => x.id === id);
@@ -4752,13 +4659,15 @@ const handlers: Record<string, Handler> = {
       const patch = raw as Obj;
       const candidate = JSON.parse(JSON.stringify(list[at])) as Obj;
       applyPatch(candidate, patch);
-      if (patch.name !== undefined) candidate.name = String(candidate.name).trim();
-      const problem = mailRuleValidationError(candidate);
+      const parsed = mailRuleOf(candidate);
+      parsed.id = id;
+      if (patch.name !== undefined) parsed.name = String(parsed.name).trim();
+      const problem = mailRuleInvalid(parsed, { rejectOpaque: true });
       if (problem) {
         notUpdated[id] = { type: "invalidProperties", description: problem };
         continue;
       }
-      list[at] = candidate;
+      list[at] = { ...mailRuleWire(parsed), id };
       updated[id] = null;
     }
     for (const id of (a.destroy as string[]) ?? []) {

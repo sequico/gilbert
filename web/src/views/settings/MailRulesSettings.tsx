@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { t } from "@/lib/i18n";
 import {
   describeMailRule,
+  isValidSenderEntry,
   newMailRule,
   type MailRule,
   type SenderEntry,
@@ -193,7 +194,7 @@ function SenderListEditor({
   const [busy, setBusy] = useState(false);
 
   const add = async () => {
-    if (!value.trim() || busy) return;
+    if (!isValidSenderEntry(value) || busy) return;
     setBusy(true);
     try {
       await useMailRules.getState().addSender(kind, value);
@@ -220,7 +221,11 @@ function SenderListEditor({
             }
           }}
         />
-        <button className="btn" disabled={busy || !value.trim()} onClick={() => void add()}>
+        <button
+          className="btn"
+          disabled={busy || !isValidSenderEntry(value)}
+          onClick={() => void add()}
+        >
           {t("Add")}
         </button>
       </div>

@@ -1936,6 +1936,20 @@ export const catalog: Catalog = {
       "Una regola che rifiuta la posta non può avere altre azioni.",
     "Fill in the conditions and actions before saving.":
       "Compila condizioni e azioni prima di salvare.",
+    "Not to me": "Non a me",
+    "Only to me": "Solo a me",
+    Personal: "Personale",
+    Confidential: "Riservato",
+    "Meeting request": "Invito a riunione",
+    "Meeting response": "Risposta a riunione",
+    "Meeting cancellation": "Annullamento riunione",
+    "Delivery report": "Rapporto di consegna",
+    "Read receipt": "Conferma di lettura",
+    "Automatic reply": "Risposta automatica",
+    Signed: "Firmato",
+    Encrypted: "Cifrato",
+    "Automatic forward": "Inoltro automatico",
+    Voicemail: "Segreteria telefonica",
 
     "Folder changed, but its filter rules could not be updated: {error}":
       "Cartella modificata, ma le sue regole di filtro non hanno potuto essere aggiornate: {error}",

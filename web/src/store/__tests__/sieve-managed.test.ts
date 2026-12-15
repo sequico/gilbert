@@ -9,10 +9,10 @@ import { useSieve } from "@/store/sieve";
  *
  * 1.2 compiles server-side rules and the away reply into a read-only script
  * named `managed`, which runs only while it is active or the active script
- * includes it. Gilbert's own filter script therefore has to carry
- * `include :personal "managed";` on such a server — and must not on an older
- * one, where naming a script that does not exist fails to compile. The same
- * build serves both.
+ * includes it. Gilbert's own filter script therefore runs
+ * `include :personal :optional "managed";` first on such a server — and must
+ * not on an older one, where naming a script that does not exist fails to
+ * compile. The same build serves both.
  */
 
 type Row = { id: string; name: string; blobId: string; isActive: boolean };

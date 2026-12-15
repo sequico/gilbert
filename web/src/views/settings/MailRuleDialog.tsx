@@ -1,15 +1,24 @@
 import { errorMessage } from "@gilbert/shared/errors";
+import {
+  MESSAGE_KINDS,
+  SENT_TO_ME_PLACEMENTS,
+  SENSITIVITY_LEVELS,
+} from "@gilbert/shared/mailRule";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { Id } from "@/jmap/types";
 import { isValidEmail } from "@/lib/address";
+import { fromInputDateTime, toInputDateTime, toUTCDate } from "@/lib/dates";
 import { t as translate } from "@/lib/i18n";
 import {
   actionsToItems,
   conditionTypeLabel,
   itemsToActions,
   mailRuleInvalid,
+  messageKindLabel,
   newMailRuleCondition,
+  placementLabel,
+  sensitivityLabel,
   textToValues,
   valuesText,
   type MailRule,
@@ -31,6 +40,28 @@ const CONDITION_LISTS = [
   { key: "matchAny", label: "any of the following match" },
   { key: "matchNone", label: "none of the following match" },
 ] as const;
+
+const SINGLETON_ACTION_KINDS = new Set<MailRuleActionItem["kind"]>([
+  "markread",
+  "star",
+  "redirect",
+  "priority",
+  "discard",
+  "reject",
+  "stop",
+]);
+
+function localDateValue(iso: string): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : toInputDateTime(date);
+}
+
+function utcDateValue(local: string): string {
+  if (!local) return "";
+  const date = fromInputDateTime(local);
+  return Number.isNaN(date.getTime()) ? "" : toUTCDate(date);
+}
 
 const ADDRESS_TYPES = ["From", "To", "Cc", "ToOrCc", "RecipientAddress"] as const;
 const TEXT_TYPES = [
@@ -163,6 +194,9 @@ export function MailRuleDialog({
     }));
   const setAction = (i: number, next: MailRuleActionItem) =>
     setItems((xs) => xs.map((x, j) => (j === i ? next : x)));
+  const singletonUsed = (kind: MailRuleActionItem["kind"], index: number) =>
+    SINGLETON_ACTION_KINDS.has(kind) &&
+    items.some((x, j) => j !== index && x.kind === kind);
 
   const invalidRedirect = items.some(
     (a) =>
@@ -214,11 +248,19 @@ export function MailRuleDialog({
     }
   };
 
-  const addAction = () =>
-    setItems((xs) => [
-      ...xs,
-      newActionItem(folders[0] ? "move" : "markread", folders),
-    ]);
+  const addAction = () => {
+    setItems((xs) => {
+      const moveUsed = folders[0]
+        ? xs.some((x) => x.kind === "move" && x.mailboxId === folders[0]!.id && !x.copy)
+        : true;
+      const kind: MailRuleActionItem["kind"] = !moveUsed
+        ? "move"
+        : !xs.some((x) => x.kind === "markread")
+          ? "markread"
+          : "addKeyword";
+      return [...xs, newActionItem(kind, folders)];
+    });
+  };
 
   return (
     <Dialog
@@ -290,7 +332,7 @@ export function MailRuleDialog({
             return (
               <div
                 key={`${listKey}-${i}`}
-                className={`rule-row${c["@type"] === "Header" ? " named-header" : ""}`}
+                className={`rule-row${c["@type"] === "Header" || c["@type"] === "HeaderExists" ? " named-header" : ""}`}
               >
                 <select
                   className="select"
@@ -313,7 +355,7 @@ export function MailRuleDialog({
                     <option value="other">{conditionTypeLabel(c)}</option>
                   )}
                 </select>
-                {c["@type"] === "Header" && (
+                {(c["@type"] === "Header" || c["@type"] === "HeaderExists") && (
                   <input
                     className="input"
                     placeholder={translate("Header name")}
@@ -340,6 +382,118 @@ export function MailRuleDialog({
                       <option value="normal">{translate("Normal")}</option>
                       <option value="high">{translate("High")}</option>
                     </select>
+                    <span />
+                  </>
+                ) : c["@type"] === "SentToMe" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={c.placement}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          placement: e.target.value as typeof c.placement,
+                        })
+                      }
+                    >
+                      {SENT_TO_ME_PLACEMENTS.map((p) => (
+                        <option key={p} value={p}>
+                          {placementLabel(p)}
+                        </option>
+                      ))}
+                    </select>
+                    <span />
+                  </>
+                ) : c["@type"] === "Sensitivity" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={c.level}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          level: e.target.value as typeof c.level,
+                        })
+                      }
+                    >
+                      {SENSITIVITY_LEVELS.map((level) => (
+                        <option key={level} value={level}>
+                          {sensitivityLabel(level)}
+                        </option>
+                      ))}
+                    </select>
+                    <span />
+                  </>
+                ) : c["@type"] === "MessageType" ? (
+                  <>
+                    <select
+                      className="select"
+                      value={c.kind}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          kind: e.target.value as typeof c.kind,
+                        })
+                      }
+                    >
+                      {MESSAGE_KINDS.map((kind) => (
+                        <option key={kind} value={kind}>
+                          {messageKindLabel(kind)}
+                        </option>
+                      ))}
+                    </select>
+                    <span />
+                  </>
+                ) : c["@type"] === "SpamScore" ? (
+                  <>
+                    <input
+                      className="input"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={c.percent}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          percent: Math.max(0, Number(e.target.value) || 0),
+                        })
+                      }
+                    />
+                    <span className="muted">%</span>
+                  </>
+                ) : c["@type"] === "ReceivedAfter" ||
+                  c["@type"] === "ReceivedBefore" ? (
+                  <>
+                    <input
+                      className="input"
+                      type="datetime-local"
+                      value={localDateValue(c.date)}
+                      onChange={(e) =>
+                        setCondition(listKey, i, {
+                          ...c,
+                          date: utcDateValue(e.target.value),
+                        })
+                      }
+                    />
+                    <span />
+                  </>
+                ) : c["@type"] === "Schedule" ? (
+                  <>
+                    <input
+                      className="input"
+                      readOnly
+                      value={c.slots
+                        .map(
+                          (s) =>
+                            `${Object.keys(s.days).join("/")} ${s.start}-${s.end}`,
+                        )
+                        .join("; ")}
+                    />
+                    <span />
+                  </>
+                ) : c["@type"] === "HeaderExists" ? (
+                  <>
+                    <span />
                     <span />
                   </>
                 ) : c["@type"] === "SizeOver" ||
@@ -466,17 +620,31 @@ export function MailRuleDialog({
             }
           >
             <option value="move">{translate("Move to folder")}</option>
-            <option value="markread">{translate("Mark as read")}</option>
-            <option value="star">{translate("Star")}</option>
+            <option value="markread" disabled={singletonUsed("markread", i)}>
+              {translate("Mark as read")}
+            </option>
+            <option value="star" disabled={singletonUsed("star", i)}>
+              {translate("Star")}
+            </option>
             <option value="addKeyword">{translate("Add label / keyword")}</option>
             <option value="removeKeyword">
               {translate("Remove label / keyword")}
             </option>
-            <option value="redirect">{translate("Forward to")}</option>
-            <option value="priority">{translate("Priority")}</option>
-            <option value="discard">{translate("Delete")}</option>
-            <option value="reject">{translate("Reject with message")}</option>
-            <option value="stop">{translate("Stop processing more rules")}</option>
+            <option value="redirect" disabled={singletonUsed("redirect", i)}>
+              {translate("Forward to")}
+            </option>
+            <option value="priority" disabled={singletonUsed("priority", i)}>
+              {translate("Priority")}
+            </option>
+            <option value="discard" disabled={singletonUsed("discard", i)}>
+              {translate("Delete")}
+            </option>
+            <option value="reject" disabled={singletonUsed("reject", i)}>
+              {translate("Reject with message")}
+            </option>
+            <option value="stop" disabled={singletonUsed("stop", i)}>
+              {translate("Stop processing more rules")}
+            </option>
           </select>
           {a.kind === "move" ? (
             <div className="row">

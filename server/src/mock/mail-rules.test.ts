@@ -175,6 +175,32 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
     "alreadyExists",
   );
 
+  for (const bad of ["@", "a@", "a@b@c"]) {
+    const res = await jmap([
+      [
+        "x:BlockedSender/set",
+        { accountId: ACCOUNT, create: { s: { address: bad } } },
+        "b",
+      ],
+    ]);
+    assert.equal(
+      (responseOf(res, "b")[1].notCreated as Record<string, { type: string }>).s!.type,
+      "invalidProperties",
+    );
+  }
+
+  const readProps = await jmap([
+    [
+      "x:BlockedSender/get",
+      { accountId: ACCOUNT, ids: [entry.id], properties: ["address"] },
+      "g",
+    ],
+  ]);
+  assert.deepEqual(
+    (responseOf(readProps, "g")[1].list as Array<Record<string, unknown>>)[0],
+    { id: entry.id, address: "spam@example.com" },
+  );
+
   const edit = await jmap([
     [
       "x:BlockedSender/set",
@@ -187,6 +213,18 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
       entry.id
     ]!.type,
     "forbidden",
+  );
+  const missing = await jmap([
+    [
+      "x:BlockedSender/set",
+      { accountId: ACCOUNT, update: { missing: { address: "x@example.com" } } },
+      "m",
+    ],
+  ]);
+  assert.equal(
+    (responseOf(missing, "m")[1].notUpdated as Record<string, { type: string }>)
+      .missing!.type,
+    "notFound",
   );
 
   const remove = await jmap([

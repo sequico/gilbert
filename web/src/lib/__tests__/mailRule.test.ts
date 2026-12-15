@@ -4,6 +4,7 @@ import {
   actionsToItems,
   describeMailRule,
   emptyActions,
+  isValidSenderEntry,
   itemsToActions,
   mailRuleInvalid,
   mailRuleOf,
@@ -84,6 +85,63 @@ describe("native Stalwart mail rules", () => {
     const summary = describeMailRule(rule, () => "Inbox");
     expect(summary).toContain("news@example.com");
     expect(summary).toContain("Inbox");
+  });
+
+  it("preserves fields and conditions a newer server sends", () => {
+    const raw = {
+      id: "mr9",
+      name: "Future rule",
+      isEnabled: true,
+      position: 0,
+      futureTop: "kept",
+      conditions: {
+        matchAll: [
+          { "@type": "From", operator: "contains", values: { "a@example.com": true } },
+          { "@type": "FutureCondition", answer: 42 },
+        ],
+        matchAny: [],
+        matchNone: [],
+      },
+      actions: {
+        stopProcessing: true,
+        futureAction: { x: 1 },
+      },
+    };
+    const rule = mailRuleOf(raw);
+    expect(rule.conditions.matchAll).toHaveLength(1);
+    expect(rule.conditions.unparsed?.matchAll).toEqual([
+      { "@type": "FutureCondition", answer: 42 },
+    ]);
+    const wire = mailRuleWire(rule) as {
+      futureTop: string;
+      conditions: { matchAll: unknown[] };
+      actions: { futureAction: unknown };
+    };
+    expect(wire.futureTop).toBe("kept");
+    expect(wire.conditions.matchAll).toHaveLength(2);
+    expect(wire.actions.futureAction).toEqual({ x: 1 });
+  });
+
+  it("merges two redirect rows instead of losing an address", () => {
+    const base = emptyActions();
+    const actions = itemsToActions(
+      [
+        { kind: "redirect", addresses: "one@example.com", keepCopy: true },
+        { kind: "redirect", addresses: "two@example.com", keepCopy: false },
+      ],
+      base,
+    );
+    expect(actions.redirect?.addresses).toEqual({
+      "one@example.com": true,
+      "two@example.com": true,
+    });
+  });
+
+  it("validates sender entries as addresses or @domains", () => {
+    expect(isValidSenderEntry("Person@Example.com")).toBe(true);
+    expect(isValidSenderEntry("@example.org")).toBe(true);
+    for (const bad of ["@", "a@", "a@b@c", "with space@example.com", "@bad domain"])
+      expect(isValidSenderEntry(bad)).toBe(false);
   });
 
   it("catches the shapes Stalwart refuses before saving", () => {

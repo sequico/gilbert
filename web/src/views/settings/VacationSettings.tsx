@@ -1,5 +1,5 @@
 import { errorMessage } from "@gilbert/shared/errors";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CAP, client } from "@/jmap/client";
 import { fromInputDateTime, toInputDateTime, toUTCDate } from "@/lib/dates";
 import { t } from "@/lib/i18n";
@@ -25,6 +25,7 @@ export function VacationSettings() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState(false);
+  const enabledTouched = useRef(false);
   const available = client.hasCapability(CAP.vacation);
 
   useEffect(() => {
@@ -32,15 +33,20 @@ export function VacationSettings() {
     if (!useSieve.getState().accountId) void useSieve.getState().init();
   }, [load]);
   useEffect(() => {
-    if (vacation) setEnabled(vacation.isEnabled || viaFilters);
-  }, [vacation, viaFilters]);
-  useEffect(() => {
     if (!vacation) return;
     setSubject(vacation.subject ?? "");
     setBody(vacation.textBody ?? "");
     setFrom(vacation.fromDate ? toInputDateTime(new Date(vacation.fromDate)) : "");
     setTo(vacation.toDate ? toInputDateTime(new Date(vacation.toDate)) : "");
+    enabledTouched.current = false;
+    setEnabled(vacation.isEnabled || viaFilters);
+    // `viaFilters` is read for the seed only; a later change is handled below
+    // without overwriting a toggle the person has already made.
   }, [vacation]);
+  useEffect(() => {
+    if (!vacation || enabledTouched.current || !viaFilters) return;
+    setEnabled(true);
+  }, [vacation, viaFilters]);
 
   if (!available)
     return (
@@ -113,7 +119,14 @@ export function VacationSettings() {
           "Automatically reply to people who email you while you're away. Each sender gets at most one reply.",
         )}
       </p>
-      <Switch checked={enabled} onChange={setEnabled} label={t("Auto-reply enabled")} />
+      <Switch
+        checked={enabled}
+        onChange={(v) => {
+          enabledTouched.current = true;
+          setEnabled(v);
+        }}
+        label={t("Auto-reply enabled")}
+      />
       <div className="field-row mt-16">
         <div className="field">
           <label>{t("Starts (optional)")}</label>
