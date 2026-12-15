@@ -45,9 +45,9 @@ commits, of which 44 are in this tree (33 near-verbatim, 11 adapted), and the
 rest are CI/infra (29), the administration surface (19), docs/i18n/process (8),
 dependency bumps (5) and upstream's internal refactors (2).
 
-`upstream/main` is ahead of that release by a further 78 commits (43 of them
-work commits, the rest pull-request merges), each with a row in the sections
-below.
+`upstream/main` is at `ecf0fcd0` (2026-12-09), past release
+`v2026.12.3-g852306b`; the sections below record every release since
+`v2026.9.27-ge5709b4`, with one row per work commit.
 
 The percentage is how much of a commit's added identifiers already exist in this
 tree — a signal, not a proof: a hand-take that rebranded or adapted its code
