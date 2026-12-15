@@ -315,6 +315,10 @@ export interface EmailSubmission {
   } | null;
   sendAt: UTCDate;
   undoStatus: "pending" | "final" | "canceled";
+  /**
+   * Per recipient. `smtpReply` is the SMTP reply string (`250 2.1.5 Queued`,
+   * or a synthetic reply for a non-SMTP outcome) since Stalwart 1.3.
+   */
   deliveryStatus: Record<
     string,
     { smtpReply: string; delivered: string; displayed: string }

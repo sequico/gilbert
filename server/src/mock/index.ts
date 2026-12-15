@@ -4195,6 +4195,18 @@ const handlers: Record<string, Handler> = {
       }
       // With the MTA extension off, the hold is dropped in silence.
       const sendAt = hold !== NO_HOLD && !NO_FUTURE_RELEASE ? hold : now();
+      const recipients =
+        (((sub.envelope as Obj | undefined)?.rcptTo as Obj[] | undefined) ?? []);
+      const deliveryStatus: Obj = {};
+      for (const recipient of recipients) {
+        const address = recipient.email as string | undefined;
+        if (address)
+          deliveryStatus[address] = {
+            smtpReply: "250 2.1.5 Queued",
+            delivered: "queued",
+            displayed: false,
+          };
+      }
       const rec: Obj = {
         id: `s${randomUUID().slice(0, 6)}`,
         identityId: sub.identityId ?? null,
@@ -4203,7 +4215,7 @@ const handlers: Record<string, Handler> = {
         envelope: sub.envelope ?? null,
         sendAt: new Date(sendAt).toISOString(),
         undoStatus: null,
-        deliveryStatus: null,
+        deliveryStatus: Object.keys(deliveryStatus).length ? deliveryStatus : null,
       };
       submissions.push(rec);
       created[cid] = {

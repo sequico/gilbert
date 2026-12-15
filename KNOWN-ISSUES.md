@@ -118,7 +118,10 @@ yet, see [ROADMAP.md](ROADMAP.md).
   storage as shareable, not mail folders. Nothing reports failure; the share is
   stored, so a client trusting the read-back shows it live for ever. The entry
   point is not offered; an already-shared folder still offers **Stop sharing**
-  (the only way to clear a share). File sharing is unaffected.
+  (the only way to clear a share). File sharing is unaffected. Stalwart 1.2.3
+  enforces `mayRemoveItems` on every mailbox of a message before a shared
+  account may destroy it; a group mailbox is reached by membership rather than
+  a share, so that server rule does not change ADR 0013's group rule.
 
 - **Stalwart lets a sharee subscribe to a shared calendar but not a shared address
   book.** Subscribing writes the *owner's* account (`isSubscribed` lives on the
