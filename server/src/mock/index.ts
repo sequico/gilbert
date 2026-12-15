@@ -4267,6 +4267,123 @@ const handlers: Record<string, Handler> = {
       ...(Object.keys(notUpdated).length ? { notUpdated } : {}),
     });
   },
+  "MDN/send": (a) => {
+    /*
+     * RFC 9007's send, as Stalwart implements it (1.2): the server builds and
+     * queues the report from the MDN object, and applies `onSuccessUpdateEmail`
+     * to the acknowledged message as a follow-up Email/set — the client cannot
+     * omit the `$mdnsent` patch, or the request is refused. The mock updates
+     * the keyword and announces Email itself so a reader sees the same state.
+     */
+    const accountId = String(a.accountId ?? ACCOUNT);
+    const identity = identitiesFor(accountId).find((x) => x.id === a.identityId);
+    if (!identity)
+      throw new MethodError("invalidArguments", "Missing or invalid identityId.");
+    const send = (a.send as Obj) ?? {};
+    const updates = (a.onSuccessUpdateEmail as Obj) ?? {};
+    for (const cid of Object.keys(send)) {
+      const patch = updates[`#${cid}`] as Obj | undefined;
+      const pointer = patch?.["keywords/$mdnsent"] === true;
+      const nested = ((patch?.keywords as Obj | undefined)?.$mdnsent as unknown) === true;
+      if (!pointer && !nested)
+        throw new MethodError(
+          "invalidArguments",
+          `onSuccessUpdateEmail must set the $mdnsent keyword for ${cid}.`,
+        );
+    }
+    const sent: Obj = {};
+    const notSent: Obj = {};
+    const updatedEmails: string[] = [];
+    for (const [cid, raw] of Object.entries(send)) {
+      const mdn = raw as Obj;
+      const emailId = mdn.forEmailId as string | undefined;
+      const e = emailsFor(accountId).find((x) => x.id === emailId);
+      if (!e) {
+        notSent[cid] = { type: "notFound", description: "Email not found." };
+        continue;
+      }
+      if ((e.keywords as Obj | undefined)?.$mdnsent) {
+        notSent[cid] = {
+          type: "mdnAlreadySent",
+          description: "The $mdnsent keyword is already set.",
+        };
+        continue;
+      }
+      const disposition = mdn.disposition as Obj | undefined;
+      if (!disposition?.actionMode || !disposition.sendingMode || !disposition.type) {
+        notSent[cid] = {
+          type: "invalidProperties",
+          properties: ["disposition"],
+          description: "A valid disposition is required.",
+        };
+        continue;
+      }
+      const patch = (updates[`#${cid}`] ?? updates[String(emailId)] ?? {}) as Obj;
+      applyPatch(e, patch);
+      updatedEmails.push(String(emailId));
+      const mid = Array.isArray(e.messageId) ? (e.messageId[0] as string | undefined) : undefined;
+      sent[cid] = {
+        finalRecipient: `rfc822; ${String(identity.email)}`,
+        ...(mid ? { originalMessageId: mid.replace(/^<|>$/g, "") } : {}),
+      };
+    }
+    if (updatedEmails.length) {
+      bumpState(accountId, "Email");
+      emailChanges.record(
+        accountId,
+        { updated: updatedEmails },
+        stateOf(accountId, "Email"),
+      );
+      broadcast(["Email", "Mailbox", "Thread"], accountId);
+    }
+    return {
+      accountId,
+      ...(Object.keys(sent).length ? { sent } : {}),
+      ...(Object.keys(notSent).length ? { notSent } : {}),
+    };
+  },
+  "MDN/parse": (a) => {
+    const accountId = String(a.accountId ?? ACCOUNT);
+    const parsed: Obj = {};
+    const notParsable: string[] = [];
+    const notFound: string[] = [];
+    for (const rawId of (a.blobIds as string[]) ?? []) {
+      const b = blobOf(accountId, rawId);
+      if (!b) {
+        notFound.push(rawId);
+        continue;
+      }
+      const raw = b.data.toString();
+      if (!/report-type\s*=\s*disposition-notification/i.test(raw)) {
+        notParsable.push(rawId);
+        continue;
+      }
+      const text = raw.replace(/\r\n/g, "\n");
+      const field = (name: string) =>
+        new RegExp(`^${name}:\\s*(.+)$`, "mi").exec(text)?.[1]?.trim() ?? null;
+      const d = /Disposition:\s*([^/\s]+)\/([^;\s]+);\s*(\S+)/i.exec(text);
+      parsed[rawId] = {
+        subject: field("Subject"),
+        textBody: null,
+        finalRecipient: field("Final-Recipient"),
+        originalMessageId: field("Original-Message-ID"),
+        reportingUA: field("Reporting-UA"),
+        disposition: d
+          ? {
+              actionMode: d[1]!.toLowerCase(),
+              sendingMode: d[2]!.trim().toLowerCase(),
+              type: d[3]!.toLowerCase(),
+            }
+          : null,
+      };
+    }
+    return {
+      accountId,
+      ...(Object.keys(parsed).length ? { parsed } : {}),
+      ...(notParsable.length ? { notParsable } : {}),
+      ...(notFound.length ? { notFound } : {}),
+    };
+  },
   "VacationResponse/get": (a) => ({
     accountId: String(a.accountId ?? ACCOUNT),
     state: stateOf(accountOf(a), "VacationResponse"),
@@ -5420,6 +5537,7 @@ const sessionCapabilities = {
   },
   [CAPABILITIES.mail]: {},
   [CAPABILITIES.submission]: {},
+  [CAPABILITIES.mdn]: {},
   [CAPABILITIES.vacation]: {},
   [CAPABILITIES.webpushVapid]: {
     applicationServerKey:
@@ -5453,6 +5571,7 @@ const personalCapabilities = (): Obj => ({
     },
   },
   [CAPABILITIES.vacation]: {},
+  [CAPABILITIES.mdn]: {},
   [CAPABILITIES.sieve]: {},
   [CAPABILITIES.calendars]: {},
   [CAPABILITIES.contacts]: {},

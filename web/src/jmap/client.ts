@@ -37,6 +37,7 @@ export const CAP = {
   core: CAPABILITIES.core,
   mail: CAPABILITIES.mail,
   submission: CAPABILITIES.submission,
+  mdn: CAPABILITIES.mdn,
   vacation: CAPABILITIES.vacation,
   sieve: CAPABILITIES.sieve,
   contacts: CAPABILITIES.contacts,
@@ -803,6 +804,8 @@ function usingFor(method: string): string[] {
     case "Identity":
     case "EmailSubmission":
       return [CAP.mail, CAP.submission];
+    case "MDN":
+      return [CAP.mail, CAP.mdn];
     case "VacationResponse":
       return [CAP.mail, CAP.vacation];
     case "SieveScript":

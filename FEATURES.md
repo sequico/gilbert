@@ -1580,10 +1580,12 @@ unread-only, and composes the same query string.
 
 ### Read receipts (MDN, RFC 8098)
 
-Stalwart does not implement JMAP's `MDN/send`, so Gilbert assembles the
-`multipart/report` itself, uploads, imports and submits it, which is why a sent
-receipt lands in Sent. Nothing is sent automatically, and there is deliberately
-**no "always" setting**.
+On Stalwart 1.2+ Gilbert sends the receipt through JMAP's RFC 9007
+`MDN/send`: the server builds and queues the report and sets `$mdnsent` only
+when it succeeds. On an older server Gilbert assembles the `multipart/report`
+itself, uploads, imports and submits it, which is why a sent receipt lands in
+Sent. Nothing is sent automatically, and there is deliberately **no "always"
+setting**.
 
 - Bulk mail, mailing lists and anything marked `Auto-Submitted` are not offered a
   receipt.

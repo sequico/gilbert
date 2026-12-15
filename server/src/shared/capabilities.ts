@@ -34,6 +34,7 @@ export const CAPABILITIES = {
   core: "urn:ietf:params:jmap:core",
   mail: "urn:ietf:params:jmap:mail",
   submission: "urn:ietf:params:jmap:submission",
+  mdn: "urn:ietf:params:jmap:mdn",
   vacation: "urn:ietf:params:jmap:vacationresponse",
   sieve: "urn:ietf:params:jmap:sieve",
   contacts: "urn:ietf:params:jmap:contacts",

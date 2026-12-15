@@ -180,13 +180,15 @@ yet, see [ROADMAP.md](ROADMAP.md).
   read, and guessing wrong would report a good signature as *bad*. Both show as
   uncheckable, not broken.
 
-- **Read receipts are built here, not by the server.** Stalwart does not implement
-  JMAP's [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007.html) `MDN/send`
-  (`urn:ietf:params:jmap:mdn` is not among its capabilities), so Gilbert assembles
-  the `multipart/report` itself — raw MIME uploaded as a blob, `Email/import`, then
-  `EmailSubmission` — which is why the receipt lands in Sent. Non-ASCII parts are
-  base64, not `8bit`. What a reader sees is in
-  [FEATURES.md](FEATURES.md#read-receipts-mdn-rfc-8098).
+- **Read receipts use the server's `MDN/send`, with a fallback for older
+  servers.** Stalwart 1.2 implements JMAP's [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007.html)
+  `MDN/send` and `MDN/parse` under `urn:ietf:params:jmap:mdn`; Gilbert asks
+  `MDN/send` to build and queue the report and to set `$mdnsent` on success.
+  On 1.0 and 1.1 (`urn:ietf:params:jmap:mdn` absent from the capability list)
+  Gilbert assembles the `multipart/report` itself — raw MIME uploaded as a blob,
+  `Email/import`, then `EmailSubmission` — which is why that path's receipt
+  lands in Sent; non-ASCII parts are base64, not `8bit`. What a reader sees is
+  in [FEATURES.md](FEATURES.md#read-receipts-mdn-rfc-8098).
 
 - **Where 0.16 advertises `urn:stalwart:jmap` decides whether sign-in is
   allowed.** Stalwart builds session-level `capabilities` from a fixed list

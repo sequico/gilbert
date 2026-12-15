@@ -1,10 +1,10 @@
 /**
  * Read receipts (Message Disposition Notifications, RFC 8098).
  *
- * JMAP has an extension for this -- RFC 9007's `MDN/send` -- and Stalwart does
- * not implement it: `urn:ietf:params:jmap:mdn` is absent from its capability
- * list. So Gilbert builds the report itself and sends it like any other
- * message: raw MIME, uploaded as a blob, imported, submitted.
+ * JMAP carries this in RFC 9007's `MDN/send` (Stalwart 1.2+). On an older
+ * server Gilbert builds the report itself and sends it like any other message:
+ * raw MIME, uploaded as a blob, imported, submitted. The builders here serve
+ * that fallback path.
  *
  * The plumbing is the easy half. A read receipt tells a stranger that a
  * specific address is live, was read, and when -- which is precisely what

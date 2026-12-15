@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { client } from "@/jmap/client";
+import { CAP, client } from "@/jmap/client";
 import type { Email, UploadResponse } from "@/jmap/types";
 import { useMail } from "@/store/mail";
 import { sendReadReceipt } from "@/store/mdn";
@@ -91,7 +91,60 @@ beforeEach(() => {
   } as UploadResponse);
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  client.session = null;
+});
+
+describe("a server that implements MDN/send", () => {
+  const withMdn = () => {
+    client.session = {
+      capabilities: { [CAP.mdn]: {}, [CAP.mail]: {}, [CAP.core]: {} },
+      accounts: {
+        a1: {
+          accountCapabilities: { [CAP.mdn]: {}, [CAP.mail]: {}, [CAP.submission]: {} },
+        },
+      },
+      primaryAccounts: {},
+    } as never;
+  };
+
+  it("sends through MDN/send and asks the server to mark the message", async () => {
+    withMdn();
+    const call = vi.spyOn(client, "call").mockResolvedValue({ sent: { m: {} } } as never);
+    const upload = vi.spyOn(client, "upload");
+    await sendReadReceipt(ASKS_FOR_RECEIPT);
+    expect(call).toHaveBeenCalledWith(
+      "MDN/send",
+      expect.objectContaining({
+        accountId: "a1",
+        identityId: "i1",
+        send: {
+          m: expect.objectContaining({
+            forEmailId: "m1",
+            disposition: {
+              actionMode: "manual-action",
+              sendingMode: "mdn-sent-manually",
+              type: "displayed",
+            },
+          }),
+        },
+        onSuccessUpdateEmail: { "#m": { "keywords/$mdnsent": true } },
+      }),
+    );
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("leaves the message unmarked when the server refuses it", async () => {
+    withMdn();
+    vi.spyOn(client, "call").mockResolvedValue({
+      notSent: { m: { type: "mdnAlreadySent", description: "already set" } },
+    } as never);
+    useMail.setState({ emails: { m1: ASKS_FOR_RECEIPT } });
+    await expect(sendReadReceipt(ASKS_FOR_RECEIPT)).rejects.toThrow();
+    expect(useMail.getState().emails.m1?.keywords?.$mdnsent).toBeUndefined();
+  });
+});
 
 describe("filing the receipt", () => {
   it("refuses rather than filing it where received mail lives", async () => {

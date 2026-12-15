@@ -1,5 +1,5 @@
 import { errorMessage } from "@gilbert/shared/errors";
-import { client, setErrorMessage } from "@/jmap/client";
+import { CAP, client, setErrorMessage } from "@/jmap/client";
 import type { Email, EmailAddress, Id, SetResponse } from "@/jmap/types";
 import { sameAddress } from "@/lib/address";
 import { appNameFor } from "@/lib/brand";
@@ -12,9 +12,10 @@ import { useSession } from "./session";
 /**
  * Send the read receipt the sender asked for.
  *
- * Stalwart has no `MDN/send` (RFC 9007 is not among its capabilities), so the
- * report is built as raw MIME and posted the long way round: upload it as a
- * blob, import it so it has an id, then submit it like any other message.
+ * On a server that advertises RFC 9007 (`urn:ietf:params:jmap:mdn`, Stalwart
+ * 1.2+) the server builds and queues the report from `MDN/send` and sets
+ * `$mdnsent` on success. On an older server Gilbert builds the multipart/report
+ * itself and posts it the long way round: upload, import, submit.
  *
  * Never call this without the user having chosen it for this message --
  * `mdnDecision` says whether it may even be offered.
@@ -53,12 +54,47 @@ export async function sendReadReceipt(email: Email): Promise<void> {
     // source: a receipt that says "Gilbert 2.0" hardcoded names a product and a
     // version this deployment may not be.
     const appName = appNameFor(useSession.getState().session);
+    const reportingUa = `${host}; ${appName} ${APP_VERSION}`;
+    if (
+      client.hasCapability(CAP.mdn) ||
+      client.accountHasCapability(accountId, CAP.mdn)
+    ) {
+      const res = await client.call<{
+        sent?: Record<string, unknown>;
+        notSent?: Record<string, { type: string; description?: string }>;
+      }>("MDN/send", {
+        accountId,
+        identityId: identity.id,
+        send: {
+          m: {
+            forEmailId: email.id,
+            reportingUA: reportingUa,
+            disposition: {
+              actionMode: "manual-action",
+              sendingMode: "mdn-sent-manually",
+              type: "displayed",
+            },
+          },
+        },
+        // RFC 9007 requires the client to ask for `$mdnsent` on success, and
+        // Stalwart refuses the call without it. The server applies the patch
+        // only after the report is queued, so a failed send leaves the message
+        // offerable rather than marked.
+        onSuccessUpdateEmail: { "#m": { [`keywords/${MDN_SENT_KEYWORD}`]: true } },
+      });
+      const refused = res.notSent?.m;
+      if (refused) throw new Error(setErrorMessage(refused));
+      if (!res.sent) throw new Error("The server would not accept the receipt");
+      markSent(email.id);
+      void mail.loadMailboxes();
+      return;
+    }
     const mime = buildMdn({
       email,
       from,
       to: decision.to,
       finalRecipient: identity.email,
-      reportingUa: `${host}; ${appName} ${APP_VERSION}`,
+      reportingUa,
       now: new Date(),
       boundary: `==gilbert-${uid("b")}==`,
       messageId: `<${uid("mdn")}.${Date.now()}@${host}>`,
