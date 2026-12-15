@@ -28,6 +28,22 @@ export type MailRuleSentToMePlacement = "to" | "cc" | "toOrCc" | "notTo" | "only
 
 type FlagSet = Record<string, true>;
 
+const SIMPLE_CONDITION_TYPES: readonly SimpleConditionType[] = [
+  "HasAttachment",
+  "MailingList",
+  "PrivateEvent",
+  "AnyKeyword",
+  "Flagged",
+  "IsAway",
+];
+type SimpleConditionType =
+  | "HasAttachment"
+  | "MailingList"
+  | "PrivateEvent"
+  | "AnyKeyword"
+  | "Flagged"
+  | "IsAway";
+
 interface AddressCondition {
   operator: MailRuleAddressOperator;
   values: FlagSet;
@@ -67,15 +83,7 @@ export type MailRuleCondition =
       }>;
       timeZone?: string | null;
     }
-  | {
-      "@type":
-        | "HasAttachment"
-        | "MailingList"
-        | "PrivateEvent"
-        | "AnyKeyword"
-        | "Flagged"
-        | "IsAway";
-    };
+  | { "@type": SimpleConditionType };
 
 export interface MailRuleConditions {
   matchAll: MailRuleCondition[];
@@ -236,7 +244,9 @@ function parseCondition(raw: unknown): MailRuleCondition | null {
         : [],
       timeZone: typeof o.timeZone === "string" ? o.timeZone : null,
     };
-  return { "@type": type as "HasAttachment" };
+  if (SIMPLE_CONDITION_TYPES.includes(type as SimpleConditionType))
+    return { "@type": type as SimpleConditionType };
+  return null;
 }
 
 function parseConditions(raw: unknown): MailRuleConditions {
@@ -369,6 +379,10 @@ export function conditionTypeLabel(condition: MailRuleCondition): string {
       return t("Priority");
     case "MailingList":
       return t("Mailing list");
+    case "Flagged":
+      return t("Star");
+    case "IsAway":
+      return t("Out of office");
     default:
       return condition["@type"];
   }
@@ -505,7 +519,7 @@ export function actionsToItems(actions: MailRuleActions): MailRuleActionItem[] {
     out.push({ kind: "priority", level: actions.setImportance });
   if (actions.discard) out.push({ kind: "discard" });
   if (actions.reject) out.push({ kind: "reject", reason: actions.reject.reason });
-  if (actions.stopProcessing && !actions.reject) out.push({ kind: "stop" });
+  if (actions.stopProcessing) out.push({ kind: "stop" });
   return out;
 }
 

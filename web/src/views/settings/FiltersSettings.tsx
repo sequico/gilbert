@@ -61,6 +61,19 @@ export function FiltersSettings() {
     if (sieve.available && !sieve.scripts.length && !sieve.loading) void sieve.load();
   }, [sieve.available]);
 
+  if (!mailRules.probed && sieve.available) {
+    return (
+      <div>
+        <h1>{t("Filters & rules")}</h1>
+        <p className="lead">
+          {t(
+            "Sort incoming mail automatically. Rules run on the server, so they work for every client you use.",
+          )}
+        </p>
+        <Spinner />
+      </div>
+    );
+  }
   if (!sieve.available && !mailRules.available) {
     return (
       <div>

@@ -260,6 +260,8 @@ export function registerMailRoutes(api: Hono<Env>): void {
         const headers = new Headers();
         const span = res.headers.get("content-range");
         if (span) headers.set("Content-Range", span);
+        const etag = res.headers.get("etag");
+        if (etag) headers.set("ETag", etag);
         headers.set("Accept-Ranges", "bytes");
         return new Response(null, { status: 416, headers });
       }

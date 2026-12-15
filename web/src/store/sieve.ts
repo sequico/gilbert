@@ -4,6 +4,7 @@ import { CAP, client, setErrorMessage } from "@/jmap/client";
 import type { GetResponse, Id, SetResponse, SieveScript } from "@/jmap/types";
 import {
   includeFor,
+  includeLine,
   includedScript,
   isServerScript,
   rulesToSieve,
@@ -386,8 +387,16 @@ async function adoptServerScript(get: () => SieveState): Promise<void> {
   const content = contents[ours.id];
   if (content === undefined) return;
   const desired = includeFor(scripts, content);
-  const current = includedScript(content);
-  if (desired === null ? current === null : current === desired) return;
+  const wantedLine = desired === null ? null : includeLine(desired);
+  let currentLine: string | null = null;
+  for (const line of content.replace(/\r\n/g, "\n").split("\n")) {
+    if (line.startsWith("# rule:")) break;
+    if (line.startsWith("include ")) {
+      currentLine = line;
+      break;
+    }
+  }
+  if (currentLine === wantedLine) return;
   const rules = sieveToRules(content);
   if (rules === null) return;
   const next = rulesToSieve(rules, { include: desired });

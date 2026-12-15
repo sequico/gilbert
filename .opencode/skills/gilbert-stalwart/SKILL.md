@@ -76,18 +76,19 @@ account data.
   emits `ereject` and requires the extension (`rulesToSieve`,
   `web/src/lib/sieve.ts`); the stored rule keeps the word `reject`, which is
   what the editor shows.
-- **The mock server** (`server/src/mock/index.ts`) emulates a 1.0 server
-  in memory for `npm run dev:mock` (demo@example.com / demo) and for tests. It
-  is deliberately faithful on the behaviours that bit us (see quirks) and
-  generic elsewhere — when a refusal or field matters, the mock reproduces it
-  and says so in a comment. `MOCK_FILENODE_V0=1` makes its FileNode reads answer
-  as 0.16 did, which is what the sign-in probe's test needs. Keep mock parity
-  when you change JMAP behaviour, and remember the mock proves nothing about a
-  server nobody has asked: the two questions below are the ones only a live
-  instance can answer. It carries no `managed` script and does not refuse a
-  destroy of the active one: those 1.2 behaviours are pinned in the web store
-  tests (`web/src/store/__tests__/sieve-managed.test.ts`), which drive the
-  client against both answers.
+- **The mock server** (`server/src/mock/index.ts`) emulates a 1.0 baseline in
+  memory for `npm run dev:mock` (demo@example.com / demo) and for tests, plus
+  the 1.2 MDN and `x:MailRule`/sender-list objects and the 1.2.2 strong-ETag and
+  416 blob-range answers. It is deliberately faithful on the behaviours that
+  bit us (see quirks) and generic elsewhere — when a refusal or field matters,
+  the mock reproduces it and says so in a comment. `MOCK_FILENODE_V0=1` makes
+  its FileNode reads answer as 0.16 did, which is what the sign-in probe's test
+  needs. Keep mock parity when you change JMAP behaviour, and remember the mock
+  proves nothing about a server nobody has asked: the two questions below are
+  the ones only a live instance can answer. It carries no `managed` script and
+  does not refuse a destroy of the active one: those 1.2 behaviours are pinned
+  in the web store tests (`web/src/store/__tests__/sieve-managed.test.ts`),
+  which drive the client against both answers.
 
 ## The JMAP surface Gilbert uses
 

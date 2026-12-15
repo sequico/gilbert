@@ -10,6 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   useMailRules.setState({
     accountId: null,
+    probed: false,
     available: false,
     loading: false,
     error: null,

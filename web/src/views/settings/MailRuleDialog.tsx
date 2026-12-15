@@ -140,7 +140,7 @@ export function MailRuleDialog({
     matchNone: [...rule.conditions.matchNone],
   }));
   const [items, setItems] = useState<MailRuleActionItem[]>(() =>
-    actionItems(rule.actions, folders),
+    actionItems(rule.actions, folders, !rule.id),
   );
   const [busy, setBusy] = useState(false);
 
@@ -538,11 +538,12 @@ export function MailRuleDialog({
 function actionItems(
   actions: MailRuleActions,
   folders: FolderOption[],
+  isNew: boolean,
 ): MailRuleActionItem[] {
   const items = actionsToItems(actions);
-  if (!items.length)
-    return folders[0]
-      ? [{ kind: "move", mailboxId: folders[0].id, copy: false }]
-      : [{ kind: "markread" }];
-  return items.map((item) => actionValueWithoutId(item, folders));
+  if (items.length) return items.map((item) => actionValueWithoutId(item, folders));
+  if (!isNew) return [];
+  return folders[0]
+    ? [{ kind: "move", mailboxId: folders[0].id, copy: false }]
+    : [{ kind: "markread" }];
 }

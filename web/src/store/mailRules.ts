@@ -10,6 +10,8 @@ export type SenderListKind = "BlockedSender" | "SafeSender";
 
 interface MailRulesState {
   accountId: Id | null;
+  /** Whether the availability probe has settled, so the UI can pick its tab safely. */
+  probed: boolean;
   available: boolean;
   loading: boolean;
   error: string | null;
@@ -32,6 +34,7 @@ const sortRules = (rules: MailRule[]): MailRule[] =>
 
 export const useMailRules = create<MailRulesState>((set, get) => ({
   accountId: null,
+  probed: false,
   available: false,
   loading: false,
   error: null,
@@ -44,6 +47,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
     if (!accountId || !client.hasCapabilityAnywhere(STALWART_REGISTRY)) {
       set({
         accountId,
+        probed: true,
         available: false,
         loading: false,
         error: null,
@@ -56,6 +60,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
     if (get().accountId !== accountId)
       set({
         accountId,
+        probed: false,
         available: false,
         loading: false,
         error: null,
@@ -85,6 +90,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
       ]);
       if (get().accountId !== accountId) return;
       set({
+        probed: true,
         available: true,
         loading: false,
         error: null,
@@ -104,6 +110,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
       const absent =
         type === "unknownMethod" || type === "unknownCapability" || type === "invalidArguments";
       set({
+        probed: true,
         available: !absent,
         loading: false,
         error: absent ? null : errorMessage(err),
@@ -206,6 +213,7 @@ useSession.subscribe((s, prev) => {
   if (s.status === "authenticated" || prev.status !== "authenticated") return;
   useMailRules.setState({
     accountId: null,
+    probed: false,
     available: false,
     loading: false,
     error: null,

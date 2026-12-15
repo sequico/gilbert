@@ -55,10 +55,10 @@ export const CAPABILITIES = {
  * Stalwart's own registry, and not a JMAP capability in the RFC sense.
  *
  * It is spelled `urn:stalwart:jmap` and it is the marker for the `x:` objects
- * that carry the account registry, credentials and the newer FileNode shape.
- * It is here because it is a URN both tiers compare against, and it is beside
- * `CAPABILITIES` rather than inside it because the client never sends it: the
- * browser's vocabulary is the set of capabilities it can name in a request's
- * `using`, and this one is read, never sent.
+ * that carry the account registry, credentials, mail rules and the newer
+ * FileNode shape. It is here because it is a URN both tiers compare against,
+ * and it is beside `CAPABILITIES` rather than inside it because it is not an
+ * RFC capability: the browser names it in `using` for `x:` registry calls, and
+ * reads it from the account capabilities everywhere else.
  */
 export const STALWART_REGISTRY = "urn:stalwart:jmap";

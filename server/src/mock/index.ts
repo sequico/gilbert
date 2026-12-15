@@ -4628,7 +4628,7 @@ const handlers: Record<string, Handler> = {
       const rule: Obj = {
         id,
         name,
-        isEnabled: o.isEnabled === undefined ? false : Boolean(o.isEnabled),
+        isEnabled: o.isEnabled === undefined ? true : Boolean(o.isEnabled),
         position:
           o.position === undefined
             ? list.reduce((max, x) => Math.max(max, Number(x.position ?? 0) + 1), 0)
