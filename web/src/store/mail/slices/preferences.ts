@@ -42,7 +42,7 @@ export function preferencesSlice(
       // Out of office lives in a Sieve script the server owns, and turning it
       // on or off makes that script the active one, which switched filters off.
       // Note whether ours was on first, so it can be put back.
-      const { useSieve, GILBERT_SCRIPT } = await import("../sieve");
+      const { useSieve, GILBERT_SCRIPT } = await import("../../sieve");
       const sieve = useSieve.getState();
       if (!sieve.accountId) await sieve.init();
       const filters = useSieve.getState();
