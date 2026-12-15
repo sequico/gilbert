@@ -28,9 +28,12 @@ account data.
   and `README.md`'s badge names it, while a version in a dated comment below is
   the version *that check* ran against. Assume 1.0 semantics, and when the
   server moves, re-read the dated comments before trusting them.
-- **1.2.0 is the release the tree follows**: the README's badge names it, and
+- **1.3.0 is the release the tree follows**: the README's badge names it, and
   1.0.x remains supported (the only version-specific shapes the client reads
-  are the ones noted below). The four client-visible `CalendarEvent/get`
+  are the ones noted below). 1.3 also adds booking pages (`x:BookingProfile`,
+  `x:BookingPage`, `x:Booking`, `x:BookingSlot`), meeting polls (`x:Poll`,
+  `x:PollResponse`) and video-meeting providers; no Gilbert surface consumes
+  those yet. The four client-visible `CalendarEvent/get`
   behaviours the client rests on are reproduced by the mock's
   `eventGetView`
   (`server/src/mock/recurrence.ts`): `baseEventId` is the master's id on a
@@ -41,25 +44,28 @@ account data.
   comments elsewhere still name whatever release *they*
   ran against.
 - **1.2 compiles a person's server-side rules and away reply into a read-only
-  Sieve script named `managed`** (document id 0). It runs only while it is the
-  active script or the active script includes it — `include :personal
-  "managed";`, a personal (non-global) include in a script that `require`s the
-  `include` extension. Gilbert's own filter script therefore carries that line
-  when the server lists such a script, and not when it does not (naming a script
-  that is absent fails to compile on 1.0/1.1); a script written before 1.2 is
-  repaired on the first read that finds the line missing
-  (`adoptManaged`, `web/src/store/sieve.ts`). The script is listed under
-  Filters › Advanced but is never edited or deleted from the client, and
-  `SieveScript/set` refuses to destroy the active script with `sieveIsActive` —
-  the store deactivates first, which is the step the refusal names. `1.2` also
-  adds `MDN/send` and `MDN/parse` (`urn:ietf:params:jmap:mdn`), availability
-  working hours (`BUSY-UNAVAILABLE` in `Principal/getAvailability`, a status
-  RFC 9591 already defines), `Identity/set`/`EmailSubmission/set` state tokens,
-  server-side `x:MailRule` and `x:CalendarSettings`, and destroys push
-  subscriptions whose endpoint answers 404/410. `FileNode/get` still answers
-  `myRights` on directories only, and `CalendarEvent/get` still refuses
-  `recurrenceOverrides` beside `utcStart`/`utcEnd` — both live-checked against
-  the 1.2.0 source (2026-11-24).
+  Sieve script named `managed`** (document id 0), while 1.0 keeps out of office
+  in the server's own `vacation` script. The server's script runs only while it
+  is the active script or the active script includes it — Gilbert's filter
+  script runs it first with `include :personal :optional "managed";` (or
+  `"vacation"` on 1.0 only while out of office is on), a personal (non-global)
+  include in a script that `require`s the `include` extension. A script written
+  before the include or under its older trailing form is repaired on the first
+  read (`adoptServerScript`, `web/src/store/sieve.ts`). Both server scripts are
+  listed under Filters › Advanced but are never edited or deleted from the
+  client, and `SieveScript/set` refuses to destroy the active script with
+  `sieveIsActive` — the store deactivates first, which is the step the refusal
+  names. Saving out of office keeps the filter script on, and the Filters page
+  turns it back on in one click when the server's script took over. `1.2` also
+  adds `MDN/send` and `MDN/parse` (`urn:ietf:params:jmap:mdn`; Gilbert sends
+  read receipts through `MDN/send` on 1.2+ and keeps the MIME fallback for
+  1.0/1.1), availability working hours (`BUSY-UNAVAILABLE` in
+  `Principal/getAvailability`, a status RFC 9591 already defines),
+  `Identity/set`/`EmailSubmission/set` state tokens, server-side `x:MailRule`
+  and `x:CalendarSettings`, and destroys push subscriptions whose endpoint
+  answers 404/410. `FileNode/get` still answers `myRights` on directories only,
+  and `CalendarEvent/get` still refuses `recurrenceOverrides` beside
+  `utcStart`/`utcEnd` — both live-checked against the 1.2.0 source (2026-11-24).
 - **Sieve `reject` accepts and mails a notice; `ereject` refuses** (RFC 5429).
   Since 1.2.1 the server's own mail rules use `ereject`, and its `reject` sends
   the sender an MDN rather than refusing the message. Gilbert's filter builder
@@ -118,9 +124,10 @@ Where the integration lives:
   a real top-level FileNode, hidden from the Files view. localStorage is only
   a first-frame cache.
 - Server-side JMAP objects, never client state: mailboxes/emails, identities
-  (signatures capped at 2047 bytes of UTF-8 — Rust `len()`, see
-  `web/src/lib/signatureHtml.ts`), calendar events, contacts, sieve scripts,
-  principal/group structure.
+  (the conservative signature form is 2047 bytes of UTF-8 for 1.0–1.2.1;
+  1.2.2's `maxSignatureSize` defaults to 100 KB but is not published to JMAP
+  clients — see `web/src/lib/signatureHtml.ts`), calendar events, contacts,
+  sieve scripts, principal/group structure.
 - **Global contacts** (ADR 0019, `gilbert-global-contacts`): one `AddressBook` +
   `ContactCard`s in the **Master's** account, written only by an administrator
   from inside Contacts and **read by every account through a server route** — a
@@ -231,7 +238,9 @@ Where the integration lives:
   read-only, but accepts the same write on a shared calendar — the
   inconsistency `addedShares` in settings exists to paper over
   (`web/src/store/settings.ts`).
-- Identity signatures are capped at 2047 **bytes of UTF-8**; over-long rich
+- The conservative identity-signature ceiling is 2047 **bytes of UTF-8**
+  (1.0 through 1.2.1 enforce it; 1.2.2's configurable default is 100 KB but is
+  not published, so Gilbert keeps the floor-safe form); over-long rich
   signatures are stored in Files and referenced by a
   `<!--gilbert:sig=…-->` marker (old stored signatures must stay readable —
   marker text is data, not brand surface).
