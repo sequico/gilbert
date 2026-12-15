@@ -47,6 +47,7 @@ import { triggerDownload } from "@/lib/download";
 import { emlFilename } from "@/lib/emlName";
 import { formatFullDate, formatListDate, formatSize } from "@/lib/format";
 import {
+  dropInlinePriority,
   EMAIL_BASE_CSS,
   hasHtmlAlternative,
   htmlDeclaresColors,
@@ -1257,7 +1258,12 @@ function HtmlBody({
     const container = root.querySelector(".gilbert-email-root") as HTMLElement | null;
     // Tell the sender's painted surfaces apart from the sheets they sit on,
     // before anything below reshapes the tree.
-    if (forced && container) markKeptSurfaces(container);
+    if (forced && container) {
+      markKeptSurfaces(container);
+      // A color the sender marked !important in a style attribute would
+      // otherwise beat the theme (#79).
+      dropInlinePriority(container);
+    }
     let found = false;
     if (container) {
       let q: Element | null = null;

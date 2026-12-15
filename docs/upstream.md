@@ -304,6 +304,12 @@ where the reading stands, and a decision moves the row.
 | `f29447f2` | in (adapted: Gilbert's filter script keeps its own `gilbert` name and the twelve catalogues; the server script's include is optional and first, `managed` on 1.2 and `vacation` on 1.0 only while out of office is on; saving out of office keeps the filters on and the Filters page offers one-click recovery when the server's script took over) | — | Out of office and filters keep each other on |
 | `6fc61f30` | CI / infra — not taken (GitHub Actions here) | — | ci: test against Stalwart 1.2.2 too |
 
+`upstream/main` has since moved past the release with two work commits:
+
+| upstream | disposition | overlap | subject |
+|---|---|---|---|
+| `866c449f` | in (adapted to this tree's `data-gilbert-keep` / `data-gilbert-in-keep` marks and `gilbert-email-root`) | — | Forced theme: drop the sender's inline !important on colors it replaces |
+
 ## Keeping it current
 
 A merge or a hand-take appends its row in the same change that lands the code
