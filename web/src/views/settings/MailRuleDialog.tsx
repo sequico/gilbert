@@ -193,7 +193,14 @@ export function MailRuleDialog({
     (items.some((a) => a.kind !== "reject" && a.kind !== "stop") ||
       Boolean(candidate.actions.reply) ||
       candidate.actions.clearKeywords);
-  const invalidRule = mailRuleInvalid(candidate);
+  const incompleteAction = items.some(
+    (a) =>
+      (a.kind === "move" && !a.mailboxId) ||
+      ((a.kind === "addKeyword" || a.kind === "removeKeyword") &&
+        !a.keyword.trim()) ||
+      (a.kind === "reject" && !a.reason.trim()),
+  );
+  const invalidRule = mailRuleInvalid(candidate) || incompleteAction;
 
   const submit = async () => {
     setBusy(true);
