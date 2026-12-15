@@ -217,6 +217,7 @@ export function registerMailRoutes(api: Hono<Env>): void {
     const accept = c.req.query("accept") ?? "application/octet-stream";
     const inline = c.req.query("inline") === "1";
     const range = c.req.header("range");
+    const ifRange = c.req.header("if-range");
     try {
       const upstream = await sessionUpstream(session);
       if (!sessionHoldsAccount(upstream, accountId))
@@ -240,6 +241,9 @@ export function registerMailRoutes(api: Hono<Env>): void {
           authorization: session.authorization,
           "accept-encoding": "identity",
           ...(range && /^bytes=[\d,\s-]+$/.test(range) ? { range } : {}),
+          // A client that has an ETag may qualify its range with it; pass the
+          // validator through so the server can answer 206 or fall back to 200.
+          ...(ifRange && ifRange.length <= 256 ? { "if-range": ifRange } : {}),
         },
         signal: AbortSignal.timeout(Math.max(config.upstreamTimeout, 5 * 60_000)),
       });
@@ -252,7 +256,13 @@ export function registerMailRoutes(api: Hono<Env>): void {
         deleteCookie(c, config.cookieName, { path: cookiePath() });
         return c.json({ error: "unauthenticated" }, 401);
       }
-      if (res.status === 416) return c.body(null, 416);
+      if (res.status === 416) {
+        const headers = new Headers();
+        const span = res.headers.get("content-range");
+        if (span) headers.set("Content-Range", span);
+        headers.set("Accept-Ranges", "bytes");
+        return new Response(null, { status: 416, headers });
+      }
       if (!res.ok) return c.json({ error: "not_found" }, res.status === 404 ? 404 : 502);
       const headers = new Headers();
       const type = blobContentType(res.headers.get("content-type"), accept, name);
@@ -261,13 +271,14 @@ export function registerMailRoutes(api: Hono<Env>): void {
       if (cl) headers.set("Content-Length", cl);
       const partial = res.status === 206 && res.headers.get("content-range");
       if (partial) headers.set("Content-Range", partial);
+      const etag = res.headers.get("etag");
+      if (etag) headers.set("ETag", etag);
       /*
-       * Said here because Stalwart does not say it. It honours a single byte
-       * range but sends no `Accept-Ranges` (0.16.22, checked live on
-       * 2026-09-16), and a PDF viewer reads a file in pieces only when the first
-       * response advertises that it can. A server that ignores a range sends the
-       * whole file with a 200, which the browser takes just as well -- so this
-       * says what the client may try, not what every request will get.
+       * Still said here because older Stalwart sends no `Accept-Ranges`, and a
+       * PDF viewer reads a file in pieces only when the first response
+       * advertises that it can. A server that ignores a range sends the whole
+       * file with a 200, which the browser takes just as well -- so this says
+       * what the client may try, not what every request will get.
        */
       headers.set("Accept-Ranges", "bytes");
       const safeInline = inline && isInlineSafe(type);

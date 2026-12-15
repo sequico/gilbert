@@ -64,12 +64,14 @@ yet, see [ROADMAP.md](ROADMAP.md).
   `blobId` the same way, pinned by
   `server/src/mock/contact-photo-media.test.ts`.
 
-- **A download honours a byte range but says nothing about it, and a range past
-  the end is not a 416.** Stalwart answers a single `Range` with a 206 and
-  `Content-Range` but sends no `Accept-Ranges`, so the proxy advertises `bytes`
-  itself (a PDF viewer needs it to page). A range the server cannot serve comes
-  back as the **whole file with a 200**, never 416. The mock answers the same,
-  pinned by `server/src/blob-ranges.test.ts`.
+- **A download honours a single byte range, and older servers do not say so.**
+  Stalwart 1.2.2 answers a single `Range` with a 206 and `Content-Range`, a
+  range past the end with a 416, and sends a strong ETag checked through
+  `If-Range`; the proxy forwards the validator and passes those answers through.
+  Older Stalwart sends no `Accept-Ranges`, so the proxy advertises `bytes`
+  itself (a PDF viewer needs it to page), and a range an older server ignores
+  still comes back as the whole file with a 200. The mock answers as 1.2.2
+  does, pinned by `server/src/blob-ranges.test.ts`.
 
 - **A compressing hop in front of Stalwart truncates a blob download, silently.**
   - Node decompresses gzip before the code sees the body but leaves

@@ -4,7 +4,7 @@
  * server at it with STALWART_URL=http://127.0.0.1:8788 (user: demo / pass: demo).
  */
 
-import { randomInt, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { adminPermissionMarkerOf } from "../configuration.js";
 import { MASKED } from "../shared/accountSecurity.js";
@@ -6077,17 +6077,19 @@ export const server = createServer(async (req, res) => {
       return res.end();
     }
     /*
-     * One byte range, answered the way Stalwart answers it (0.16.22, checked
-     * live on 2026-09-16): a 206 for a single range it can serve, and the whole
-     * file with a 200 for anything else -- several ranges, or one starting past
-     * the end, which is a 416 on a server that implements the RFC and is not
-     * what this one does. It never sends `Accept-Ranges`, which is why the
-     * proxy has to say so itself.
+     * One byte range, as Stalwart 1.2.2 answers it: a 206 for a single range it
+     * can serve, a 416 with a Content-Range naming the total size for one past
+     * the end, and a strong ETag honoured through `If-Range`. Several ranges
+     * are not a single range, so they get the whole file with a 200. The mock
+     * still sends no `Accept-Ranges`, which is why the proxy says so itself.
      */
     const type = url.searchParams.get("accept") ?? b.type;
+    const size = b.data.length;
+    const etag = `"${createHash("sha256").update(b.data).digest("hex").slice(0, 32)}"`;
+    const ifRange = req.headers["if-range"];
+    const rangeAllowed = !ifRange || ifRange === etag;
     const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ""));
-    if (m && (m[1] || m[2])) {
-      const size = b.data.length;
+    if (rangeAllowed && m && (m[1] || m[2])) {
       const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
       const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
       if (start < size && start <= end) {
@@ -6095,11 +6097,21 @@ export const server = createServer(async (req, res) => {
           "content-type": type,
           "content-length": end - start + 1,
           "content-range": `bytes ${start}-${end}/${size}`,
+          etag,
         });
         return res.end(b.data.subarray(start, end + 1));
       }
+      res.writeHead(416, {
+        "content-range": `bytes */${size}`,
+        etag,
+      });
+      return res.end();
     }
-    res.writeHead(200, { "content-type": type, "content-length": b.data.length });
+    res.writeHead(200, {
+      "content-type": type,
+      "content-length": b.data.length,
+      etag,
+    });
     return res.end(b.data);
   }
   if (url.pathname.startsWith("/jmap/eventsource")) {

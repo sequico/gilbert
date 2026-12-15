@@ -5,12 +5,13 @@ import { freePort } from "./testkit.js";
 /**
  * Byte ranges on a download, end to end through the proxy.
  *
- * Stalwart honours a single byte range but sends no `Accept-Ranges` (0.16.22,
- * checked live on 2026-09-16), and a PDF viewer reads a file in pieces only when
- * the first response advertises that it can — so the proxy says so itself,
- * forwards a well-formed range, and passes back the 206 with its
- * `Content-Range`. A range the server cannot serve comes back as the whole file
- * with a 200, never a 416, which is what the proxy must not turn into an error.
+ * Stalwart 1.2.2 honours a single byte range with a 206 and `Content-Range`, a
+ * 416 for a range past the end, and a strong ETag checked by `If-Range`; older
+ * servers send no `Accept-Ranges`, and a PDF viewer reads a file in pieces only
+ * when the first response advertises that it can — so the proxy says so itself,
+ * forwards a well-formed range and its validator, and passes back the 206, 416
+ * and ETag. A range the server ignores is the whole file with a 200, which is
+ * what the proxy must not turn into an error.
  *
  * The blob is uploaded by this file, so the bytes and their offsets are known
  * rather than borrowed from a fixture.
@@ -62,10 +63,11 @@ const download = (headers: Record<string, string> = {}) =>
     headers: { cookie, ...headers },
   });
 
-test("a download says it can serve a range, because the server does not", async () => {
+test("a download says it can serve a range and carries the server's strong ETag", async () => {
   const res = await download();
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("accept-ranges"), "bytes");
+  assert.match(res.headers.get("etag") ?? "", /^"[0-9a-f]+"$/);
   assert.equal(await res.text(), BODY);
 });
 
@@ -89,16 +91,21 @@ test("a suffix range counts back from the end", async () => {
   assert.equal(await res.text(), BODY.slice(-5));
 });
 
-/*
- * A range past the end is the case the proxy must pass through rather than
- * interpret: the server answers with the whole file and a 200, which is what a
- * browser takes just as well. Turning that into a 416 would break a viewer that
- * asked for one byte too many.
- */
-test("a range the server cannot serve is the whole file, not an error", async () => {
+test("a range past the end is a 416 with the span the server named", async () => {
   const res = await download({ range: "bytes=9999-10000" });
-  assert.equal(res.status, 200);
-  assert.equal(await res.text(), BODY);
+  assert.equal(res.status, 416);
+  assert.equal(res.headers.get("content-range"), `bytes */${BODY.length}`);
+  assert.equal(await res.text(), "");
+});
+
+test("If-Range matching the ETag serves the range; a stale one gets the whole file", async () => {
+  const etag = (await download()).headers.get("etag")!;
+  const fresh = await download({ range: "bytes=0-9", "if-range": etag });
+  assert.equal(fresh.status, 206);
+  assert.equal(await fresh.text(), BODY.slice(0, 10));
+  const stale = await download({ range: "bytes=0-9", "if-range": '"stale"' });
+  assert.equal(stale.status, 200);
+  assert.equal(await stale.text(), BODY);
 });
 
 /*
