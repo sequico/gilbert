@@ -1222,6 +1222,12 @@ export const catalog: Catalog = {
     "Filters saved": "Фільтри збережено",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "Складається сервером з ваших правил і відповіді про відсутність. Лишається активним, якщо ваш сценарій його включає.",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "Написано сервером для відповіді про відсутність. Лишається активним, поки відповідь про відсутність увімкнено.",
+    "Your filters are switched off.": "Ваші фільтри вимкнено.",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "Відповідь про відсутність або правила сервера були змінені в іншому місці, і це вимкнуло ваші фільтри. Увімкніть їх знову — і обидва працюватимуть.",
+    "Turn filters back on": "Знову увімкнути фільтри",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Теку змінено, але оновити її правила фільтрування не вдалося: {error}",
     "Folder created": "Теку створено",

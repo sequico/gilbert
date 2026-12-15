@@ -1224,6 +1224,12 @@ export const catalog: Catalog = {
     "Filters saved": "Filters opgeslagen",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "Door de server samengesteld uit je regels en afwezigheidsbericht. Het blijft actief als een eigen script het opneemt.",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "Door de server geschreven voor het afwezigheidsbericht. Blijft actief zolang het afwezigheidsbericht is ingeschakeld.",
+    "Your filters are switched off.": "Je filters zijn uitgeschakeld.",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "Het afwezigheidsbericht of de serverregels zijn elders gewijzigd, waardoor je filters zijn uitgeschakeld. Schakel ze weer in, dan blijven beide werken.",
+    "Turn filters back on": "Filters weer inschakelen",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Map gewijzigd, maar de filterregels konden niet worden bijgewerkt: {error}",
     "Folder created": "Map aangemaakt",

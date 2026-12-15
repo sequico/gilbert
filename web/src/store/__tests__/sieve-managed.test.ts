@@ -190,6 +190,83 @@ describe("a server that keeps no such script", () => {
   });
 });
 
+describe("out of office and filters on Stalwart 1.0", () => {
+  it("includes vacation only while out of office is on", async () => {
+    server(
+      [
+        { id: "g", name: "gilbert", blobId: "bg", isActive: true },
+        { id: "v", name: "vacation", blobId: "bv", isActive: false },
+      ],
+      { bg: rulesToSieve([rule()]), bv: "keep;" },
+    );
+    await useSieve.getState().load();
+    expect(contentOf(ours())).not.toContain("vacation");
+    expect(useSieve.getState().include()).toBeNull();
+  });
+
+  it("knows when out of office replies through the filters", async () => {
+    server(
+      [
+        { id: "g", name: "gilbert", blobId: "bg", isActive: true },
+        { id: "v", name: "vacation", blobId: "bv", isActive: false },
+      ],
+      {
+        bg: rulesToSieve([rule()], { include: "vacation" }),
+        bv: "keep;",
+      },
+    );
+    await useSieve.getState().load();
+    expect(useSieve.getState().vacationRunsThroughFilters()).toBe(true);
+  });
+
+  it("turns the filters back on and removes the include when out of office goes off", async () => {
+    server(
+      [
+        { id: "g", name: "gilbert", blobId: "bg", isActive: true },
+        { id: "v", name: "vacation", blobId: "bv", isActive: true },
+      ],
+      {
+        bg: rulesToSieve([rule()], { include: "vacation" }),
+        bv: "keep;",
+      },
+    );
+    await useSieve.getState().load();
+    await useSieve.getState().keepFiltersOn(false, true);
+    expect(contentOf(ours())).not.toContain("vacation");
+    expect(ours().isActive).toBe(true);
+  });
+});
+
+describe("a server script taking over the active slot", () => {
+  it("reports filters switched off when the server's script is active", async () => {
+    server(
+      [
+        { id: "g", name: "gilbert", blobId: "bg", isActive: false },
+        { id: "0", name: "managed", blobId: "bm", isActive: true },
+      ],
+      { bg: rulesToSieve([rule()]), bm: "keep;" },
+    );
+    await useSieve.getState().load();
+    expect(useSieve.getState().filtersSwitchedOff()).toBe(true);
+  });
+
+  it("never downloads or edits the server's vacation script", async () => {
+    server([{ id: "v", name: "vacation", blobId: "bv", isActive: true }], {
+      bv: "keep;",
+    });
+    await useSieve.getState().load();
+    expect(client.fetchBlobText).not.toHaveBeenCalledWith(
+      "a1",
+      "bv",
+      "application/sieve",
+    );
+    await expect(
+      useSieve.getState().saveScript("v", "vacation", "discard;", false),
+    ).rejects.toThrow("cannot be edited");
+    await expect(useSieve.getState().destroy("v")).rejects.toThrow("cannot be deleted");
+  });
+});
+
 describe("deleting the running script", () => {
   it("deactivates it first, which is the step a refusal names", async () => {
     server([{ id: "g", name: "gilbert", blobId: "bg", isActive: true }], {

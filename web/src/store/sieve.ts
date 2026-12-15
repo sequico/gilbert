@@ -3,16 +3,18 @@ import { create } from "zustand";
 import { CAP, client, setErrorMessage } from "@/jmap/client";
 import type { GetResponse, Id, SetResponse, SieveScript } from "@/jmap/types";
 import {
-  isManagedScript,
-  MANAGED_INCLUDE,
+  includeFor,
+  includedScript,
+  isServerScript,
   rulesToSieve,
   type SieveRule,
   scriptDamage,
+  serverScriptOf,
   sieveToRules,
 } from "@/lib/sieve";
 import { useSession } from "./session";
 
-const GILBERT_SCRIPT = "gilbert";
+export const GILBERT_SCRIPT = "gilbert";
 
 interface SieveState {
   accountId: Id | null;
@@ -35,6 +37,20 @@ interface SieveState {
     damage: string | null;
   };
   saveRules(rules: SieveRule[]): Promise<void>;
+  /** The server script ours should run, as things stand. */
+  include(): string | null;
+  /**
+   * Our script is active, but the server's took over: out of office or the
+   * server's mail rules were changed somewhere that does not know about ours.
+   */
+  filtersSwitchedOff(): boolean;
+  /**
+   * Out of office is replying through our script. On 1.0 the server reports it
+   * as off then, so this is how the out of office page knows.
+   */
+  vacationRunsThroughFilters(): boolean;
+  /** After out of office changes: rewrite ours to match and keep it on. */
+  keepFiltersOn(vacationOn: boolean, wasActive: boolean): Promise<void>;
   saveScript(
     id: Id | null,
     name: string,
@@ -102,7 +118,7 @@ export const useSieve = create<SieveState>((set, get) => ({
         res.list
           // The compiled script is never shown or edited here, so its text is
           // a download nobody reads.
-          .filter((s) => !isManagedScript(s))
+          .filter((s) => !isServerScript(s))
           .map(async (s) => {
             try {
               fetched[s.id] = await client.fetchBlobText(
@@ -118,7 +134,7 @@ export const useSieve = create<SieveState>((set, get) => ({
       // Merged, not replaced: saveScript caches the content it just wrote, and
       // a reload whose fetch failed must not throw that away.
       set((st) => ({ contents: { ...st.contents, ...fetched } }));
-      await adoptManaged(get);
+      await adoptServerScript(get);
     } catch (err) {
       set({ loading: false, error: errorMessage(err) });
     }
@@ -144,7 +160,7 @@ export const useSieve = create<SieveState>((set, get) => ({
       scripts.find((s) => s.name === GILBERT_SCRIPT) ??
       // The server's own script is never the baseline of these rules: editing
       // it is refused by the server and it is not one a person wrote here.
-      scripts.find((s) => s.isActive && !isManagedScript(s)) ??
+      scripts.find((s) => s.isActive && !isServerScript(s)) ??
       null;
     if (!script)
       return { script: null, rules: [], content: "", loaded: true, damage: null };
@@ -171,9 +187,7 @@ export const useSieve = create<SieveState>((set, get) => ({
      * includes it. The list says whether this server has one; on an older one
      * the include would name a script that does not exist and fail to compile.
      */
-    const text = rulesToSieve(rules, {
-      includeManaged: get().scripts.some(isManagedScript),
-    });
+    const text = rulesToSieve(rules, { include: get().include() });
     // The last line of defence. Writing rules replaces the whole script, so
     // doing it from a baseline we never managed to read deletes whatever was
     // there. Refusing is recoverable; overwriting is not.
@@ -217,20 +231,63 @@ export const useSieve = create<SieveState>((set, get) => ({
     await get().saveScript(existing?.id ?? null, GILBERT_SCRIPT, text, true);
   },
 
+  include() {
+    const { scripts, contents } = get();
+    const ours = scripts.find((s) => s.name === GILBERT_SCRIPT);
+    return includeFor(scripts, ours ? contents[ours.id] : undefined);
+  },
+
+  filtersSwitchedOff() {
+    const { scripts } = get();
+    const ours = scripts.find((s) => s.name === GILBERT_SCRIPT);
+    return Boolean(ours && !ours.isActive && serverScriptOf(scripts)?.isActive);
+  },
+
+  vacationRunsThroughFilters() {
+    const { scripts, contents } = get();
+    const ours = scripts.find((s) => s.name === GILBERT_SCRIPT);
+    return Boolean(
+      ours?.isActive && includedScript(contents[ours.id] ?? "") === "vacation",
+    );
+  },
+
+  async keepFiltersOn(vacationOn, wasActive) {
+    await get().load();
+    const { scripts, contents } = get();
+    const ours = scripts.find((s) => s.name === GILBERT_SCRIPT);
+    // Someone who switched our script off on purpose keeps it off.
+    if (!ours || !wasActive) return;
+    const content = contents[ours.id];
+    // The same refusals as saveRules: never rewrite what was not read whole.
+    if (content === undefined || scriptDamage(content)) {
+      throw new Error(
+        "Your filter script could not be read, so it was left as it was. Reload and save your filters to turn them back on.",
+      );
+    }
+    const rules = sieveToRules(content);
+    // Hand-written under our name: not ours to rewrite.
+    if (rules === null) return;
+    const next = rulesToSieve(rules, {
+      include: includeFor(scripts, content, vacationOn),
+    });
+    if (next === content && ours.isActive) return;
+    await get().saveScript(ours.id, GILBERT_SCRIPT, next, true);
+  },
+
   async saveScript(id, name, content, activate) {
     const accountId = get().accountId!;
     /*
      * The server's own script is compiled from the rules and the away reply it
      * keeps; writing it here would be overwritten by the next compile, and the
      * person would be told a change was saved that is not there. A script merely
-     * *named* `managed` is the same lie in a second shape: the server resolves
-     * that name to its own script, so the include would keep pointing at the
-     * compiled one while this row claimed another.
+     * *named* `managed` or `vacation` is the same lie in a second shape: the
+     * server resolves that name to its own script, so the include would keep
+     * pointing at the compiled one while this row claimed another.
      */
     const target = id ? get().scripts.find((s) => s.id === id) : null;
-    if ((target && isManagedScript(target)) || isManagedScript({ name }))
+    if ((target && isServerScript(target)) || isServerScript({ name }))
       throw new Error(
-        "The server compiles the “managed” script from your rules and out-of-office reply; it cannot be edited here.",
+        `The server writes the “${target?.name ?? name}” script; it cannot be edited here.`,
       );
     const up = await client.upload(
       accountId,
@@ -263,9 +320,9 @@ export const useSieve = create<SieveState>((set, get) => ({
   async destroy(id) {
     const accountId = get().accountId!;
     const script = get().scripts.find((s) => s.id === id);
-    if (script && isManagedScript(script))
+    if (script && isServerScript(script))
       throw new Error(
-        "The server compiles the “managed” script from your rules and out-of-office reply; it cannot be deleted here.",
+        `The server writes the “${script.name}” script; it cannot be deleted here.`,
       );
     /*
      * A server that answers `sieveIsActive` refuses to destroy the script it is
@@ -305,28 +362,33 @@ export const useSieve = create<SieveState>((set, get) => ({
 }));
 
 /**
- * Keep the server's own script in play on Stalwart 1.2.
+ * Keep the server's own script in play.
  *
- * 1.2 compiles a person's server-side rules and away reply into a read-only
- * script named `managed`, which runs only while it is the active script or the
- * active script includes it. A filter script written before that version
- * carries no include, so activating it silently disabled the server's rules and
- * away reply. One write, on the first read that finds the gap, adds the line:
- * the rules are re-serialized from the text already there, so nothing is lost.
- * A hand-written script is left alone — it is not ours to rewrite.
+ * Stalwart 1.2 compiles a person's server-side rules and away reply into a
+ * read-only script named `managed`, which runs only while it is the active
+ * script or the active script includes it. Stalwart 1.0 keeps out of office in
+ * a script named `vacation` whose active state is the switch itself. A filter
+ * script written before that version carries no include, so activating it
+ * silently disabled the server's rules and away reply. One write, on the first
+ * read that finds the gap, rewrites the line from the text already there: the
+ * rules are re-serialized, so nothing is lost. A hand-written script is left
+ * alone — it is not ours to rewrite.
  */
 const repairTried = new Set<string>();
 
-async function adoptManaged(get: () => SieveState): Promise<void> {
+async function adoptServerScript(get: () => SieveState): Promise<void> {
   const { scripts, contents } = get();
   // An older server has no such script, and naming one would fail to compile.
-  if (!scripts.some(isManagedScript)) return;
+  const server = serverScriptOf(scripts);
+  if (!server) return;
   const ours = scripts.find((s) => s.name === GILBERT_SCRIPT);
   if (!ours?.isActive) return;
   const content = contents[ours.id];
-  if (content === undefined || content.includes(MANAGED_INCLUDE)) return;
+  if (content === undefined) return;
   const rules = sieveToRules(content);
   if (rules === null) return;
+  const next = rulesToSieve(rules, { include: includeFor(scripts, content) });
+  if (next === content) return;
   /*
    * Once per script and session: the repair ends in a reload, and a server
    * whose answer did not keep the line would otherwise write it on every read.
@@ -334,12 +396,7 @@ async function adoptManaged(get: () => SieveState): Promise<void> {
   const key = `${get().accountId}:${ours.id}`;
   if (repairTried.has(key)) return;
   repairTried.add(key);
-  await get().saveScript(
-    ours.id,
-    GILBERT_SCRIPT,
-    rulesToSieve(rules, { includeManaged: true }),
-    false,
-  );
+  await get().saveScript(ours.id, GILBERT_SCRIPT, next, false);
 }
 
 /*

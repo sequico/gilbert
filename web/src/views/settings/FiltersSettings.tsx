@@ -16,6 +16,7 @@ import { SIEVE_RULE_MIME } from "@/lib/mime";
 import {
   describeRule,
   isManagedScript,
+  isServerScript,
   newRule,
   reorderRules,
   rulesToSieve,
@@ -128,7 +129,8 @@ function RulesEditor() {
   };
   /** The script that is actually running, which may not be the one being edited. */
   const activeScript =
-    sieve.scripts.find((s) => s.isActive && !isManagedScript(s)) ?? null;
+    sieve.scripts.find((s) => s.isActive && !isServerScript(s)) ?? null;
+  const switchedOff = sieve.filtersSwitchedOff();
   /*
    * Warn when saving rules changes which script runs: the editor writes the
    * managed script, and a save activates it, silently retiring the live one.
@@ -230,6 +232,21 @@ function RulesEditor() {
 
   return (
     <div>
+      {switchedOff && (
+        <div className="warn-box mb-16">
+          <div className="row gap-8" style={{ marginBottom: 8 }}>
+            <AlertTriangle size={18} /> <b>{t("Your filters are switched off.")}</b>
+          </div>
+          <p style={{ margin: "0 0 8px" }}>
+            {t(
+              "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.",
+            )}
+          </p>
+          <button className="btn" disabled={saving} onClick={() => void save(list)}>
+            {t("Turn filters back on")}
+          </button>
+        </div>
+      )}
       {activeIsOther && (
         <div className="warn-box mb-16">
           {t(
@@ -375,7 +392,7 @@ function RulesEditor() {
             translate="no"
             style={{ minHeight: 120, marginTop: 8 }}
           >
-            {rulesToSieve(list)}
+            {rulesToSieve(list, { include: sieve.include() })}
           </pre>
         </details>
       )}
@@ -524,13 +541,17 @@ function ScriptsEditor() {
       </p>
       <SieveScriptList
         scripts={sieve.scripts.map((s) =>
-          isManagedScript(s)
+          isServerScript(s)
             ? {
                 ...s,
                 readOnly: true,
-                description: t(
-                  "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.",
-                ),
+                description: isManagedScript(s)
+                  ? t(
+                      "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.",
+                    )
+                  : t(
+                      "Written by the server for out of office. It is kept on while out of office is enabled.",
+                    ),
               }
             : s,
         )}

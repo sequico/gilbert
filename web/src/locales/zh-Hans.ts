@@ -1203,6 +1203,12 @@ export const catalog: Catalog = {
     "Filters saved": "过滤器已保存",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "由服务器根据你的规则和外出回复生成。在你自己的脚本中包含它即可保持启用。",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "由服务器为外出回复编写。外出回复启用期间保持启用。",
+    "Your filters are switched off.": "你的筛选器已关闭。",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "外出回复或服务器规则在别处被更改，导致你的筛选器被关闭。重新开启后，两者都会继续工作。",
+    "Turn filters back on": "重新开启筛选器",
     "Folder changed, but its filter rules could not be updated: {error}":
       "文件夹已修改，但其过滤规则无法更新：{error}",
     "Folder created": "文件夹已创建",

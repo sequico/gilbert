@@ -209,30 +209,110 @@ const SCRIPT_HEADER =
 export const MANAGED_SCRIPT_NAME = "managed";
 
 /**
- * The line that keeps the server's own script applying.
+ * The scripts Stalwart writes itself, and the reason filters and out of office
+ * used to switch each other off.
  *
- * Stalwart 1.2 compiles its rules and the out-of-office reply into a read-only
- * script named `managed`, which runs only while it is the active script or the
- * active script includes it. Activating Gilbert's own filters therefore has to
- * carry this line, or setting up a filter would turn the server's rules off.
+ * Only one Sieve script can be active. Out of office lives in a script the
+ * server owns — `vacation` on 1.0, `managed` from 1.2, where it also carries
+ * the account's server-side mail rules — and turning it on makes that script
+ * the active one. Saving filters made ours the active one instead unless ours
+ * runs the server's with `include`.
+ *
+ * The two generations need different handling, because they disagree about
+ * what an include means:
+ *
+ *  - **1.2 (`managed`)** expects it. With ours active and including `managed`,
+ *    the server reports out of office truthfully, keeps ours active when out of
+ *    office is turned on, and stops replying when it is turned off. So ours
+ *    always includes it.
+ *  - **1.0 (`vacation`)** does not. Out of office reads as on only while
+ *    `vacation` itself is active, and turning it off leaves the reply in the
+ *    script, so an include that stayed would go on replying. So ours includes
+ *    it only while out of office is on, and the out of office page rewrites
+ *    ours whenever it changes.
+ *
+ * Neither script can be modified by the account (the server refuses), but both
+ * can be deleted, which takes out of office with them.
  */
-export const MANAGED_INCLUDE = 'include :personal "managed";';
+export const SERVER_SCRIPTS = ["managed", "vacation"] as const;
 
-/** Whether a script is the one the server compiles rather than one a person wrote. */
+/** Whether a script is one the server owns rather than one a person wrote. */
+export function isServerScript(script: { name: string }): boolean {
+  return (SERVER_SCRIPTS as readonly string[]).includes(script.name.toLowerCase());
+}
+
+/** Whether a script is the one the server compiles from rules and away reply (1.2+). */
 export function isManagedScript(script: { name: string }): boolean {
   return script.name.toLowerCase() === MANAGED_SCRIPT_NAME;
 }
 
+/** The server's own script, if it has written one yet. `managed` wins: it is the newer server's. */
+export function serverScriptOf<T extends { name: string }>(scripts: T[]): T | null {
+  for (const name of SERVER_SCRIPTS) {
+    const found = scripts.find((s) => s.name.toLowerCase() === name);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The line that runs the server's script from inside ours. `:optional`, so a script deleted since is not an error. */
+export function includeLine(name: string): string {
+  return `include :personal :optional ${sieveString(name)};`;
+}
+
+/**
+ * The line Gilbert writes for the server's compiled script.
+ *
+ * It is kept as a constant because a filter script written before the optional
+ * form is recognised by its older include and rewritten into this shape.
+ */
+export const MANAGED_INCLUDE = includeLine(MANAGED_SCRIPT_NAME);
+
+/** Which server script one of our scripts runs, or null. */
+export function includedScript(content: string): string | null {
+  for (const line of content.replace(/\r\n/g, "\n").split("\n")) {
+    if (line.startsWith("# rule:")) break;
+    const m = /^include :personal (?::optional )?"((?:[^"\\]|\\.)*)";$/.exec(line);
+    if (m) return m[1]!.replace(/\\(.)/g, "$1");
+  }
+  return null;
+}
+
+/**
+ * Which server script ours should run.
+ *
+ * @param ourContent what our script holds now, if it exists; on 1.0 that is
+ *        the only record that out of office is on, since the server reports it
+ *        as off while ours is the script doing the replying.
+ * @param vacationOn the state out of office is being set to, when that is the
+ *        change being made; otherwise it is worked out from the scripts.
+ */
+export function includeFor(
+  scripts: Array<{ name: string; isActive: boolean }>,
+  ourContent: string | undefined,
+  vacationOn?: boolean,
+): string | null {
+  const server = serverScriptOf(scripts);
+  if (!server) return null;
+  if (server.name.toLowerCase() === MANAGED_SCRIPT_NAME) return server.name;
+  const on =
+    vacationOn ?? (server.isActive || includedScript(ourContent ?? "") === server.name);
+  return on ? server.name : null;
+}
+
 export function rulesToSieve(
   rules: SieveRule[],
-  { includeManaged = false }: { includeManaged?: boolean } = {},
+  { include = null }: { include?: string | null } = {},
 ): string {
   const ext = requiredExtensions(rules);
-  if (includeManaged) ext.push("include");
+  if (include) ext.push("include");
   ext.sort();
   const lines: string[] = [SCRIPT_HEADER];
   if (ext.length) lines.push(`require [${ext.map(sieveString).join(", ")}];`);
   lines.push("");
+  // First, so out of office answers the same mail it answered before there
+  // were filters, and the server's rules keep their place ahead of ours.
+  if (include) lines.push(includeLine(include), "");
   for (const r of rules) {
     lines.push(`# rule:${JSON.stringify(r)}`);
     if (!r.enabled) {
@@ -251,12 +331,6 @@ export function rulesToSieve(
     lines.push("{");
     lines.push(...body);
     lines.push("}");
-    lines.push("");
-  }
-  if (includeManaged) {
-    // Last, so a message the person's own rules handle is handled by them
-    // first; whatever they leave alone still meets the server's rules.
-    lines.push(MANAGED_INCLUDE);
     lines.push("");
   }
   return lines.join("\n");
@@ -298,14 +372,27 @@ export function scriptDamage(content: string): string | null {
   if (!content.endsWith("\n")) return "stops in the middle of a line";
 
   const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const isInclude = (line: string) =>
+    /^include :personal (?::optional )?"(?:[^"\\]|\\.)*";$/.test(line);
   let i = 0;
   let hadRequire = false;
+  let required: string[] = [];
   if (lines[0] === SCRIPT_HEADER) {
     i = 1;
     hadRequire = lines[i]?.startsWith("require ") ?? false;
-    if (hadRequire) i++;
+    if (hadRequire) {
+      required = [...lines[i]!.matchAll(/"([^"]*)"/g)].map((m) => m[1]!);
+      i++;
+    }
     if (lines[i] !== "") return "breaks off in its opening lines";
     i++;
+    // The server's script, run from ours: one line and a blank one.
+    if (lines[i]?.startsWith("include ")) {
+      if (!isInclude(lines[i]!)) return "has a stray line where a rule should start";
+      i++;
+      if (lines[i] !== "") return "breaks off in its opening lines";
+      i++;
+    }
   } else {
     // Header edited away but the rule comments kept. Still ours to walk.
     i = lines.findIndex((l) => l.startsWith("# rule:"));
@@ -315,14 +402,13 @@ export function scriptDamage(content: string): string | null {
   // structural: the condition and action lines are read only for their
   // presence, so a serializer that words them differently is still intact.
   let seen = 0;
-  let managed = false;
   const cut = (r: SieveRule, what: string) => `has a rule in it (“${r.name}”) ${what}`;
   while (i < lines.length) {
     const line = lines[i]!;
-    // The server's own script, included at the end by `rulesToSieve`: the last
-    // line by construction, so the walk ends here.
-    if (line === MANAGED_INCLUDE) {
-      managed = true;
+    // A script written before the include moved to the top carries it after
+    // the rules. It is still ours and editable; the next save moves it.
+    if (line.startsWith("include ")) {
+      if (!isInclude(line)) return "has a stray line where a rule should start";
       i++;
       // Anything after it would be dropped by the next save, which writes the
       // shape above and stops at the include. Text there is a hand edit this
@@ -375,7 +461,8 @@ export function scriptDamage(content: string): string | null {
   // no rules at all means the rules it was written for are gone -- unless the
   // require is the include's own and the script is that of a person with no
   // rules yet.
-  if (hadRequire && seen === 0 && !managed) return "breaks off before the first rule";
+  if (hadRequire && seen === 0 && required.some((x) => x !== "include"))
+    return "breaks off before the first rule";
   return null;
 }
 

@@ -2093,11 +2093,16 @@ remove a flag, mark read, star, and stop.
   pinned to the foot of the pane.
 - **A server that keeps its own rules still runs them.** On Stalwart 1.2 the
   server compiles its server-side rules and the away reply into a read-only
-  `managed` script; the filter script carries `include :personal "managed";` on
-  such a server (and not on an older one, where the name does not exist), and a
-  script written before 1.2 gains the line on its first read. That script is
-  listed under Advanced as the server's own and is never edited or deleted from
-  here.
+  `managed` script; the filter script runs it first with
+  `include :personal :optional "managed";` on such a server (and not on an older
+  one, where the name does not exist), and a script written under the older
+  shape gains the include on its first read. On Stalwart 1.0 out of office lives
+  in the server's own `vacation` script, which the filter script includes only
+  while out of office is on. Saving out of office keeps the filter script on,
+  and when another client or the server's own rules switch the filters off the
+  Filters page says so and turns them back on in one click. Both server scripts
+  are listed under Advanced as the server's own and are never edited or deleted
+  from here.
 - **Refuse to save from a script only partly read** — a save is checked for
   completeness against the shape the generator emits.
 - **Filter messages like this…** from a message's context menu, pre-filled from the
@@ -2107,10 +2112,12 @@ remove a flag, mark read, star, and stop.
 - **Folder renames are tracked**, so a rule that files into a folder keeps working
   when the folder moves.
 - **Out of office** sits beside it as a JMAP `VacationResponse` — subject, body,
-  and an optional start and end. A read of it that fails is **not** shown as an
-  account without one: the section says it could not be read and does not offer
-  the form, because a form seeded from nothing draws every field empty and its
-  Save writes that over whatever the account is really answering with.
+  and an optional start and end. Saving it leaves the filter script active and
+  rewrites its include when the server keeps out of office in its own script. A
+  read of it that fails is **not** shown as an account without one: the section
+  says it could not be read and does not offer the form, because a form seeded
+  from nothing draws every field empty and its Save writes that over whatever
+  the account is really answering with.
 
 ---
 

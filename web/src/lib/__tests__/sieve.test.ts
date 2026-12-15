@@ -1,12 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+  includeFor,
+  includedScript,
+  includeLine,
   MANAGED_INCLUDE,
   newRule,
   reorderRules,
   rulesToSieve,
   type SieveRule,
   scriptDamage,
+  serverScriptOf,
   sieveComment,
   sieveString,
   sieveToRules,
@@ -110,26 +114,57 @@ describe("sieve codec", () => {
         actions: [{ type: "fileinto", mailbox: "Newsletters" }],
       }),
     ];
-    const script = rulesToSieve(rules, { includeManaged: true });
+    const script = rulesToSieve(rules, { include: "managed" });
     expect(script).toContain('require ["fileinto", "include"];');
-    expect(script.trimEnd().endsWith('include :personal "managed";')).toBe(true);
+    expect(script).toContain(`${MANAGED_INCLUDE}\n\n# rule:`);
+    expect(includedScript(script)).toBe("managed");
     expect(sieveToRules(script)).toEqual(rules);
     expect(scriptDamage(script)).toBeNull();
     // A person with no rules yet is not a truncated script.
-    expect(scriptDamage(rulesToSieve([], { includeManaged: true }))).toBeNull();
+    expect(scriptDamage(rulesToSieve([], { include: "managed" }))).toBeNull();
   });
 
   it("leaves the include out for a server that has no such script", () => {
-    const plain = rulesToSieve([], { includeManaged: false });
+    const plain = rulesToSieve([], { include: null });
     expect(plain).not.toContain("managed");
     expect(scriptDamage(plain)).toBeNull();
   });
 
-  it("refuses a script with text after the server's include", () => {
-    const text = rulesToSieve([], { includeManaged: true });
-    expect(scriptDamage(text.replace(MANAGED_INCLUDE, `${MANAGED_INCLUDE}\nkeep;`))).toBe(
-      "has lines after the server's include",
+  it("recognises the include written by an older script and keeps it editable", () => {
+    const rules = [newRule({ id: "r1", name: "Newsletters" })];
+    const generated = rulesToSieve(rules, { include: "managed" });
+    const legacy = generated
+      .replace(`${MANAGED_INCLUDE}\n\n`, "")
+      .concat(`\ninclude :personal "managed";\n`);
+    expect(scriptDamage(legacy)).toBeNull();
+    expect(sieveToRules(legacy)).toEqual(rules);
+    // Saving rewrites it in the current shape, which moves the include first.
+    expect(includedScript(rulesToSieve(sieveToRules(legacy)!, { include: "managed" }))).toBe(
+      "managed",
     );
+  });
+
+  it("refuses a script with text after a trailing server include", () => {
+    const text = rulesToSieve([newRule({ id: "r1", name: "Newsletters" })]);
+    const legacy = `${text}\ninclude :personal "managed";\nkeep;\n`;
+    expect(scriptDamage(legacy)).toBe("has lines after the server's include");
+  });
+
+  it("chooses the server script to include and how it changes with out of office", () => {
+    expect(serverScriptOf([{ name: "vacation" }, { name: "managed" }])?.name).toBe(
+      "managed",
+    );
+    expect(includeFor([{ name: "managed", isActive: false }], undefined)).toBe("managed");
+    expect(includeFor([{ name: "vacation", isActive: false }], undefined)).toBeNull();
+    expect(includeFor([{ name: "vacation", isActive: false }], undefined, true)).toBe(
+      "vacation",
+    );
+    expect(includeFor([{ name: "vacation", isActive: true }], undefined, false)).toBeNull();
+    const withVacation = rulesToSieve([], { include: "vacation" });
+    expect(includeFor([{ name: "vacation", isActive: false }], withVacation)).toBe(
+      "vacation",
+    );
+    expect(includeLine("vacation")).toBe('include :personal :optional "vacation";');
   });
 
   it("flattens a comment value, since a comment cannot be escaped", () => {

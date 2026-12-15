@@ -4,6 +4,7 @@ import { CAP, client } from "@/jmap/client";
 import { fromInputDateTime, toInputDateTime, toUTCDate } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import { useMail } from "@/store/mail";
+import { useSieve } from "@/store/sieve";
 import { DateTimeField } from "@/ui/datefield";
 import { Switch } from "@/ui/misc";
 import { toast } from "@/ui/toast";
@@ -13,6 +14,11 @@ export function VacationSettings() {
   const vacationError = useMail((s) => s.vacationError);
   const load = useMail((s) => s.loadVacation);
   const save = useMail((s) => s.saveVacation);
+  /*
+   * On Stalwart 1.0 out of office reads as off while it replies through the
+   * filter script, so the filters are asked as well.
+   */
+  const viaFilters = useSieve((s) => s.vacationRunsThroughFilters());
   const [enabled, setEnabled] = useState(false);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -23,10 +29,13 @@ export function VacationSettings() {
 
   useEffect(() => {
     void load();
+    if (!useSieve.getState().accountId) void useSieve.getState().init();
   }, [load]);
   useEffect(() => {
+    if (vacation) setEnabled(vacation.isEnabled || viaFilters);
+  }, [vacation, viaFilters]);
+  useEffect(() => {
     if (!vacation) return;
-    setEnabled(vacation.isEnabled);
     setSubject(vacation.subject ?? "");
     setBody(vacation.textBody ?? "");
     setFrom(vacation.fromDate ? toInputDateTime(new Date(vacation.fromDate)) : "");

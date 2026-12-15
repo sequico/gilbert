@@ -1890,6 +1890,12 @@ export const catalog: Catalog = {
     "Filters saved": "Filtri salvati",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "Compilato dal server dalle tue regole e dalla risposta di assenza. Resta attivo se un tuo script lo include.",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "Scritto dal server per la risposta di assenza. Resta attivo finché la risposta di assenza è abilitata.",
+    "Your filters are switched off.": "I tuoi filtri sono disattivati.",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "La risposta di assenza o le regole del server sono state modificate altrove, e questo ha disattivato i tuoi filtri. Riattivali e continueranno a funzionare entrambi.",
+    "Turn filters back on": "Riattiva i filtri",
 
     "Folder changed, but its filter rules could not be updated: {error}":
       "Cartella modificata, ma le sue regole di filtro non hanno potuto essere aggiornate: {error}",

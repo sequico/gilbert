@@ -1235,6 +1235,12 @@ export const catalog: Catalog = {
     "Filters saved": "Filtros salvos",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "Compilado pelo servidor a partir das suas regras e da resposta de ausência. Continua ativo se um script seu o incluir.",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "Escrito pelo servidor para a resposta de ausência. Permanece ativo enquanto a resposta de ausência estiver ativada.",
+    "Your filters are switched off.": "Seus filtros estão desativados.",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "A resposta de ausência ou as regras do servidor foram alteradas em outro lugar, e isso desativou seus filtros. Reative-os e ambos continuarão funcionando.",
+    "Turn filters back on": "Reativar filtros",
     "Folder changed, but its filter rules could not be updated: {error}":
       "Pasta alterada, mas não foi possível atualizar as regras de filtro dela: {error}",
     "Folder created": "Pasta criada",

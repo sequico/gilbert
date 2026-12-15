@@ -719,6 +719,12 @@ export const catalog: Catalog = {
     "Filters saved": "Filtreler kaydedildi",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "Sunucu tarafından kurallarınızdan ve yokluk yanıtınızdan derlenir. Kendi betiğinizden eklediğinizde etkin kalır.",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "Sunucu tarafından yokluk yanıtı için yazılır. Yokluk yanıtı etkinken açık kalır.",
+    "Your filters are switched off.": "Filtreleriniz kapalı.",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "Yokluk yanıtı veya sunucu kuralları başka bir yerde değiştirildi ve bu, filtrelerinizi kapattı. Yeniden açtığınızda ikisi de çalışmaya devam eder.",
+    "Turn filters back on": "Filtreleri yeniden aç",
     "Filters unavailable": "Filtreler kullanılamıyor",
     Fingerprint: "Parmak izi",
     "First day of the week: 0 Sunday, 1 Monday, 6 Saturday.":

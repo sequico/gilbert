@@ -18,6 +18,29 @@ Stalwart **0.16 and older is not supported** — and a behaviour below was
 measured on the 0.16 line unless the entry says otherwise. For what is not built
 yet, see [ROADMAP.md](ROADMAP.md).
 
+- **Out of office and filters switched each other off (#77).** Stalwart runs one
+  Sieve script per account. Out of office lives in a script the server writes
+  itself (`vacation` on 1.0; `managed` on 1.2, which also holds the server-side
+  mail rules), and turning either it or Gilbert's filters on made it the active
+  one and switched the other off without a word. Gilbert's script now runs the
+  server's with `include :personal :optional`, first, so out of office answers
+  the same mail it answered before there were filters. **1.2** expects the
+  include: out of office reads truthfully, stays on, and stops replying when
+  turned off, so Gilbert always includes `managed`. **1.0** does not: out of
+  office reads as on only while `vacation` itself is active and turning it off
+  leaves the reply in the script, so Gilbert includes `vacation` only while out
+  of office is on, rewrites its script whenever the Out of office page saves,
+  and shows the page as on when its own script is doing the replying. What is
+  left on 1.0: out of office turned off in another client while Gilbert's
+  filters run it keeps replying, and Gilbert's Out of office page shows it as
+  on — turn it off there. Either version, out of office turned on in another
+  client still switches the filters off; the Filters page says so and turns
+  them back on in one click. The server's script refuses edits but can be
+  deleted, which takes out of office with it, so the Scripts tab no longer
+  offers either. The `include` sits first, so a server rule that stops
+  processing also skips Gilbert's filters, and a message a filter deletes still
+  gets the auto-reply.
+
 - **`npm run i18n:coverage` counts only what it can see; an unseen string renders
   English however many catalogues ship.** It reads JSX text, missing a
   `toast.error(…)` argument, a `confirmDialog({ title, confirmLabel })` prop, a

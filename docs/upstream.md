@@ -293,6 +293,17 @@ reading stands, and a decision moves the row.
 | `1a95c4f9` | not taken — CI / image metadata: the OCI labels and the revision build-arg come from upstream's own release workflows, while this image is built and published by this repository's workflows | — | image: OCI labels (title, description, licence, source, version, revision) |
 | `e18e09ea` | not taken — reorders the OCI labels above, which this tree does not carry | — | image: labels last in the final stage, so they never cost a cached layer |
 
+## Release `v2026.12.3-g852306b`
+
+`upstream/main` is at `852306b4` (`v2026.12.3-g852306b`). From `fc2c4a5` it
+carries two work commits, the rest being pull-request merges. Each row records
+where the reading stands, and a decision moves the row.
+
+| upstream | disposition | overlap | subject |
+|---|---|---|---|
+| `f29447f2` | in (adapted: Gilbert's filter script keeps its own `gilbert` name and the twelve catalogues; the server script's include is optional and first, `managed` on 1.2 and `vacation` on 1.0 only while out of office is on; saving out of office keeps the filters on and the Filters page offers one-click recovery when the server's script took over) | — | Out of office and filters keep each other on |
+| `6fc61f30` | CI / infra — not taken (GitHub Actions here) | — | ci: test against Stalwart 1.2.2 too |
+
 ## Keeping it current
 
 A merge or a hand-take appends its row in the same change that lands the code

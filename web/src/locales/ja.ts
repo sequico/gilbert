@@ -1230,6 +1230,12 @@ export const catalog: Catalog = {
     "Filters saved": "フィルターを保存しました",
     "Compiled by the server from your rules and away reply. It is kept on by including it from a script of your own.":
       "サーバーがあなたのルールと不在応答から生成します。自分のスクリプトから include すると有効なままになります。",
+    "Written by the server for out of office. It is kept on while out of office is enabled.":
+      "サーバーが不在応答用に作成します。不在応答が有効な間は有効なままになります。",
+    "Your filters are switched off.": "フィルターは無効になっています。",
+    "Out of office or the server's mail rules were changed somewhere else, and that turned your filters off. Turn them back on and both keep working.":
+      "不在応答またはサーバーのルールが別の場所で変更され、フィルターが無効になりました。フィルターを再度有効にすると、両方が引き続き機能します。",
+    "Turn filters back on": "フィルターを再度有効にする",
     "Folder changed, but its filter rules could not be updated: {error}":
       "フォルダーは変更しましたが、そのフィルタールールを更新できませんでした: {error}",
     "Folder created": "フォルダーを作成しました",
