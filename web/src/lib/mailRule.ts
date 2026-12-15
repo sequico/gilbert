@@ -364,27 +364,59 @@ export function conditionTypeLabel(condition: MailRuleCondition): string {
       return t("To");
     case "Cc":
       return t("Cc");
+    case "ToOrCc":
+      return t("To or Cc");
+    case "SentToMe":
+      return t("Sent to me");
     case "Subject":
       return t("Subject");
     case "Body":
       return t("Body");
+    case "SubjectOrBody":
+      return t("Subject or body");
     case "Header":
       return t("Other header…");
+    case "HeaderExists":
+      return t("Header exists");
     case "SizeOver":
     case "SizeUnder":
       return t("Message size");
     case "HasAttachment":
       return t("Has attachment");
+    case "AttachmentName":
+      return t("Attachment name");
+    case "AttachmentType":
+      return t("Attachment type");
     case "Importance":
       return t("Priority");
+    case "Sensitivity":
+      return t("Sensitivity");
+    case "MessageType":
+      return t("Message type");
     case "MailingList":
       return t("Mailing list");
+    case "RecipientAddress":
+      return t("Recipient address");
+    case "RecipientDetail":
+      return t("Recipient detail");
+    case "SpamScore":
+      return t("Spam score");
+    case "ReceivedAfter":
+      return t("Received after");
+    case "ReceivedBefore":
+      return t("Received before");
+    case "Schedule":
+      return t("Schedule");
+    case "Keyword":
+      return t("Keyword");
+    case "AnyKeyword":
+      return t("Any keyword");
+    case "PrivateEvent":
+      return t("Private event");
     case "Flagged":
       return t("Star");
     case "IsAway":
       return t("Out of office");
-    default:
-      return condition["@type"];
   }
 }
 

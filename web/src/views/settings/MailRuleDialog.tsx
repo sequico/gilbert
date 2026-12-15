@@ -6,6 +6,7 @@ import { isValidEmail } from "@/lib/address";
 import { t as translate } from "@/lib/i18n";
 import {
   actionsToItems,
+  conditionTypeLabel,
   itemsToActions,
   newMailRuleCondition,
   textToValues,

@@ -1915,6 +1915,23 @@ export const catalog: Catalog = {
     domain: "dominio",
     "Rules kept by the server and run for every mail client. They live in the server's managed script together with out of office and the sender lists below.":
       "Regole tenute dal server ed eseguite per ogni client di posta. Vivono nello script managed del server insieme alla risposta di assenza e alle liste di mittenti qui sotto.",
+    "To or Cc": "A o Ccn",
+    "Sent to me": "Inviato a me",
+    Sensitivity: "Sensibilità",
+    "Message type": "Tipo di messaggio",
+    "Subject or body": "Oggetto o corpo",
+    "Attachment name": "Nome dell'allegato",
+    "Attachment type": "Tipo di allegato",
+    "Recipient address": "Indirizzo del destinatario",
+    "Recipient detail": "Dettaglio del destinatario",
+    "Spam score": "Punteggio spam",
+    "Received after": "Ricevuto dopo il",
+    "Received before": "Ricevuto prima del",
+    Schedule: "Orario",
+    "Private event": "Evento privato",
+    "Any keyword": "Qualsiasi parola chiave",
+    Keyword: "Parola chiave",
+    "Header exists": "L'intestazione esiste",
 
     "Folder changed, but its filter rules could not be updated: {error}":
       "Cartella modificata, ma le sue regole di filtro non hanno potuto essere aggiornate: {error}",
