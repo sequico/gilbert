@@ -309,6 +309,7 @@ where the reading stands, and a decision moves the row.
 | upstream | disposition | overlap | subject |
 |---|---|---|---|
 | `866c449f` | in (adapted to this tree's `data-gilbert-keep` / `data-gilbert-in-keep` marks and `gilbert-email-root`) | — | Forced theme: drop the sender's inline !important on colors it replaces |
+| `34d7a059` | process — not taken (upstream's own sunset notice, README, security and contribution files, and release workflow; this tree's files are its own) | — | ihasmail ends on 7 January 2027 |
 
 ## Keeping it current
 
