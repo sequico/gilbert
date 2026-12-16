@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  includeFor,
   includedScript,
+  includeFor,
   includeLine,
   MANAGED_INCLUDE,
   newRule,
@@ -139,9 +139,9 @@ describe("sieve codec", () => {
     expect(scriptDamage(legacy)).toBeNull();
     expect(sieveToRules(legacy)).toEqual(rules);
     // Saving rewrites it in the current shape, which moves the include first.
-    expect(includedScript(rulesToSieve(sieveToRules(legacy)!, { include: "managed" }))).toBe(
-      "managed",
-    );
+    expect(
+      includedScript(rulesToSieve(sieveToRules(legacy)!, { include: "managed" })),
+    ).toBe("managed");
   });
 
   it("refuses a script with text after a trailing server include", () => {
@@ -159,7 +159,9 @@ describe("sieve codec", () => {
     expect(includeFor([{ name: "vacation", isActive: false }], undefined, true)).toBe(
       "vacation",
     );
-    expect(includeFor([{ name: "vacation", isActive: true }], undefined, false)).toBeNull();
+    expect(
+      includeFor([{ name: "vacation", isActive: true }], undefined, false),
+    ).toBeNull();
     const withVacation = rulesToSieve([], { include: "vacation" });
     expect(includeFor([{ name: "vacation", isActive: false }], withVacation)).toBe(
       "vacation",

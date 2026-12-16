@@ -197,7 +197,8 @@ const obj = (value: unknown): Record<string, unknown> =>
 
 function flagSet(value: unknown): FlagSet {
   const out: FlagSet = {};
-  for (const [key, v] of Object.entries(obj(value))) if (v === true || v === 1) out[key] = true;
+  for (const [key, v] of Object.entries(obj(value)))
+    if (v === true || v === 1) out[key] = true;
   return out;
 }
 
@@ -232,7 +233,9 @@ function parseCondition(raw: unknown): MailRuleCondition | null {
   if ((ADDRESS_CONDITION_TYPES as readonly string[]).includes(type)) {
     return {
       "@type": type as AddressConditionType,
-      operator: (o.operator === undefined ? "is" : String(o.operator)) as MailRuleAddressOperator,
+      operator: (o.operator === undefined
+        ? "is"
+        : String(o.operator)) as MailRuleAddressOperator,
       values: flagSet(o.values),
     };
   }
@@ -255,7 +258,10 @@ function parseCondition(raw: unknown): MailRuleCondition | null {
       values: flagSet(o.values),
     };
   if (type === "HeaderExists")
-    return { "@type": "HeaderExists", header: typeof o.header === "string" ? o.header : "" };
+    return {
+      "@type": "HeaderExists",
+      header: typeof o.header === "string" ? o.header : "",
+    };
   if (type === "SizeOver" || type === "SizeUnder")
     return { "@type": type, kilobytes: Number(o.kilobytes ?? 1) };
   if (type === "Importance")
@@ -358,7 +364,10 @@ function parseActions(raw: unknown): MailRuleActions {
         ? (o.setImportance as MailRuleImportanceLevel)
         : null,
     redirect: redirectRaw
-      ? { addresses: flagSet(redirectRaw.addresses), keepCopy: Boolean(redirectRaw.keepCopy) }
+      ? {
+          addresses: flagSet(redirectRaw.addresses),
+          keepCopy: Boolean(redirectRaw.keepCopy),
+        }
       : null,
     reply: replyRaw
       ? {
@@ -400,10 +409,7 @@ export function mailRuleOf(raw: unknown): MailRule {
 function wireConditions(conditions: MailRuleConditions): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const listName of ["matchAll", "matchAny", "matchNone"] as const) {
-    out[listName] = [
-      ...conditions[listName],
-      ...(conditions.unparsed?.[listName] ?? []),
-    ];
+    out[listName] = [...conditions[listName], ...(conditions.unparsed?.[listName] ?? [])];
   }
   return out;
 }
@@ -460,7 +466,12 @@ export function isValidSenderEntry(value: string): boolean {
 
 function validKeyword(keyword: string): boolean {
   const value = keyword.trim();
-  return value.length > 0 && !/[\s\x00-\x1f\x7f]/.test(value);
+  if (!value.length) return false;
+  for (const ch of value) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f || /\s/.test(ch)) return false;
+  }
+  return true;
 }
 
 /**
@@ -482,7 +493,7 @@ export function mailRuleInvalid(
       return "The rule actions have an unknown property.";
     if (
       rule.conditions.unparsed &&
-      Object.values(rule.conditions.unparsed).some((list) => list && list.length)
+      Object.values(rule.conditions.unparsed).some((list) => list?.length)
     )
       return "The rule has an unknown condition.";
   }
@@ -514,11 +525,7 @@ export function mailRuleInvalid(
         if (!HEADER_NAME_RE.test(c.header))
           return `Invalid header name ${JSON.stringify(c.header)}.`;
       } else if (c["@type"] === "SizeOver" || c["@type"] === "SizeUnder") {
-        if (
-          !Number.isFinite(c.kilobytes) ||
-          c.kilobytes < 1 ||
-          c.kilobytes > 4294967296
-        )
+        if (!Number.isFinite(c.kilobytes) || c.kilobytes < 1 || c.kilobytes > 4294967296)
           return "Invalid rule size.";
       } else if (c["@type"] === "Importance") {
         if (!IMPORTANCE_LEVELS.includes(c.level))
@@ -620,8 +627,7 @@ export function actionsToItems(actions: MailRuleActions): MailRuleActionItem[] {
     out.push({ kind: "addKeyword", keyword: k });
   for (const k of splitList(actions.removeKeywords))
     out.push({ kind: "removeKeyword", keyword: k });
-  if (actions.setImportance)
-    out.push({ kind: "priority", level: actions.setImportance });
+  if (actions.setImportance) out.push({ kind: "priority", level: actions.setImportance });
   if (actions.discard) out.push({ kind: "discard" });
   if (actions.reject) out.push({ kind: "reject", reason: actions.reject.reason });
   if (actions.stopProcessing) out.push({ kind: "stop" });

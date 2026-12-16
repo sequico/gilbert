@@ -3,7 +3,12 @@ import { errorMessage } from "@gilbert/shared/errors";
 import { create } from "zustand";
 import { client, JmapMethodError, setErrorMessage } from "@/jmap/client";
 import type { GetResponse, Id, SetResponse } from "@/jmap/types";
-import { mailRuleOf, mailRuleWire, type MailRule, type SenderEntry } from "@/lib/mailRule";
+import {
+  type MailRule,
+  mailRuleOf,
+  mailRuleWire,
+  type SenderEntry,
+} from "@/lib/mailRule";
 import { useSession } from "./session";
 
 export type SenderListKind = "BlockedSender" | "SafeSender";
@@ -108,7 +113,9 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
        * hiding the tab, because the account may still be able to use it.
        */
       const absent =
-        type === "unknownMethod" || type === "unknownCapability" || type === "invalidArguments";
+        type === "unknownMethod" ||
+        type === "unknownCapability" ||
+        type === "invalidArguments";
       set({
         probed: true,
         available: !absent,
@@ -122,8 +129,7 @@ export const useMailRules = create<MailRulesState>((set, get) => ({
   async createRule(rule) {
     const accountId = get().accountId;
     if (!accountId) return;
-    const position =
-      get().rules.reduce((max, r) => Math.max(max, r.position), -1) + 1;
+    const position = get().rules.reduce((max, r) => Math.max(max, r.position), -1) + 1;
     const res = await client.call<SetResponse>("x:MailRule/set", {
       accountId,
       create: { r: { ...mailRuleWire(rule), position } },

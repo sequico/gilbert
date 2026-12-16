@@ -86,10 +86,7 @@ test("the impersonation probe reports a session that may act on accounts", async
 
 test("a 403 refusal on the probe reads as denied, not unknown", async () => {
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async (
-    input: Parameters<typeof fetch>[0],
-    init?: RequestInit,
-  ) => {
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
     const url =
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const auth =

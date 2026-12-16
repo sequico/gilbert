@@ -29,11 +29,18 @@ after(() => {
 
 test("MDN/send refuses an email that requested no receipt", async () => {
   const found = await jmap([
-    ["Email/query", { accountId: ACCOUNT, filter: { inMailbox: "inbox" }, limit: 1 }, "q"],
+    [
+      "Email/query",
+      { accountId: ACCOUNT, filter: { inMailbox: "inbox" }, limit: 1 },
+      "q",
+    ],
   ]);
   const emailId = (responseOf(found, "q")[1].ids as string[])[0]!;
-  const identities = await jmap([["Identity/get", { accountId: ACCOUNT, ids: null }, "i"]]);
-  const identityId = (responseOf(identities, "i")[1].list as Array<{ id: string }>)[0]!.id;
+  const identities = await jmap([
+    ["Identity/get", { accountId: ACCOUNT, ids: null }, "i"],
+  ]);
+  const identityId = (responseOf(identities, "i")[1].list as Array<{ id: string }>)[0]!
+    .id;
   const res = await jmap([
     [
       "MDN/send",

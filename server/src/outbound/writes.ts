@@ -141,10 +141,7 @@ export async function importList(
 }
 
 /** Why an act on a row was refused, as the rules beside this module state it. */
-type RowRefusal =
-  | Extract<SettleResult, { ok: false }>["reason"]
-  | "not_mine"
-  | "not_due";
+type RowRefusal = Extract<SettleResult, { ok: false }>["reason"] | "not_mine" | "not_due";
 
 /**
  * The refusal a caller reads when an act on a row is not allowed.
@@ -397,7 +394,8 @@ export async function settle(
       } catch {
         /* leave the row as settled and report the inconsistency */
       }
-      if (builtCard && reverted) await destroyCard(ctx, accountId, cardUid).catch(() => {});
+      if (builtCard && reverted)
+        await destroyCard(ctx, accountId, cardUid).catch(() => {});
       if (!reverted)
         throw new OutboundError(
           "outbound_card_log_failed",

@@ -3,9 +3,9 @@ import { create } from "zustand";
 import { CAP, client, setErrorMessage } from "@/jmap/client";
 import type { GetResponse, Id, SetResponse, SieveScript } from "@/jmap/types";
 import {
+  includedScript,
   includeFor,
   includeLine,
-  includedScript,
   isServerScript,
   rulesToSieve,
   type SieveRule,

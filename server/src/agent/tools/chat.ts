@@ -9,7 +9,6 @@
 import type { Ctx } from "../../appFolder.js";
 import { groupMembers } from "../../groupAccess.js";
 import { findChatMessages, postChatMessage, readChatMessageBy } from "../../groupChat.js";
-import { GLOBAL_CONTACTS_ACCOUNT_ID } from "../../shared/globalContacts.js";
 import {
   CHAT_MAX_TEXT,
   type ChatMention,
@@ -17,6 +16,7 @@ import {
   mentionsByName,
   parseChatRef,
 } from "../../shared/chat.js";
+import { GLOBAL_CONTACTS_ACCOUNT_ID } from "../../shared/globalContacts.js";
 import { QUESTION_TTL_MS, type RunWait } from "../../shared/run.js";
 import { listRunsForWorking } from "../runs.js";
 import { argsRecord, countArg, notFound, optionalTextArg, textArg } from "./args.js";

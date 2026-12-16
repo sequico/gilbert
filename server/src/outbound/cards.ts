@@ -30,8 +30,6 @@ interface CardShape {
   titles?: Record<string, { name?: unknown }>;
 }
 
-
-
 /** Every number the group's cards carry, canonical, with the card that carries it. */
 async function buildIndex(
   client: JmapClient,
@@ -115,11 +113,9 @@ export async function destroyCard(
   cardUid: string,
 ): Promise<void> {
   const client = new JmapClient(ctx);
-  await client.call(
-    "ContactCard/set",
-    { accountId, destroy: [cardUid] },
-    [JMAP_CONTACTS],
-  );
+  await client.call("ContactCard/set", { accountId, destroy: [cardUid] }, [
+    JMAP_CONTACTS,
+  ]);
 }
 
 /**

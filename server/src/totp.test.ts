@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  base32Decode,
-  base32Encode,
-  parseOtpauthUrl,
-  verifyTotp,
-} from "./totp.js";
+import { base32Decode, base32Encode, parseOtpauthUrl, verifyTotp } from "./totp.js";
 
 /** RFC 6238 Appendix B seeds. */
 const SHA1_SECRET = base32Encode(Buffer.from("12345678901234567890", "ascii"));

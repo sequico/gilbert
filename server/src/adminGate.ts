@@ -110,10 +110,7 @@ export function gateAdministration(raw: string): GateResult {
      * blocked/safe sender lists, which are settings rather than credentials
      * and are managed by Gilbert's native Filters surface.
      */
-    if (
-      !SELF_SERVICE.has(object) ||
-      (op === "set" && !SELF_SERVICE_WRITABLE.has(object))
-    )
+    if (!SELF_SERVICE.has(object) || (op === "set" && !SELF_SERVICE_WRITABLE.has(object)))
       return { ok: false, method: name };
   }
   return { ok: true, body: JSON.stringify(parsed) };

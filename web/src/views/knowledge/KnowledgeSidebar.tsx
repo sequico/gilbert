@@ -23,7 +23,6 @@ import {
 } from "react";
 import { folderKey, useOpenFolders } from "@/lib/folderView";
 import { t } from "@/lib/i18n";
-import { KB_NODE_MIME } from "@/lib/mime";
 import {
   compareKnowledgeSiblings,
   emptyChecklist,
@@ -31,6 +30,7 @@ import {
   type KnowledgeTierView,
   siblingDropPlan,
 } from "@/lib/knowledge";
+import { KB_NODE_MIME } from "@/lib/mime";
 import { type KnowledgeSearchResult, useKnowledge } from "@/store/knowledge";
 import { confirmDialog, promptDialog } from "@/ui/dialog";
 import { Empty } from "@/ui/misc";

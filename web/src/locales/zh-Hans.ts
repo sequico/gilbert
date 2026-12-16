@@ -1216,10 +1216,8 @@ export const catalog: Catalog = {
     "Remove label / keyword": "移除标签 / 关键词",
     "Blocked senders": "已屏蔽的发件人",
     "Safe senders": "安全发件人",
-    "Blocked senders are moved to Junk Mail.":
-      "已屏蔽的发件人会被移到垃圾邮件。",
-    "Safe senders are never marked as Junk.":
-      "安全发件人永远不会被标记为垃圾邮件。",
+    "Blocked senders are moved to Junk Mail.": "已屏蔽的发件人会被移到垃圾邮件。",
+    "Safe senders are never marked as Junk.": "安全发件人永远不会被标记为垃圾邮件。",
     "none of the following match": "以下条件均不匹配",
     "copy to {folder}": "复制到 {folder}",
     "Priority: {level}": "优先级：{level}",
@@ -1247,8 +1245,7 @@ export const catalog: Catalog = {
     "Header exists": "标头存在",
     "A rule that rejects mail cannot have other actions.":
       "拒绝邮件的规则不能包含其他操作。",
-    "Fill in the conditions and actions before saving.":
-      "保存前请填写条件和操作。",
+    "Fill in the conditions and actions before saving.": "保存前请填写条件和操作。",
     "Not to me": "不是给我",
     "Only to me": "仅给我",
     Personal: "个人",

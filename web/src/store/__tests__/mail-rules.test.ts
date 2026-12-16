@@ -102,7 +102,11 @@ describe("the native mail rules store", () => {
   it("adds and removes a blocked sender", async () => {
     useMailRules.setState({ accountId: "a1", available: true });
     const call = vi.spyOn(client, "call").mockImplementation((async (method: string) => {
-      if (method === "x:MailRule/get" || method === "x:BlockedSender/get" || method === "x:SafeSender/get")
+      if (
+        method === "x:MailRule/get" ||
+        method === "x:BlockedSender/get" ||
+        method === "x:SafeSender/get"
+      )
         return { accountId: "a1", state: "1", list: [], notFound: [] };
       return { created: {} };
     }) as never);

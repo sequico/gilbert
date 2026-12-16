@@ -31,8 +31,7 @@ interface OutboundState {
  * The read in flight, so the tree and the pane asking at the same moment cost one
  * request rather than two: both call `load` with the same group on mount.
  */
-let reading: { group: string; generation: number; promise: Promise<void> } | null =
-  null;
+let reading: { group: string; generation: number; promise: Promise<void> } | null = null;
 let generation = 0;
 
 export const useOutbound = create<OutboundState>((set) => ({
@@ -49,11 +48,7 @@ export const useOutbound = create<OutboundState>((set) => ({
   },
   filterCampaign: (campaign) => set({ campaign }),
   load: async (group) => {
-    if (
-      reading &&
-      reading.group === group &&
-      reading.generation === generation
-    )
+    if (reading && reading.group === group && reading.generation === generation)
       return reading.promise;
     const requestGeneration = generation;
     const promise = listCampaigns(group).then((answer) => {

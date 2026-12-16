@@ -103,7 +103,9 @@ describe("the sign-in form's device storage", () => {
 
   it("remembers the name it signed in with when the device is trusted", async () => {
     await render();
-    expect(host.querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(false);
+    expect(host.querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(
+      false,
+    );
     await tickDevice();
     await signIn();
     expect(login).toHaveBeenCalledWith("me@example.org", "a-password", "", true);

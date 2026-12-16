@@ -1293,7 +1293,9 @@ function senderListHandlers(
             }
           : { type: "notFound" };
       for (const [cid, raw] of Object.entries((a.create as Obj) ?? {})) {
-        const address = String((raw as Obj).address ?? "").trim().toLowerCase();
+        const address = String((raw as Obj).address ?? "")
+          .trim()
+          .toLowerCase();
         if (!isValidSenderEntry(address)) {
           notCreated[cid] = {
             type: "invalidProperties",
@@ -4337,7 +4339,7 @@ const handlers: Record<string, Handler> = {
       // With the MTA extension off, the hold is dropped in silence.
       const sendAt = hold !== NO_HOLD && !NO_FUTURE_RELEASE ? hold : now();
       const recipients =
-        (((sub.envelope as Obj | undefined)?.rcptTo as Obj[] | undefined) ?? []);
+        ((sub.envelope as Obj | undefined)?.rcptTo as Obj[] | undefined) ?? [];
       const deliveryStatus: Obj = {};
       for (const recipient of recipients) {
         const address = recipient.email as string | undefined;
@@ -4502,7 +4504,9 @@ const handlers: Record<string, Handler> = {
       const patch = (updates[`#${cid}`] ?? updates[String(emailId)] ?? {}) as Obj;
       applyPatch(e, patch);
       updatedEmails.push(String(emailId));
-      const mid = Array.isArray(e.messageId) ? (e.messageId[0] as string | undefined) : undefined;
+      const mid = Array.isArray(e.messageId)
+        ? (e.messageId[0] as string | undefined)
+        : undefined;
       sent[cid] = {
         finalRecipient: `rfc822; ${String(identity.email)}`,
         ...(mid ? { originalMessageId: mid.replace(/^<|>$/g, "") } : {}),
@@ -4612,7 +4616,9 @@ const handlers: Record<string, Handler> = {
     const found = ids
       ? (ids.map((id) => list.find((x) => x.id === id)).filter(Boolean) as Obj[])
       : [...list].sort(
-          (x, y) => Number(x.position) - Number(y.position) || String(x.id).localeCompare(String(y.id)),
+          (x, y) =>
+            Number(x.position) - Number(y.position) ||
+            String(x.id).localeCompare(String(y.id)),
         );
     return {
       accountId: String(a.accountId ?? ACCOUNT),

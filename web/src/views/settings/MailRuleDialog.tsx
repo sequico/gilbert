@@ -2,8 +2,8 @@ import { errorMessage } from "@gilbert/shared/errors";
 import {
   ADDRESS_CONDITION_TYPES,
   MESSAGE_KINDS,
-  SENT_TO_ME_PLACEMENTS,
   SENSITIVITY_LEVELS,
+  SENT_TO_ME_PLACEMENTS,
   TEXT_CONDITION_TYPES,
 } from "@gilbert/shared/mailRule";
 import { Plus, Trash2 } from "lucide-react";
@@ -16,6 +16,11 @@ import {
   conditionTypeLabel,
   isValidEmailAddress,
   itemsToActions,
+  type MailRule,
+  type MailRuleActionItem,
+  type MailRuleActions,
+  type MailRuleCondition,
+  type MailRuleConditions,
   mailRuleInvalid,
   messageKindLabel,
   newMailRuleCondition,
@@ -23,11 +28,6 @@ import {
   sensitivityLabel,
   textToValues,
   valuesText,
-  type MailRule,
-  type MailRuleActionItem,
-  type MailRuleActions,
-  type MailRuleCondition,
-  type MailRuleConditions,
 } from "@/lib/mailRule";
 import { Dialog } from "@/ui/dialog";
 import { toast } from "@/ui/toast";
@@ -98,7 +98,7 @@ const isAddress = (c: MailRuleCondition): boolean =>
 const isText = (c: MailRuleCondition): boolean =>
   (TEXT_CONDITION_TYPES as readonly string[]).includes(c["@type"]);
 
-function valueOf(c: MailRuleCondition): string {
+function conditionValue(c: MailRuleCondition): string {
   if (isAddress(c) || isText(c) || c["@type"] === "Header")
     return valuesText((c as { values: Record<string, true> }).values);
   if (c["@type"] === "Keyword") return valuesText(c.keywords);
@@ -180,10 +180,7 @@ export function MailRuleDialog({
       ...c,
       [listKey]: c[listKey].map((x, j) => (j === i ? next : x)),
     }));
-  const removeCondition = (
-    listKey: (typeof CONDITION_LISTS)[number]["key"],
-    i: number,
-  ) =>
+  const removeCondition = (listKey: (typeof CONDITION_LISTS)[number]["key"], i: number) =>
     setConditions((c) => ({
       ...c,
       [listKey]: c[listKey].filter((_, j) => j !== i),
@@ -226,8 +223,7 @@ export function MailRuleDialog({
   const incompleteAction = items.some(
     (a) =>
       (a.kind === "move" && !a.mailboxId) ||
-      ((a.kind === "addKeyword" || a.kind === "removeKeyword") &&
-        !a.keyword.trim()) ||
+      ((a.kind === "addKeyword" || a.kind === "removeKeyword") && !a.keyword.trim()) ||
       (a.kind === "reject" && !a.reason.trim()),
   );
   const ruleProblem = mailRuleInvalid(candidate);
@@ -289,11 +285,7 @@ export function MailRuleDialog({
             className="btn btn-primary"
             onClick={() => void submit()}
             disabled={
-              busy ||
-              nameMissing ||
-              invalidRule ||
-              invalidRedirect ||
-              missingRedirect
+              busy || nameMissing || invalidRule || invalidRedirect || missingRedirect
             }
           >
             {translate("Save")}
@@ -458,8 +450,7 @@ export function MailRuleDialog({
                     />
                     <span className="muted">%</span>
                   </>
-                ) : c["@type"] === "ReceivedAfter" ||
-                  c["@type"] === "ReceivedBefore" ? (
+                ) : c["@type"] === "ReceivedAfter" || c["@type"] === "ReceivedBefore" ? (
                   <>
                     <input
                       className="input"
@@ -481,8 +472,7 @@ export function MailRuleDialog({
                       readOnly
                       value={c.slots
                         .map(
-                          (s) =>
-                            `${Object.keys(s.days).join("/")} ${s.start}-${s.end}`,
+                          (s) => `${Object.keys(s.days).join("/")} ${s.start}-${s.end}`,
                         )
                         .join("; ")}
                     />
@@ -493,16 +483,14 @@ export function MailRuleDialog({
                     <span />
                     <span />
                   </>
-                ) : c["@type"] === "SizeOver" ||
-                  c["@type"] === "SizeUnder" ? (
+                ) : c["@type"] === "SizeOver" || c["@type"] === "SizeUnder" ? (
                   <>
                     <select
                       className="select"
                       value={c["@type"] === "SizeOver" ? "over" : "under"}
                       onChange={(e) =>
                         setCondition(listKey, i, {
-                          "@type":
-                            e.target.value === "over" ? "SizeOver" : "SizeUnder",
+                          "@type": e.target.value === "over" ? "SizeOver" : "SizeUnder",
                           kilobytes: c.kilobytes,
                         })
                       }
@@ -558,14 +546,12 @@ export function MailRuleDialog({
                       <option value="matches">
                         {translate("matches (wildcards * ?)")}
                       </option>
-                      {address && (
-                        <option value="domain">{translate("domain")}</option>
-                      )}
+                      {address && <option value="domain">{translate("domain")}</option>}
                     </select>
                     <input
                       className="input"
                       placeholder={translate("Value")}
-                      value={valueOf(c)}
+                      value={conditionValue(c)}
                       onChange={(e) =>
                         setCondition(listKey, i, withValue(c, e.target.value))
                       }
@@ -624,9 +610,7 @@ export function MailRuleDialog({
               {translate("Star")}
             </option>
             <option value="addKeyword">{translate("Add label / keyword")}</option>
-            <option value="removeKeyword">
-              {translate("Remove label / keyword")}
-            </option>
+            <option value="removeKeyword">{translate("Remove label / keyword")}</option>
             <option value="redirect" disabled={singletonUsed("redirect", i)}>
               {translate("Forward to")}
             </option>
@@ -648,9 +632,7 @@ export function MailRuleDialog({
               <select
                 className="select"
                 value={a.mailboxId}
-                onChange={(e) =>
-                  setAction(i, { ...a, mailboxId: e.target.value })
-                }
+                onChange={(e) => setAction(i, { ...a, mailboxId: e.target.value })}
               >
                 {!folders.some((f) => f.id === a.mailboxId) && (
                   <option value={a.mailboxId}>{a.mailboxId}</option>

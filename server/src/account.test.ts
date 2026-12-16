@@ -218,7 +218,11 @@ test("with 2FA on, a password change needs the current code, and disabling resto
   const twoFactorCookie = viaApp.cookie;
 
   const state = await as(twoFactorCookie, "/api/account/security");
-  assert.equal(state.status, 200, "the app-password session still authenticates upstream");
+  assert.equal(
+    state.status,
+    200,
+    "the app-password session still authenticates upstream",
+  );
   assert.equal(state.body.otpEnabled, true);
   assert.equal(state.body.appPasswords.length, 1);
 

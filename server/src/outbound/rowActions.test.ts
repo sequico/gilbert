@@ -116,11 +116,9 @@ test("an outcome the campaign never named is refused, and nothing is written", (
   assert.equal(taken.ok, true);
   if (!taken.ok) return;
   assert.deepEqual(
-    settleRow(
-      taken.row,
-      { outcome: "whatever", note: null, by: "sam", at: now },
-      [outcome],
-    ),
+    settleRow(taken.row, { outcome: "whatever", note: null, by: "sam", at: now }, [
+      outcome,
+    ]),
     {
       ok: false,
       reason: "unknown_outcome",

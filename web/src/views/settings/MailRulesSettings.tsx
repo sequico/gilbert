@@ -1,25 +1,16 @@
 import { errorMessage } from "@gilbert/shared/errors";
-import {
-  ArrowDown,
-  ArrowUp,
-  Plus,
-  Trash2,
-  Wand2,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { t } from "@/lib/i18n";
 import {
   describeMailRule,
   isValidSenderEntry,
-  newMailRule,
   type MailRule,
+  newMailRule,
   type SenderEntry,
 } from "@/lib/mailRule";
 import { useMail } from "@/store/mail";
-import {
-  useMailRules,
-  type SenderListKind,
-} from "@/store/mailRules";
+import { type SenderListKind, useMailRules } from "@/store/mailRules";
 import { confirmDialog } from "@/ui/dialog";
 import { Spinner, Switch } from "@/ui/misc";
 import { toast } from "@/ui/toast";
@@ -38,8 +29,7 @@ export function MailRulesSettings() {
   );
   const [editing, setEditing] = useState<MailRule | null>(null);
 
-  if (rules.loading && !rules.rules.length)
-    return <Spinner label={t("Loading…")} />;
+  if (rules.loading && !rules.rules.length) return <Spinner label={t("Loading…")} />;
   if (rules.error) return <div className="error-box">{rules.error}</div>;
 
   const folderName = (id: string) => {
@@ -97,9 +87,7 @@ export function MailRulesSettings() {
               onClick={() => setEditing(rule)}
             >
               <div style={{ fontWeight: 600 }}>{rule.name}</div>
-              <div className="hint truncate">
-                {describeMailRule(rule, folderName)}
-              </div>
+              <div className="hint truncate">{describeMailRule(rule, folderName)}</div>
             </div>
             <button
               className="icon-btn sm"
@@ -117,10 +105,7 @@ export function MailRulesSettings() {
             >
               <ArrowDown size={16} />
             </button>
-            <button
-              className="btn btn-sm"
-              onClick={() => setEditing(rule)}
-            >
+            <button className="btn btn-sm" onClick={() => setEditing(rule)}>
               {t("Edit")}
             </button>
             <button

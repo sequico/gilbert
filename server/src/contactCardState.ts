@@ -7,7 +7,7 @@
  * call is an assumption **owed its live probe**; the mock answers it, pinned
  * next to the simulation by `server/src/mock/contact-card-state.test.ts`.
  */
-import { JMAP_CONTACTS, JmapClient } from "./jmap.js";
+import { JMAP_CONTACTS, type JmapClient } from "./jmap.js";
 
 export async function contactCardState(
   client: JmapClient,

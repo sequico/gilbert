@@ -463,8 +463,6 @@ export async function appendCardCall(
   );
 }
 
-
-
 /** A list nobody has written yet: the state the group starts from. */
 function emptyDoNotCall(): DoNotCallDoc {
   return { version: 1, numbers: [], updatedAt: new Date(0).toISOString() };

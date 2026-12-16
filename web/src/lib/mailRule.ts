@@ -6,17 +6,29 @@
  */
 import {
   emptyActions,
-  valuesText,
   type MailRule,
   type MailRuleCondition,
   type MailRuleImportanceLevel,
   type MailRuleMessageKind,
-  type MailRuleSentToMePlacement,
   type MailRuleSensitivityLevel,
+  type MailRuleSentToMePlacement,
+  valuesText,
 } from "@gilbert/shared/mailRule";
-import { t } from "@/lib/i18n";
 import type { Id } from "@/jmap/types";
+import { t } from "@/lib/i18n";
 
+export type {
+  MailRule,
+  MailRuleActionItem,
+  MailRuleActions,
+  MailRuleCondition,
+  MailRuleConditions,
+  MailRuleImportanceLevel,
+  MailRuleMessageKind,
+  MailRuleSensitivityLevel,
+  MailRuleSentToMePlacement,
+  SenderEntry,
+} from "@gilbert/shared/mailRule";
 export {
   actionsToItems,
   emptyActions,
@@ -29,18 +41,6 @@ export {
   mailRuleWire,
   textToValues,
   valuesText,
-} from "@gilbert/shared/mailRule";
-export type {
-  MailRule,
-  MailRuleActionItem,
-  MailRuleActions,
-  MailRuleCondition,
-  MailRuleConditions,
-  MailRuleImportanceLevel,
-  MailRuleMessageKind,
-  MailRuleSentToMePlacement,
-  MailRuleSensitivityLevel,
-  SenderEntry,
 } from "@gilbert/shared/mailRule";
 
 export function newMailRule(folderId?: Id): MailRule {
@@ -221,7 +221,10 @@ export function importanceLevelLabel(level: MailRuleImportanceLevel): string {
   return level === "high" ? t("High") : level === "low" ? t("Low") : t("Normal");
 }
 
-export function describeMailRule(rule: MailRule, folderName?: (id: Id) => string): string {
+export function describeMailRule(
+  rule: MailRule,
+  folderName?: (id: Id) => string,
+): string {
   const opLabel = (op: string) =>
     op === "is"
       ? t("is")
@@ -263,10 +266,7 @@ export function describeMailRule(rule: MailRule, folderName?: (id: Id) => string
           return `${conditionTypeLabel(c)}: ${c.date}`;
         case "Schedule":
           return `${conditionTypeLabel(c)}: ${c.slots
-            .map(
-              (s) =>
-                `${Object.keys(s.days).join("/")} ${s.start}-${s.end}`,
-            )
+            .map((s) => `${Object.keys(s.days).join("/")} ${s.start}-${s.end}`)
             .join("; ")}`;
         default:
           return conditionTypeLabel(c);

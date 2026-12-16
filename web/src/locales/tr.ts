@@ -732,8 +732,7 @@ export const catalog: Catalog = {
     "Remove label / keyword": "Etiketi / anahtar sözcüğü kaldır",
     "Blocked senders": "Engellenen gönderenler",
     "Safe senders": "Güvenli gönderenler",
-    "Blocked senders are moved to Junk Mail.":
-      "Engellenen gönderenler Spam'a taşınır.",
+    "Blocked senders are moved to Junk Mail.": "Engellenen gönderenler Spam'a taşınır.",
     "Safe senders are never marked as Junk.":
       "Güvenli gönderenler hiçbir zaman Spam olarak işaretlenmez.",
     "none of the following match": "aşağıdakilerin hiçbiri eşleşmez",

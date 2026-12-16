@@ -86,7 +86,7 @@ function forgetTreeWrites(
   const marker = FILENODE_SET;
   const decoder = new TextDecoder();
   let tail = "";
-  let escape = "";
+  let pendingEscape = "";
   let seen = false;
   const feed = (ch: string) => {
     if (seen) return;
@@ -102,21 +102,21 @@ function forgetTreeWrites(
   const scan = (text: string) => {
     for (let i = 0; i < text.length && !seen; i++) {
       const ch = text[i]!;
-      if (escape) {
-        escape += ch;
-        if (escape.startsWith("\\u")) {
-          if (escape.length < 6) continue;
-          const code = Number.parseInt(escape.slice(2), 16);
+      if (pendingEscape) {
+        pendingEscape += ch;
+        if (pendingEscape.startsWith("\\u")) {
+          if (pendingEscape.length < 6) continue;
+          const code = Number.parseInt(pendingEscape.slice(2), 16);
           feed(Number.isNaN(code) ? " " : String.fromCharCode(code));
-          escape = "";
+          pendingEscape = "";
         } else {
-          feed(escape[1] ?? " ");
-          escape = "";
+          feed(pendingEscape[1] ?? " ");
+          pendingEscape = "";
         }
         continue;
       }
       if (ch === "\\") {
-        escape = "\\";
+        pendingEscape = "\\";
         continue;
       }
       feed(ch);

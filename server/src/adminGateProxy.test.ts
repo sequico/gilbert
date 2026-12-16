@@ -93,13 +93,9 @@ test("a forwarded FileNode write forgets remembered levels for a session that ma
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(
-        encoder.encode(
-          '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["File',
-        ),
+        encoder.encode('{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["File'),
       );
-      controller.enqueue(
-        encoder.encode('Node/set",{"accountId":"a"},"c0"]]}'),
-      );
+      controller.enqueue(encoder.encode('Node/set",{"accountId":"a"},"c0"]]}'));
       controller.close();
     },
   });

@@ -51,9 +51,8 @@ test("a mail rule is created, read back, updated, ordered and destroyed", async 
       "c",
     ],
   ]);
-  const id = (
-    responseOf(created, "c")[1].created as Record<string, { id: string }>
-  ).r!.id;
+  const id = (responseOf(created, "c")[1].created as Record<string, { id: string }>).r!
+    .id;
   assert.ok(id);
 
   const read = await jmap([["x:MailRule/get", { accountId: ACCOUNT, ids: null }, "g"]]);
@@ -134,7 +133,9 @@ test("a mail rule is created, read back, updated, ordered and destroyed", async 
       "x:MailRule/set",
       {
         accountId: ACCOUNT,
-        update: { [id]: { actions: { reject: { reason: "No" }, moveTo: { news: true } } } },
+        update: {
+          [id]: { actions: { reject: { reason: "No" }, moveTo: { news: true } } },
+        },
       },
       "iu",
     ],
@@ -160,7 +161,9 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
       "c",
     ],
   ]);
-  const entry = (responseOf(add, "c")[1].created as Record<string, { id: string; address: string }>).s!;
+  const entry = (
+    responseOf(add, "c")[1].created as Record<string, { id: string; address: string }>
+  ).s!;
   assert.equal(entry.address, "spam@example.com");
 
   const dup = await jmap([
@@ -209,9 +212,8 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
     ],
   ]);
   assert.equal(
-    (responseOf(edit, "u")[1].notUpdated as Record<string, { type: string }>)[
-      entry.id
-    ]!.type,
+    (responseOf(edit, "u")[1].notUpdated as Record<string, { type: string }>)[entry.id]!
+      .type,
     "forbidden",
   );
   const missing = await jmap([
@@ -222,8 +224,8 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
     ],
   ]);
   assert.equal(
-    (responseOf(missing, "m")[1].notUpdated as Record<string, { type: string }>)
-      .missing!.type,
+    (responseOf(missing, "m")[1].notUpdated as Record<string, { type: string }>).missing!
+      .type,
     "notFound",
   );
 
@@ -239,7 +241,5 @@ test("sender lists add, reject duplicates, refuse edits and remove", async () =>
       "s",
     ],
   ]);
-  assert.ok(
-    (responseOf(safe, "s")[1].created as Record<string, { id: string }>).s!.id,
-  );
+  assert.ok((responseOf(safe, "s")[1].created as Record<string, { id: string }>).s!.id);
 });

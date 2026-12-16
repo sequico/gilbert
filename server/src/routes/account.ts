@@ -488,7 +488,11 @@ export function registerAccountRoutes(api: Hono<Env>): void {
     // account with 2FA on needs the current TOTP code beside the password.
     let confirmed: boolean;
     try {
-      confirmed = await confirmsPassword(session, current, body.otpCode?.trim() || undefined);
+      confirmed = await confirmsPassword(
+        session,
+        current,
+        body.otpCode?.trim() || undefined,
+      );
     } catch (err) {
       refundCredentialAttempt(c, err, "app-password");
       return accountFailure(c, err);
