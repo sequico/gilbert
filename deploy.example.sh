@@ -42,10 +42,10 @@ set -euo pipefail
 APP="${GILBERT_APP:-$HOME/apps/gilbert}"
 # Environment file passed to the container -- the only place this deployment
 # keeps configuration, since the container itself holds nothing durable. Keep it
-# outside the repo's tracked files: it holds APP_SECRET and the upstream URL,
-# and, when the deployment runs an agent, the Master's own
+# outside the repo's tracked files: it holds the upstream URL and the Master's
 # GILBERT_AGENT_ADDRESS and GILBERT_AGENT_PASSWORD, which the server reads at
-# boot (ADR 0009). Never sourced; the one name read out of it is BASE_PATH
+# boot (ADR 0009), and the container's own facts; APP_SECRET is only read by a
+# process with no boot. Never sourced; the one name read out of it is BASE_PATH
 # below, with `sed`.
 ENVF="${GILBERT_ENV:-$APP/.env.production}"
 # The subpath the image is built for. It has to match the container's own
@@ -63,7 +63,7 @@ HOLD="${GILBERT_HOLD:-$APP/.deploy-hold}"
 NAME="${GILBERT_NAME:-gilbert}"
 BIND="${GILBERT_BIND:-127.0.0.1:8080}"
 # Run the container immutably: read-only root filesystem, nothing writable. See
-# "Running immutably" in the README. The server is told the same thing through
+# "Running immutably" in INSTALL.md. The server is told the same thing through
 # IMMUTABLE=1 and checks it, so a half-applied switch -- the flag without the
 # read-only filesystem -- refuses to start here instead of looking fine until
 # something needs to write and cannot.
@@ -199,8 +199,8 @@ git reset --hard --quiet "$TARGET"
 
 # The version is worked out here, from the checkout, because the image build
 # cannot: .dockerignore keeps .git out of the build context. Without this the
-# build falls back to the base version in package.json and every deployment
-# reports the same number -- see "Version numbers" in the README.
+# build falls back to the unversioned 0.0.0 and every deployment reports the
+# same number -- see "Version numbers" in INSTALL.md.
 # Drop the oldest versioned images, keeping the newest KEEP_VERSIONS of them.
 #
 # Only ever runs after the new container reports healthy, so a rollback target

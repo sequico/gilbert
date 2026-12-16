@@ -136,12 +136,6 @@ export function outputCeiling(access: ModelAccess): number {
 export const MODEL_RESPONSE_BYTES_MAX = 4 * 1024 * 1024;
 
 /**
- * The ceiling every request carries, in tokens: the provider's own is enormous,
- * and an uncapped answer is an uncapped bill. One definition, so a call site
- * cannot leave it out.
- */
-
-/**
  * The zero-retention opt-out that rides on every request.
  *
  * `X-Data-Opt-Out` is the documented per-request header of the

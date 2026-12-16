@@ -227,7 +227,6 @@ export const requireSession: MiddlewareHandler<Env> = async (c, next) => {
  * `/` for the root case: an empty Path is not the same thing and browsers
  * would fall back to the directory of the request that set it.
  */
-/** The path the session cookie is scoped to: the prefix this instance answers on. */
 export const cookiePath = () => config.basePath || "/";
 
 export function setSessionCookie(c: Context, value: string, remember: boolean) {

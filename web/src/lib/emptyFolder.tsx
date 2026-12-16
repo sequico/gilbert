@@ -15,7 +15,7 @@
  *
  * **Every sentence here is asked for through the catalogue.** They are built
  * from a folder's name and a count rather than written as plain JSX text, which
- * is exactly the position where a string ships English in all ten languages
+ * is exactly the position where a string ships English in all twelve languages
  * with nobody noticing: the labels and the dialog text were template literals,
  * and no catalogue can key on a template literal. Counted sentences go through
  * `plural`, so a language with three plural forms gets its own — and the one

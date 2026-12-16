@@ -16,7 +16,7 @@
  *
  * Every sentence goes through the catalogue, and counted ones through `plural`:
  * a sentence written as a template literal is a sentence no catalogue can key
- * on, which is how copy ships English in all ten languages unnoticed.
+ * on, which is how copy ships English in all twelve languages unnoticed.
  */
 import { plural, t } from "@/lib/i18n";
 import { useSettings } from "@/store/settings";

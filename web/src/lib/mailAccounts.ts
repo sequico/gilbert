@@ -44,13 +44,12 @@ export interface MailSessionLike {
  * answer with a tree. There is no product-admin group to exclude (ADR 0001):
  * a non-personal account is a group mailbox candidate, full stop.
  *
- * The account's capability list is deliberately **not** read to narrow this:
+ * A candidate's capability list is deliberately **not** read to narrow this:
  * it is the credential's rights on the account, not what the account was
- * shared for, and the probe -- not a capability -- is the classifier. An
- * account the session lists without that capability is dropped before
- * anything can ask it, and the probe can only classify what it is handed, so
- * a member's group mailbox would be hidden from every session whose record
- * for it advertises nothing.
+ * shared for, and the probe -- not a capability -- is the classifier. A
+ * non-personal account whose record advertises nothing is still probed, so a
+ * member's group mailbox is not hidden from a session whose record omits the
+ * capability.
  */
 export function mailAccountCandidates(
   session: MailSessionLike | null,

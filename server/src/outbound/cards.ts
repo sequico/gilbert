@@ -93,15 +93,6 @@ async function bookId(client: JmapClient, accountId: string): Promise<string> {
   return created;
 }
 
-/**
- * The card a first call creates, carrying the number that was dialled.
- *
- * Created at the call and never by an import (ADR 0040): a list of three hundred
- * numbers must not become three hundred entries in the group's address book, and a
- * list nobody dialled must leave nothing behind. The words around the number in
- * the paste become the card's first note, because they are what the caller knew
- * before the conversation started.
- */
 /** Whether a contact card of the group carries this id. */
 export async function cardExists(
   ctx: Ctx,
@@ -131,6 +122,15 @@ export async function destroyCard(
   );
 }
 
+/**
+ * The card a first call creates, carrying the number that was dialled.
+ *
+ * Created at the call and never by an import (ADR 0040): a list of three hundred
+ * numbers must not become three hundred entries in the group's address book, and a
+ * list nobody dialled must leave nothing behind. The words around the number in
+ * the paste become the card's first note, because they are what the caller knew
+ * before the conversation started.
+ */
 export async function createCardFor(
   ctx: Ctx,
   accountId: string,

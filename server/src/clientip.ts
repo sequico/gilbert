@@ -89,10 +89,6 @@ interface ForwardHeaders {
 }
 
 /**
- * The client address to attribute a request to. `peer` is the socket address,
- * which is the only part nobody downstream can forge.
- */
-/**
  * The same client, spelled one way.
  *
  * An IPv4 client reaching a dual-stack socket arrives as `::ffff:a.b.c.d`, and

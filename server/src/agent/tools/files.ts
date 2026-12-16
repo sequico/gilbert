@@ -505,9 +505,9 @@ async function rememberTrashOrigin(
   origin: TrashOrigin,
 ): Promise<void> {
   for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
+    const state = await appFolderState(ctx, accountId);
     const read = await readAppJsonForWrite(ctx, accountId, TRASH_DOCUMENT);
     const doc = read.kind === "ok" ? parseTrashDocument(read.doc) : { origins: {} };
-    const state = await appFolderState(ctx, accountId);
     try {
       await writeAppFileAt(
         ctx,

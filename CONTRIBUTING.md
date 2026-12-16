@@ -80,8 +80,9 @@ A push that fails the gate is refused. Bypass it (`--no-verify`) only
 deliberately and knowingly. `main` is branch-protected: a force push and a
 branch deletion are refused, but no review or status check is required.
 
-`npm run prepush:full` is an alias of `check:ci`;
-it. **The gate reports zero, or it has not passed:** every error and warning a
+`npm run prepush:full` is an alias of `check:ci`.
+
+**The gate reports zero, or it has not passed:** every error and warning a
 gate prints is fixed, whoever wrote the line.
 
 ### Code scanning

@@ -295,11 +295,6 @@ const INFO_CACHE_MS = 30 * 60_000;
 const EMPTY_INFO: AccountInfo = { locale: null, edition: null };
 
 /**
- * glibc modifiers that name a script rather than a dialect or a currency:
- * "sr_RS@latin" is Latin Serbian (sr-Latn-RS), not sr-RS. Anything not listed
- * here (@valencia, @saaho, @euro …) carries no script and is dropped.
- */
-/**
  * Best-effort lookup of what the server can tell us about this account.
  *
  * `x:Account/get` needs the `sysAccountGet` permission — a tenant/admin one

@@ -209,7 +209,7 @@ export async function signInAsMaster(handshake: Handshake): Promise<MasterLogin>
   if (res.status === 401 || res.status === 403)
     throw new BootstrapError(
       `Stalwart at ${handshake.stalwartUrl} refused ${handshake.masterAddress} (${res.status}). ` +
-        "The address and the password are the installation's own account and its app password; check them, " +
+        "The address and password are the Master account's own (not an app password); check them, " +
         "and check that the account is not required to use two-factor sign-in.",
     );
   if (!res.ok)

@@ -139,13 +139,6 @@ export async function openMasterAccount(
 }
 
 /**
- * Whether the caller is an installation administrator, read the way the
- * administration's own route reads it.
- *
- * An unreadable introspection is non-admin: this only decides what a view
- * offers, while `requireAdmin` stays the enforcement on every write.
- */
-/**
  * Whether this session's account is a Stalwart administrator (ADR 0001).
  *
  * The marker alone, and deliberately: what the *door* allows an administrator to

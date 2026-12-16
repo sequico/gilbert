@@ -31,7 +31,7 @@ announced from the message itself, under a watermark the worker keeps for
 itself, and the open-tab path's group-mail half (`notifyGroupMail`). The
 verification code is answered where it arrives, by the worker, so the handshake
 settles with no tab open and the server stops re-sending it. What those rest on
-is read from Stalwart's source at v0.16.22 and written down below; what is still
+is read from Stalwart's source at v1.3.0 and written down below; what is still
 owed is seeing a running server do it.
 
 ## Context
@@ -293,8 +293,8 @@ notice may stand over that single push, once per subscription. And because a
 background context holds a session only while the device does, a device whose
 session is gone is woken with codes it cannot echo until somebody signs in again
 — which is also the moment the app re-registers it. How many such wake-ups a
-real server sends, and whether it keeps sending them, is the sixth item of debt
-below.
+real server sends, and whether it keeps sending them, is part of the
+verification item of debt below.
 
 ### The briefing the worker reads grows with it
 
@@ -461,7 +461,7 @@ Built with the map:
 - The verification code is answered by the worker, from inside the listener that
   receives it, and left for no tab to collect
   (`web/src/lib/__tests__/swPushRules.test.ts`). That the server then stops
-  re-sending it is the fourth item of debt, not a test.
+  re-sending it is the verification item of debt below, not a test.
 
 Owed with the steps below:
 
@@ -478,32 +478,32 @@ event is degraded to a state change without an `emailPush` entry, that the
 `emailPush` map is per account and refuses an account the token is not a member
 of, that `emailPush` carries `Email` properties only, that a missing `types`
 means every type, and that push URLs are validated for scheme, credentials and
-address class. Those are read facts rather than a running server's testimony,
-and five things still want the server's word before the code is called done:
+address class. Those are read facts rather than a running server's testimony.
+The first was confirmed live on 0.16.23 (2026-09-24): a running server accepts
+the whole subscription as one row in the reader's own account — `types:
+["EmailDelivery", "FileNode"]` beside an `emailPush` map naming the reader's
+account and a group, each with its own Inbox filter — and answers it `created`
+rather than refusing a property. Four claims still want the server's word
+before the code is called done:
 
-1. **Confirmed** live on 0.16.23 (2026-09-24): a running server accepts the whole
-subscription as one row in the reader's own account — `types: ["EmailDelivery",
-"FileNode"]` beside an `emailPush` map naming the reader's account and a group,
-each with its own Inbox filter — and answers it `created` rather than refusing a
-property;
 <!-- owed: group-emailpush-payload -->
-2. that a delivery to a group mailbox then arrives with the account named, in
+1. that a delivery to a group mailbox then arrives with the account named, in
 the shape `sw.js` expects: an `EmailPush` whose `accountId`/`changed` key is the
 group, carrying that group's Inbox message rather than a bare state change —
 which is what decides whether a group notification can offer its actions or
 only open the mailbox;
 <!-- owed: chat-wake-read -->
-3. that a chat write actually wakes the worker — that a `FileNode` change in a
+2. that a chat write actually wakes the worker — that a `FileNode` change in a
 group account reaches a subscription whose payload it carries no part of — and
 that what the worker then reads back through `/api/jmap` is the message whose
 node changed;
 <!-- owed: verification-per-device -->
-4. that a device holding one subscription sees its verification arrive once, so
+3. that a device holding one subscription sees its verification arrive once, so
 that the handshake `sw.js` already implements is enough for it; the server
 sends a verification only for the **newest** unverified subscription of an
 account, which is the same fact read from the other side;
 <!-- owed: degraded-statechange-type -->
-5. **which type a degraded `StateChange` carries** when a delivery lands in an
+4. **which type a degraded `StateChange` carries** when a delivery lands in an
 account the subscription serves and no `emailPush` entry describes — a mailbox
 the briefing does not name, a group's own among them. The bitmap decides what a
 subscription is sent, so if
@@ -521,7 +521,7 @@ real instance, which asks it two ways: the event stream filtered to
 `EmailDelivery`, and a subscription registering that type alone with no
 `emailPush` entry so every delivery it could receive arrives degraded.
 
-Until they are answered the five items are the record's debt, and the
+Until they are answered the four items are the record's debt, and the
 implementation marks them where the code owes them (the repository's
 `ADR-0014 OWED:` convention).
 
@@ -573,9 +573,9 @@ implementation marks them where the code owes them (the repository's
   per-device registration and its release
 - `web/src/lib/webpushEnable.ts` — `registerThisBrowser()`, `renewWebPush()`,
   `webPushActive()`
-- `scripts/probe-degraded-statechange.mjs` — the fifth item of debt, asked two
-  ways (the filtered event stream, and a subscription naming `EmailDelivery`
-  alone with no `emailPush` entry)
+- `scripts/probe-degraded-statechange.mjs` — the degraded state-change item of
+  debt, asked two ways (the filtered event stream, and a subscription naming
+  `EmailDelivery` alone with no `emailPush` entry)
 - `web/src/lib/swFacts.ts`, `web/public/sw.js` — the briefing, the push handler,
   the verification it answers, the mail read-back and its watermark, `runAction`
 - `web/src/store/mail/` — `notifyNewMail()`, the per-account folder trees
@@ -583,7 +583,7 @@ implementation marks them where the code owes them (the repository's
   the chat node and its marker
 - `web/src/views/settings/NotificationsSettings.tsx` — the door
 - `server/src/mock/index.ts` — the simulated server
-- Stalwart v0.16.22 — `crates/jmap/src/push/set.rs` (storage, the `emailPush`
+- Stalwart v1.3.0 — `crates/jmap/src/push/set.rs` (storage, the `emailPush`
   map, validation), `crates/email/src/push/mod.rs` (`PushSubscription`,
   `EmailPush`), `crates/services/src/state_manager/push.rs` (registration per
   member account, the verification rotation),

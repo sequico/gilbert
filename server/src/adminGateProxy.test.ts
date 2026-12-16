@@ -83,6 +83,39 @@ test("a session that may administer reaches the registry", async () => {
   assert.notEqual(responses[0]?.[0], "error");
 });
 
+test("a forwarded FileNode write forgets remembered levels for a session that may administer", async () => {
+  const { recalled } = await import("./requestMemory.js");
+  const scope = {};
+  let reads = 0;
+  const read = async () => ++reads;
+  assert.equal(await recalled(scope, "level", read), 1);
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(
+        encoder.encode(
+          '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["File',
+        ),
+      );
+      controller.enqueue(
+        encoder.encode('Node/set",{"accountId":"a"},"c0"]]}'),
+      );
+      controller.close();
+    },
+  });
+  const res = await call("/api/jmap", ownDevice, {
+    method: "POST",
+    body,
+    duplex: "half",
+  } as RequestInit);
+  assert.equal(res.status, 200);
+  assert.equal(
+    await recalled(scope, "level", read),
+    2,
+    "the forwarded FileNode/set dropped the remembered level",
+  );
+});
+
 test("a session on a device that is not the person's own is refused, by name", async () => {
   const device = (await login(false)).cookie;
   const refused = await jmap(device, "x:Account/query");

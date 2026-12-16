@@ -26,15 +26,6 @@ export function mailboxMap(list: Mailbox[]): Record<Id, Mailbox> {
 }
 
 /**
- * A `Mailbox/get` answer adopted: the tree, and -- on an account that is not
- * the reader's own -- the subscriptions membership owes on it.
- *
- * Which account is the reader's own is asked of the session, never of the
- * group classifier: that one answers nothing until the probe has listed the
- * account, and a folder the reader is owed a subscription to is not something
- * to decide on an answer that is still on its way.
- */
-/**
  * The sentence a move says: how many conversations went to which folder.
  *
  * Two paths build it -- a move that names one destination folder and one that
@@ -52,6 +43,15 @@ export function movedTo(count: number, where: string): string {
   );
 }
 
+/**
+ * A `Mailbox/get` answer adopted: the tree, and -- on an account that is not
+ * the reader's own -- the subscriptions membership owes on it.
+ *
+ * Which account is the reader's own is asked of the session, never of the
+ * group classifier: that one answers nothing until the probe has listed the
+ * account, and a folder the reader is owed a subscription to is not something
+ * to decide on an answer that is still on its way.
+ */
 export function adoptMailboxes(accountId: Id, list: Mailbox[]): Record<Id, Mailbox> {
   const tree = mailboxMap(list);
   if (!isOwnMailAccount(useSession.getState().session, accountId))

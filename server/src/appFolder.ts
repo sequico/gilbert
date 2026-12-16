@@ -1338,20 +1338,6 @@ export async function findVisibleFile(
 }
 
 /**
- * A name in a visible folder that nothing is using yet.
- *
- * A file a person filed is theirs: a save under a name already taken there
- * adds a numbered one beside it instead of replacing what they have.
- * `note.txt`, `2-note.txt`, `3-note.txt` — the same shape the
- * extract action uses for two attachments that arrive with one name.
- *
- * The folder is read **once**, and the first free candidate is picked from that
- * listing. Looking each candidate up on its own would walk the folder path from
- * the root for every number it tried, so an extract into a folder already
- * holding hundreds of `n-note.txt` files would cost hundreds of round trips and
- * could be refused part-way through.
- */
-/**
  * A node of the visible tree — a document or a folder — by its path.
  *
  * `findVisibleFile` answers the writers that must not replace a folder; this
@@ -1378,6 +1364,20 @@ export async function findVisibleNode(
   return found ? { file: found, directory: found.nodeType === "directory" } : null;
 }
 
+/**
+ * A name in a visible folder that nothing is using yet.
+ *
+ * A file a person filed is theirs: a save under a name already taken there
+ * adds a numbered one beside it instead of replacing what they have.
+ * `note.txt`, `2-note.txt`, `3-note.txt` — the same shape the
+ * extract action uses for two attachments that arrive with one name.
+ *
+ * The folder is read **once**, and the first free candidate is picked from that
+ * listing. Looking each candidate up on its own would walk the folder path from
+ * the root for every number it tried, so an extract into a folder already
+ * holding hundreds of `n-note.txt` files would cost hundreds of round trips and
+ * could be refused part-way through.
+ */
 export async function unusedVisibleName(
   ctx: Ctx,
   accountId: string,

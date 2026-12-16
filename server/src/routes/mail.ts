@@ -16,7 +16,7 @@ import { icsProxyHandler } from "../icsproxy.js";
 import { imageProxyHandler } from "../imageproxy.js";
 import { ALIVE_FRAME, followAccount, attach as pushAttach } from "../push.js";
 import { forgetRemembered } from "../requestMemory.js";
-import { writesTheTree } from "../shared/appFolder.js";
+import { FILENODE_SET, writesTheTree } from "../shared/appFolder.js";
 import { CAPABILITIES } from "../shared/capabilities.js";
 import { isInlineSafe } from "../shared/media.js";
 import { withoutBidiControls } from "../shared/text.js";
@@ -66,6 +66,47 @@ function sessionHoldsAccount(
   accountId: string,
 ): boolean {
   return Object.hasOwn(session.accounts ?? {}, accountId);
+}
+
+/**
+ * A forwarded JMAP body watched for a FileNode write as it streams.
+ *
+ * A session that may administer streams straight through without the body
+ * being held, so the write marker is scanned chunk by chunk with a tail kept
+ * across chunk boundaries. The quoted method name is enough: a body that only
+ * carries it as a value forgets one extra read, which costs nothing, while
+ * missing a real `FileNode/set` would leave an agent reading a stale level.
+ */
+function forgetTreeWrites(
+  stream: ReadableStream<Uint8Array>,
+): ReadableStream<Uint8Array> {
+  const marker = JSON.stringify(FILENODE_SET);
+  const decoder = new TextDecoder();
+  let tail = "";
+  let seen = false;
+  return stream.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        if (!seen) {
+          const text = tail + decoder.decode(chunk, { stream: true });
+          if (text.includes(marker)) {
+            seen = true;
+            tail = "";
+            forgetRemembered();
+          } else {
+            tail = text.slice(-(marker.length - 1));
+          }
+        }
+        controller.enqueue(chunk);
+      },
+      flush() {
+        if (!seen) {
+          tail += decoder.decode();
+          if (tail.includes(marker)) forgetRemembered();
+        }
+      },
+    }),
+  );
 }
 
 export function registerMailRoutes(api: Hono<Env>): void {
@@ -130,6 +171,8 @@ export function registerMailRoutes(api: Hono<Env>): void {
         return administrationRefusal(c, config.administration, gate.method);
       }
       body = gate.body;
+    } else if (body) {
+      body = forgetTreeWrites(body);
     }
     try {
       const upstream = await sessionUpstream(session);

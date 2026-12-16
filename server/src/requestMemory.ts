@@ -12,8 +12,10 @@
  * A memory is wrong the moment something is written, and every write this
  * process *sends* forgets them: `JmapClient` whenever a `FILENODE_SET` goes
  * through it -- a helper's write, a route's, a fixture's, another request's --
- * and `/api/jmap` on the forwarded bodies it carries, which is the path the
- * browser's own file writes take (`writesTheTree`, `shared/appFolder.ts`). So
+ * and `/api/jmap` on every forwarded body it carries — checked with
+ * `writesTheTree` when held, and scanned as it streams for a session that may
+ * administer — which is the path the browser's own file writes take
+ * (`shared/appFolder.ts`, `routes/mail.ts`). So
  * no writer has to know that any memory exists, and a reader is not served a
  * listing from before a write it never made. The mock writes its own arrays
  * directly, the way the server it simulates would, and is not a writer of this

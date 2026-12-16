@@ -4,7 +4,7 @@
  * `\w` without the `u` flag is ASCII, which is what rules out the obvious
  * `subject.replace(/[^\w.-]+/g, "_")`: every character of a Russian, Japanese
  * or Chinese subject fails the class, so those messages download as a row of
- * underscores. Gilbert ships in ten languages besides English, so the subjects
+ * underscores. Gilbert ships in eleven languages besides English, so the subjects
  * that rule handles worst are most of the world's.
  *
  * What is actually unsafe in a filename is a much shorter list than "not
