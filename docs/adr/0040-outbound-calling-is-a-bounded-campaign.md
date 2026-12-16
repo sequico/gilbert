@@ -14,7 +14,7 @@ group that exists for outbound work alone be worked at all.
 A campaign's list is one document, `outbound/rows/<campaignUid>.json`: one read
 when Today opens, one write when a paste fills it, and a compare-and-set retry for
 the callers of one list who land together (`server/src/outbound/documents.ts`). The
-pane draws the queue twenty rows at a time, the rest behind one press.
+pane draws the queue ten rows at a time, the rest behind one press.
 
 A number the group's cards already carry is matched at the import through an index
 beside the campaigns, rebuilt whenever the card store's state has moved
@@ -42,6 +42,11 @@ runs on states it: a member's own session reads and writes a group's folder, whe
 or not the installation's agent was ever given that group. The mock cannot
 demonstrate it — it answers a member with full rights — so nothing here is claimed on
 the mock's authority, and the door needs no agent grant to be correct.
+
+The card index reads the `ContactCard` state with `ContactCard/get { ids: [] }`
+(`server/src/contactCardState.ts`); that a real server answers a `state` for an
+empty id list rather than refusing the call is **owed its live probe** and is
+pinned on the mock side by `server/src/mock/contact-card-state.test.ts`.
 
 ## Context
 

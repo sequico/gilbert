@@ -14,6 +14,7 @@
  */
 
 import type { Ctx } from "../appFolder.js";
+import { contactCardState } from "../contactCardState.js";
 import { JMAP_CONTACTS, JmapClient } from "../jmap.js";
 import type { CardIndexDoc, RowCard } from "../shared/outbound.js";
 import { readCardIndexDoc, writeCardIndex } from "./documents.js";
@@ -29,15 +30,7 @@ interface CardShape {
   titles?: Record<string, { name?: unknown }>;
 }
 
-/** The account's card state, the stamp the index is rebuilt against. */
-async function cardState(client: JmapClient, accountId: string): Promise<string> {
-  const res = await client.call<{ state?: unknown }>(
-    "ContactCard/get",
-    { accountId, ids: [] },
-    [JMAP_CONTACTS],
-  );
-  return typeof res.state === "string" ? res.state : "";
-}
+
 
 /** Every number the group's cards carry, canonical, with the card that carries it. */
 async function buildIndex(
@@ -109,6 +102,35 @@ async function bookId(client: JmapClient, accountId: string): Promise<string> {
  * the paste become the card's first note, because they are what the caller knew
  * before the conversation started.
  */
+/** Whether a contact card of the group carries this id. */
+export async function cardExists(
+  ctx: Ctx,
+  accountId: string,
+  cardUid: string,
+): Promise<boolean> {
+  const client = new JmapClient(ctx);
+  const res = await client.call<{ list?: Array<{ id?: unknown }> }>(
+    "ContactCard/get",
+    { accountId, ids: [cardUid], properties: ["id"] },
+    [JMAP_CONTACTS],
+  );
+  return (res.list ?? []).some((card) => card.id === cardUid);
+}
+
+/** Remove a card created only for a settlement that did not land. */
+export async function destroyCard(
+  ctx: Ctx,
+  accountId: string,
+  cardUid: string,
+): Promise<void> {
+  const client = new JmapClient(ctx);
+  await client.call(
+    "ContactCard/set",
+    { accountId, destroy: [cardUid] },
+    [JMAP_CONTACTS],
+  );
+}
+
 export async function createCardFor(
   ctx: Ctx,
   accountId: string,
@@ -151,7 +173,7 @@ export async function readCardIndex(
   accountId: string,
 ): Promise<Record<string, string>> {
   const client = new JmapClient(ctx);
-  const state = await cardState(client, accountId);
+  const state = await contactCardState(client, accountId);
   const held = await readCardIndexDoc(ctx, accountId);
   if (held && held.cardState === state) return held.cards;
 

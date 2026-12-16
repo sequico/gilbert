@@ -15,11 +15,12 @@ import { readCardIndex, readRowCards } from "../outbound/cards.js";
 import {
   listCampaigns,
   mutateDoNotCall,
+  readCampaign,
   readCardCalls,
   readDoNotCall,
   readRows,
 } from "../outbound/documents.js";
-import { OutboundError } from "../outbound/errors.js";
+import { campaignMissing, OutboundError } from "../outbound/errors.js";
 import { normaliseNumber } from "../outbound/phone.js";
 import { todayQueue } from "../outbound/queue.js";
 import { campaignAccount } from "../outbound/scope.js";
@@ -253,7 +254,7 @@ export function registerOutboundRoutes(api: Hono<Env>): void {
       );
       return c.json({
         ok: true,
-        added: imported.rows.length,
+        added: imported.added,
         matched: imported.matched,
         duplicate: imported.duplicate,
         blocked: imported.blocked,
@@ -310,7 +311,16 @@ export function registerOutboundRoutes(api: Hono<Env>): void {
         c.get("session"),
         required(c.req.query("group"), "group"),
       );
-      const { docs } = await readRows(ctx, accountId, c.req.param("uid"));
+      const uid = c.req.param("uid");
+      const campaign = await readCampaign(ctx, accountId, uid);
+      if (!campaign) throw campaignMissing(uid);
+      const { docs, problems } = await readRows(ctx, accountId, uid);
+      if (problems.length)
+        throw new OutboundError(
+          "outbound_unreadable",
+          `The list of campaign "${uid}" cannot be read: ${problems.join("; ")}`,
+          409,
+        );
       return c.json({ ok: true, rows: docs });
     } catch (err) {
       return outboundFailure(c, err);

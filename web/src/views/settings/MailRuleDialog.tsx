@@ -1,18 +1,20 @@
 import { errorMessage } from "@gilbert/shared/errors";
 import {
+  ADDRESS_CONDITION_TYPES,
   MESSAGE_KINDS,
   SENT_TO_ME_PLACEMENTS,
   SENSITIVITY_LEVELS,
+  TEXT_CONDITION_TYPES,
 } from "@gilbert/shared/mailRule";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { Id } from "@/jmap/types";
-import { isValidEmail } from "@/lib/address";
 import { fromInputDateTime, toInputDateTime, toUTCDate } from "@/lib/dates";
 import { t as translate } from "@/lib/i18n";
 import {
   actionsToItems,
   conditionTypeLabel,
+  isValidEmailAddress,
   itemsToActions,
   mailRuleInvalid,
   messageKindLabel,
@@ -63,16 +65,6 @@ function utcDateValue(local: string): string {
   return Number.isNaN(date.getTime()) ? "" : toUTCDate(date);
 }
 
-const ADDRESS_TYPES = ["From", "To", "Cc", "ToOrCc", "RecipientAddress"] as const;
-const TEXT_TYPES = [
-  "Subject",
-  "Body",
-  "SubjectOrBody",
-  "AttachmentName",
-  "AttachmentType",
-  "RecipientDetail",
-] as const;
-
 function conditionKey(c: MailRuleCondition): string {
   switch (c["@type"]) {
     case "From":
@@ -102,9 +94,9 @@ function conditionKey(c: MailRuleCondition): string {
 }
 
 const isAddress = (c: MailRuleCondition): boolean =>
-  (ADDRESS_TYPES as readonly string[]).includes(c["@type"]);
+  (ADDRESS_CONDITION_TYPES as readonly string[]).includes(c["@type"]);
 const isText = (c: MailRuleCondition): boolean =>
-  (TEXT_TYPES as readonly string[]).includes(c["@type"]);
+  (TEXT_CONDITION_TYPES as readonly string[]).includes(c["@type"]);
 
 function valueOf(c: MailRuleCondition): string {
   if (isAddress(c) || isText(c) || c["@type"] === "Header")
@@ -209,7 +201,7 @@ export function MailRuleDialog({
         .split(",")
         .map((x) => x.trim())
         .filter(Boolean)
-        .some((address) => !isValidEmail(address)),
+        .some((address) => !isValidEmailAddress(address)),
   );
   const missingRedirect = items.some(
     (a) =>
@@ -687,7 +679,7 @@ export function MailRuleDialog({
                     .split(",")
                     .map((x) => x.trim())
                     .filter(Boolean)
-                    .some((address) => !isValidEmail(address))
+                    .some((address) => !isValidEmailAddress(address))
                     ? "input invalid"
                     : "input"
                 }
@@ -713,7 +705,7 @@ export function MailRuleDialog({
                   .split(",")
                   .map((x) => x.trim())
                   .filter(Boolean)
-                  .some((address) => !isValidEmail(address)) && (
+                  .some((address) => !isValidEmailAddress(address)) && (
                   <span className="hint" style={{ color: "var(--danger)" }}>
                     {translate(
                       "That is not an email address, so the mail this rule matches would never arrive.",

@@ -1,10 +1,11 @@
 /**
  * The outbound documents (ADR 0040), as both tiers name them.
  *
- * A campaign is the root document and its rows are documents of their own, so
- * two callers of one list never write the same file. Everything here is a claim
- * about a stored document an installation already holds: a field moves with every
- * reader and writer of it in one change, or it does not move.
+ * A campaign is the root document and its list is one document of its own, so
+ * two callers of one list share the compare-and-set and a lost race is retried
+ * against the list as the winner left it. Everything here is a claim about a
+ * stored document an installation already holds: a field moves with every reader
+ * and writer of it in one change, or it does not move.
  *
  * What a row does **not** hold is what makes this area an operation rather than a
  * CRM: there is no stage, no value and no owner of an account — the row dies with
@@ -274,7 +275,7 @@ function isScriptRef(value: unknown): value is CampaignScriptRef {
 }
 
 function isWindow(value: unknown): value is CampaignWindow {
-  return isRecord(value) && isNullableString(value.from) && isNullableString(value.to);
+  return isRecord(value) && isNullableInstant(value.from) && isNullableInstant(value.to);
 }
 
 function isClaim(value: unknown): value is RowClaim {
@@ -323,6 +324,12 @@ export function isCampaignDoc(value: unknown): value is CampaignDoc {
     return false;
   }
   if (!isWindow(value.window)) return false;
+  if (
+    value.window.from !== null &&
+    value.window.to !== null &&
+    Date.parse(value.window.from) > Date.parse(value.window.to)
+  )
+    return false;
   if (!isCampaignState(value.state)) return false;
   return isInstant(value.createdAt) && isString(value.createdBy);
 }

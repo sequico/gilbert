@@ -16,7 +16,7 @@ export const CLAIM_LEASE_MS = 15 * 60 * 1000;
 
 export type TakeResult =
   | { ok: true; row: RowDoc }
-  | { ok: false; reason: "settled" | "held_by_other" };
+  | { ok: false; reason: "settled" | "held_by_other" | "not_due" };
 
 /** Take a row: the caller holds it until the lease lapses. */
 export function takeRow(
@@ -24,6 +24,8 @@ export function takeRow(
   { by, now, leaseMs = CLAIM_LEASE_MS }: { by: string; now: Date; leaseMs?: number },
 ): TakeResult {
   if (row.state !== "open") return { ok: false, reason: "settled" };
+  if (row.nextCallAt !== null && Date.parse(row.nextCallAt) > now.getTime())
+    return { ok: false, reason: "not_due" };
   if (heldByOther(row, by, now)) return { ok: false, reason: "held_by_other" };
   return {
     ok: true,
@@ -52,7 +54,7 @@ export interface SettleInput {
 
 export type SettleResult =
   | { ok: true; row: RowDoc }
-  | { ok: false; reason: "settled" | "held_by_other" | "unknown_outcome" };
+  | { ok: false; reason: "settled" | "held_by_other" | "not_mine" | "unknown_outcome" };
 
 /**
  * Give a taken row back before its call.
@@ -79,6 +81,8 @@ export function settleRow(
 ): SettleResult {
   if (row.state !== "open") return { ok: false, reason: "settled" };
   if (heldByOther(row, by, at)) return { ok: false, reason: "held_by_other" };
+  if (!claimIsLive(row.claim, at) || row.claim.by !== by)
+    return { ok: false, reason: "not_mine" };
   // An outcome the campaign never named is a caller writing into a vocabulary
   // that does not exist, and the row would carry a word no screen can label.
   if (!outcomes.includes(outcome)) return { ok: false, reason: "unknown_outcome" };

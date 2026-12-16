@@ -7,6 +7,7 @@
  * editor reads and writes them, the mock reproduces the server's parsing and
  * canonicalisation, and both use these definitions so they cannot drift.
  */
+import { isEmailAddress } from "./address.js";
 import type { Id } from "./jmap.js";
 
 export type MailRuleAddressOperator = "is" | "contains" | "domain" | "matches";
@@ -178,7 +179,6 @@ export interface SenderEntry {
 
 export const HEADER_NAME_RE = /^[A-Za-z0-9._-]+$/;
 const DOMAIN_RE = /^[^\s@*?\\]+$/;
-const ADDRESS_LOCAL_RE = /^[^\s@]+$/;
 const WEEKDAYS = new Set([
   "monday",
   "tuesday",
@@ -444,12 +444,7 @@ export function isValidDomain(domain: string): boolean {
 }
 
 export function isValidEmailAddress(address: string): boolean {
-  if (/\s/.test(address)) return false;
-  const at = address.indexOf("@");
-  if (at <= 0 || at !== address.lastIndexOf("@") || at === address.length - 1) return false;
-  const local = address.slice(0, at);
-  const domain = address.slice(at + 1);
-  return ADDRESS_LOCAL_RE.test(local) && isValidDomain(domain);
+  return isEmailAddress(address);
 }
 
 /** A blocked/safe sender entry: an email address or a domain written `@domain`. */

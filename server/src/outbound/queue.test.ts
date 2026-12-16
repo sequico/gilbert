@@ -72,6 +72,17 @@ test("a call due later is not in Today, and is counted", () => {
   assert.equal(upcoming, 1);
 });
 
+test("a claimed row due later is not offered as mine", () => {
+  const claimedLater = row({
+    uid: "claimed-later",
+    claim: claim("sam", "2026-10-28T10:15:00Z"),
+    nextCallAt: "2026-10-29T09:00:00Z",
+  });
+  const { queue, upcoming } = todayQueue([claimedLater], { caller: "sam", now });
+  assert.deepEqual(queue, []);
+  assert.equal(upcoming, 1);
+});
+
 test("a row that is settled is not work", () => {
   const done = row({ uid: "done", state: "done" });
   const result = todayQueue([done], { caller: "sam", now });

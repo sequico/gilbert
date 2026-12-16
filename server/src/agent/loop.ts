@@ -503,6 +503,8 @@ export class AgentLoop {
    * was the only thing that ever said otherwise.
    */
   private readonly cursorUnreadable = new Set<string>();
+  /** The switched-off pass's notice document, when unreadable and left untouched. */
+  private readonly noticeUnreadable = new Set<string>();
   /**
    * The claim this process is working under, as the document names it.
    *
@@ -807,6 +809,7 @@ export class AgentLoop {
       this.cursorAt.clear();
       this.savedCursor.clear();
       this.cursorUnreadable.clear();
+      this.noticeUnreadable.clear();
       this.notices.clear();
       this.noticeAt.clear();
       this.noticeSaved.clear();
@@ -1821,12 +1824,15 @@ export class AgentLoop {
       this.noticeSaved.set(accountId, JSON.stringify(held.cursor));
       return null;
     } catch (err) {
+      this.noticeUnreadable.add(accountId);
       return errorMessage(err);
     }
   }
 
   /** Record how far the notices have read, in their own document. */
   private async saveNotice(accountId: string): Promise<void> {
+    // A notice document this build could not read is left exactly as it is.
+    if (this.noticeUnreadable.has(accountId)) return;
     const cursor = this.notices.get(accountId);
     if (!cursor) return;
     const reached = JSON.stringify(cursor);

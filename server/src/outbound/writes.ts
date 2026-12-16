@@ -16,12 +16,13 @@ import type {
   RowDoc,
 } from "../shared/outbound.js";
 import { claimIsLive } from "../shared/outbound.js";
-import { createCardFor } from "./cards.js";
+import { cardExists, createCardFor, destroyCard } from "./cards.js";
 import {
   appendCardCall,
   mutateCampaign,
   mutateRow,
   mutateRows,
+  mutateRowsWith,
   readCampaign,
   readRow,
   readRows,
@@ -88,6 +89,8 @@ export async function openCampaign(
 
 export interface ImportedList extends ImportPlan {
   campaignUid: string;
+  /** Rows that landed after the latest rows were checked under the CAS. */
+  added: number;
 }
 
 /**
@@ -114,14 +117,34 @@ export async function importList(
     (row) => row.e164,
   );
   const plan = planImport({ campaignUid, text, ...known, existing, now, newUid });
-  if (plan.rows.length > 0) {
-    await mutateRows(ctx, accountId, campaignUid, (rows) => [...rows, ...plan.rows]);
-  }
-  return { ...plan, campaignUid };
+  if (plan.rows.length === 0) return { ...plan, campaignUid, added: 0 };
+  const outcome = await mutateRowsWith(ctx, accountId, campaignUid, (rows) => {
+    const held = new Set(rows.map((row) => row.e164));
+    const fresh = plan.rows.filter((row) => !held.has(row.e164));
+    const skipped = plan.rows.length - fresh.length;
+    const value = {
+      rows: fresh,
+      added: fresh.length,
+      duplicate: plan.duplicate + skipped,
+      matched: fresh.filter((row) => row.cardUid !== null).length,
+    };
+    return { rows: [...rows, ...fresh], value };
+  });
+  return {
+    ...plan,
+    rows: outcome.value.rows,
+    added: outcome.value.added,
+    duplicate: outcome.value.duplicate,
+    matched: outcome.value.matched,
+    campaignUid,
+  };
 }
 
 /** Why an act on a row was refused, as the rules beside this module state it. */
-type RowRefusal = Extract<SettleResult, { ok: false }>["reason"] | "not_mine";
+type RowRefusal =
+  | Extract<SettleResult, { ok: false }>["reason"]
+  | "not_mine"
+  | "not_due";
 
 /**
  * The refusal a caller reads when an act on a row is not allowed.
@@ -151,6 +174,12 @@ function rowRefusal(reason: RowRefusal, outcome = ""): OutboundError {
         "This row is not in your hands any more: the claim lapsed or somebody else took it.",
         409,
       );
+    case "not_due":
+      return new OutboundError(
+        "row_not_due",
+        "This row is due later: it is not in Today yet.",
+        409,
+      );
   }
 }
 
@@ -175,9 +204,14 @@ export async function closeCampaign(
   }: { carry: boolean; createdBy: string; now: Date; newUid: () => string },
 ): Promise<{ campaign: CampaignDoc; successor: CampaignDoc | null; carried: number }> {
   const campaign = await openCampaign(ctx, accountId, campaignUid);
-  const open = (await readRows(ctx, accountId, campaignUid)).docs.filter(
-    (row) => row.state === "open",
-  );
+  const read = await readRows(ctx, accountId, campaignUid);
+  if (read.problems.length)
+    throw new OutboundError(
+      "outbound_unreadable",
+      `The list of campaign "${campaignUid}" cannot be read: ${read.problems.join("; ")}`,
+      409,
+    );
+  const open = read.docs.filter((row) => row.state === "open");
 
   let successor: CampaignDoc | null = null;
   let carried = 0;
@@ -287,23 +321,82 @@ export async function settle(
    * again inside the write, where they decide under the compare-and-set — this is
    * the same pure function, not a second copy of them.
    */
-  const refusable = settleRow(before, { ...input, cardUid: null }, outcomes);
+  const namedCard = input.cardUid ?? before.cardUid ?? null;
+  const refusable = settleRow(before, { ...input, cardUid: namedCard }, outcomes);
   if (!refusable.ok) throw rowRefusal(refusable.reason, input.outcome);
+  if (input.cardUid && !(await cardExists(ctx, accountId, input.cardUid)))
+    throw new OutboundError(
+      "card_not_found",
+      `No contact card "${input.cardUid}" is in this group.`,
+      400,
+    );
 
   // The first call to a number is what makes it somebody the group knows.
-  const cardUid =
-    input.cardUid ??
-    before.cardUid ??
-    (await createCardFor(ctx, accountId, { number: before.e164, note: before.context }));
+  let cardUid = namedCard;
+  let builtCard = false;
+  if (cardUid === null) {
+    cardUid = await createCardFor(ctx, accountId, {
+      number: before.e164,
+      note: before.context,
+    });
+    builtCard = true;
+  }
 
-  const settled = await mutateRow(ctx, accountId, campaignUid, rowUid, (doc) => {
-    const result = settleRow(doc, { ...input, cardUid }, outcomes);
-    if (result.ok) return result.row;
-    throw rowRefusal(result.reason, input.outcome);
-  });
+  let settled: RowDoc;
+  try {
+    settled = await mutateRow(ctx, accountId, campaignUid, rowUid, (doc) => {
+      const result = settleRow(doc, { ...input, cardUid }, outcomes);
+      if (result.ok) return result.row;
+      throw rowRefusal(result.reason, input.outcome);
+    });
+  } catch (err) {
+    if (builtCard) await destroyCard(ctx, accountId, cardUid).catch(() => {});
+    throw err;
+  }
 
   // The call also belongs to the card, which outlives the campaign that made it.
   const call = settled.calls.at(-1);
-  if (call) await appendCardCall(ctx, accountId, cardUid, call);
+  if (call) {
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await appendCardCall(ctx, accountId, cardUid, call);
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    if (lastError) {
+      /*
+       * The row changed but the card log did not: undo the row settlement when
+       * the row is still exactly what this call wrote, so a failed settlement
+       * leaves both documents as they were, and drop a card created only for it.
+       */
+      let reverted = false;
+      try {
+        await mutateRow(ctx, accountId, campaignUid, rowUid, (current) => {
+          if (JSON.stringify(current) !== JSON.stringify(settled))
+            throw new OutboundError(
+              "row_moved",
+              "The row moved while the card log was being written.",
+              409,
+            );
+          return before;
+        });
+        reverted = true;
+      } catch {
+        /* leave the row as settled and report the inconsistency */
+      }
+      if (builtCard && reverted) await destroyCard(ctx, accountId, cardUid).catch(() => {});
+      if (!reverted)
+        throw new OutboundError(
+          "outbound_card_log_failed",
+          "The call was recorded on the row, but the card's call log could not be updated. Try the card again before continuing.",
+          502,
+        );
+      throw lastError instanceof Error ? lastError : new Error(String(lastError));
+    }
+  }
   return settled;
 }

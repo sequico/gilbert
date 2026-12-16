@@ -61,6 +61,14 @@ test("a settled row is not work", () => {
   });
 });
 
+test("a row due later is not taken before its date", () => {
+  const later = row({ nextCallAt: "2026-10-29T09:00:00Z" });
+  assert.deepEqual(takeRow(later, { by: "sam", now }), {
+    ok: false,
+    reason: "not_due",
+  });
+});
+
 test("a settlement records the call and releases the row", () => {
   const taken = takeRow(row(), { by: "sam", now });
   assert.equal(taken.ok, true);
@@ -81,9 +89,19 @@ test("a settlement records the call and releases the row", () => {
   );
 });
 
+test("a row not held by the caller cannot be settled", () => {
+  assert.deepEqual(
+    settleRow(row(), { outcome, note: null, by: "sam", at: now }, [outcome]),
+    { ok: false, reason: "not_mine" },
+  );
+});
+
 test("a date settles the row for later, not for good", () => {
+  const taken = takeRow(row(), { by: "sam", now });
+  assert.equal(taken.ok, true);
+  if (!taken.ok) return;
   const settled = settleRow(
-    row(),
+    taken.row,
     { outcome, note: null, by: "sam", at: now, nextCallAt: "2026-11-02T09:00:00Z" },
     [outcome],
   );
@@ -94,8 +112,15 @@ test("a date settles the row for later, not for good", () => {
 });
 
 test("an outcome the campaign never named is refused, and nothing is written", () => {
+  const taken = takeRow(row(), { by: "sam", now });
+  assert.equal(taken.ok, true);
+  if (!taken.ok) return;
   assert.deepEqual(
-    settleRow(row(), { outcome: "whatever", note: null, by: "sam", at: now }, [outcome]),
+    settleRow(
+      taken.row,
+      { outcome: "whatever", note: null, by: "sam", at: now },
+      [outcome],
+    ),
     {
       ok: false,
       reason: "unknown_outcome",
@@ -104,8 +129,11 @@ test("an outcome the campaign never named is refused, and nothing is written", (
 });
 
 test("a call that names somebody points the row at the card", () => {
+  const taken = takeRow(row(), { by: "sam", now });
+  assert.equal(taken.ok, true);
+  if (!taken.ok) return;
   const settled = settleRow(
-    row(),
+    taken.row,
     { outcome, note: null, by: "sam", at: now, cardUid: "card-9" },
     [outcome],
   );

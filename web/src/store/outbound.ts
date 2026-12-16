@@ -31,7 +31,9 @@ interface OutboundState {
  * The read in flight, so the tree and the pane asking at the same moment cost one
  * request rather than two: both call `load` with the same group on mount.
  */
-let reading: { group: string; promise: Promise<void> } | null = null;
+let reading: { group: string; generation: number; promise: Promise<void> } | null =
+  null;
+let generation = 0;
 
 export const useOutbound = create<OutboundState>((set) => ({
   group: "",
@@ -40,11 +42,22 @@ export const useOutbound = create<OutboundState>((set) => ({
   findings: [],
   // A campaign belongs to one group, so moving group drops the filter with it and
   // the list of the group being left is not left on screen.
-  selectGroup: (group) => set({ group, campaign: "", campaigns: [], findings: [] }),
+  selectGroup: (group) => {
+    generation += 1;
+    reading = null;
+    set({ group, campaign: "", campaigns: [], findings: [] });
+  },
   filterCampaign: (campaign) => set({ campaign }),
   load: async (group) => {
-    if (reading?.group === group) return reading.promise;
+    if (
+      reading &&
+      reading.group === group &&
+      reading.generation === generation
+    )
+      return reading.promise;
+    const requestGeneration = generation;
     const promise = listCampaigns(group).then((answer) => {
+      if (requestGeneration !== generation) return;
       const running = new Set(
         answer.campaigns
           .filter((entry) => entry.state === "running")
@@ -58,11 +71,12 @@ export const useOutbound = create<OutboundState>((set) => ({
         campaign: now.campaign !== "" && !running.has(now.campaign) ? "" : now.campaign,
       }));
     });
-    reading = { group, promise };
+    const entry = { group, generation: requestGeneration, promise };
+    reading = entry;
     try {
       await promise;
     } finally {
-      if (reading?.group === group) reading = null;
+      if (reading === entry) reading = null;
     }
   },
 }));

@@ -38,9 +38,11 @@ type Band = "mine" | "due" | "free" | "later";
 const ORDER: Record<Band, number> = { mine: 0, due: 1, free: 2, later: 3 };
 
 function bandOf(row: RowDoc, caller: string, now: Date): Band {
+  if (row.nextCallAt !== null && Date.parse(row.nextCallAt) > now.getTime())
+    return "later";
   if (claimIsLive(row.claim, now) && row.claim.by === caller) return "mine";
   if (row.nextCallAt === null) return "free";
-  return Date.parse(row.nextCallAt) <= now.getTime() ? "due" : "later";
+  return "due";
 }
 
 /** The key within a band: the oldest claim, the earliest date, the oldest row. */

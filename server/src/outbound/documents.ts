@@ -46,10 +46,10 @@ import { campaignMissing, OutboundError, requireState, rowMissing } from "./erro
 /**
  * How many attempts a campaign's list gets.
  *
- * One document holds a whole list, so two callers settling two rows of it collide
- * where two callers of two row files never did. A call takes minutes and a write
- * milliseconds, so a second or two of retries is enough for the callers a group
- * actually has on the phone at once.
+ * One document holds a whole list, so two callers settling two rows of it share
+ * the compare-and-set and a lost race is retried against the list as the winner
+ * left it. A call takes minutes and a write milliseconds, so a second or two of
+ * retries is enough for the callers a group actually has on the phone at once.
  */
 const ROWS_ATTEMPTS = 5;
 
@@ -195,13 +195,17 @@ async function readAll<T>(
   return { docs, problems };
 }
 
-/** One campaign, or null when it is not there or this build cannot read it. */
+/** One campaign, or null when it is not there; an unreadable one is refused. */
 export async function readCampaign(
   ctx: Ctx,
   accountId: string,
   uid: string,
 ): Promise<CampaignDoc | null> {
-  return readDoc(ctx, accountId, campaignPath(uid), isCampaignDoc);
+  const held = await readAppJsonForWrite(ctx, accountId, campaignPath(uid));
+  if (held.kind === "absent") return null;
+  if (held.kind === "unreadable" || !isCampaignDoc(held.doc))
+    throw unreadable(`The campaign "${uid}"`);
+  return held.doc;
 }
 
 /** One row of a campaign, or null when it is not there. */
@@ -317,6 +321,37 @@ export async function mutateRows(
   return next.rows;
 }
 
+/**
+ * Change a campaign's list under the compare-and-set and carry a value out of
+ * the successful attempt. The value belongs to the attempt that landed, so a
+ * retry recomputes it against the rows the winner left.
+ */
+export async function mutateRowsWith<T>(
+  ctx: Ctx,
+  accountId: string,
+  campaignUid: string,
+  mutate: (rows: RowDoc[]) => { rows: RowDoc[]; value: T },
+): Promise<{ rows: RowDoc[]; value: T }> {
+  let value!: T;
+  let rows: RowDoc[] = [];
+  await mutateAt<RowsDoc>(
+    ctx,
+    accountId,
+    rowsPath(campaignUid),
+    isRowsDoc,
+    () => ({ version: 1, rows: [] }),
+    (doc) => {
+      const result = mutate(doc.rows);
+      rows = result.rows;
+      value = result.value;
+      return { ...doc, rows: result.rows };
+    },
+    `The list of campaign "${campaignUid}"`,
+    ROWS_ATTEMPTS,
+  );
+  return { rows, value };
+}
+
 /** Change one row of a campaign under the compare-and-set. */
 export async function mutateRow(
   ctx: Ctx,
@@ -369,16 +404,19 @@ export async function readCardCalls(
   accountId: string,
   cardUid: string,
 ): Promise<CardCallsDoc> {
-  const doc = await readDoc(ctx, accountId, cardCallsPath(cardUid), isCardCallsDoc);
-  return (
-    doc ?? {
+  const path = cardCallsPath(cardUid);
+  const held = await readAppJsonForWrite(ctx, accountId, path);
+  if (held.kind === "absent")
+    return {
       version: 1,
       cardUid,
       calls: [],
       trimmed: 0,
       updatedAt: new Date(0).toISOString(),
-    }
-  );
+    };
+  if (held.kind === "unreadable" || !isCardCallsDoc(held.doc))
+    throw unreadable(`The calls of card "${cardUid}"`);
+  return held.doc;
 }
 
 /** Add one call to a card's log, keeping the window the row keeps. */
@@ -401,6 +439,18 @@ export async function appendCardCall(
       updatedAt: new Date(0).toISOString(),
     }),
     (doc) => {
+      // Idempotent: a retry after a lost response must not double the entry.
+      if (
+        doc.calls.some(
+          (existing) =>
+            existing.at === call.at &&
+            existing.by === call.by &&
+            existing.outcome === call.outcome &&
+            existing.note === call.note &&
+            existing.cardUid === call.cardUid,
+        )
+      )
+        return doc;
       const { calls, dropped } = windowCalls(doc.calls, call);
       return {
         ...doc,
@@ -413,6 +463,8 @@ export async function appendCardCall(
   );
 }
 
+
+
 /** A list nobody has written yet: the state the group starts from. */
 function emptyDoNotCall(): DoNotCallDoc {
   return { version: 1, numbers: [], updatedAt: new Date(0).toISOString() };
@@ -420,8 +472,11 @@ function emptyDoNotCall(): DoNotCallDoc {
 
 /** The group's do-not-call list, or an empty one when none was written yet. */
 export async function readDoNotCall(ctx: Ctx, accountId: string): Promise<DoNotCallDoc> {
-  const doc = await readDoc(ctx, accountId, doNotCallPath(), isDoNotCallDoc);
-  return doc ?? emptyDoNotCall();
+  const held = await readAppJsonForWrite(ctx, accountId, doNotCallPath());
+  if (held.kind === "absent") return emptyDoNotCall();
+  if (held.kind === "unreadable" || !isDoNotCallDoc(held.doc))
+    throw unreadable("The do-not-call list");
+  return held.doc;
 }
 
 /** Change the group's do-not-call list under the compare-and-set. */
