@@ -46,11 +46,12 @@ import { absoluteUpstream, getUpstreamSession, upstreamFor } from "./upstream.js
 
 const USING = [CAPABILITIES.core, CAPABILITIES.mail];
 /**
- * An event the browser can see, sent when a stream is known to be live: at
- * once on fan-out, and when a relayed tab moves to fan-out. The client shows
- * "connected" only after an event arrives, not when the response opens -- the
- * relay answers before the mail server has (issue #71), so an open response
- * alone proves nothing. Relayed tabs get the mail server's own first ping.
+ * An event the browser can see, sent when the browser stream is open: at once
+ * on fan-out, when a relayed tab moves to fan-out, and by the relay routes as
+ * soon as their browser response is open. The client shows "connected" only
+ * after an event arrives, not when the response opens -- the response can open
+ * before the mail server is reached (issue #71) -- so the relay sends this
+ * rather than waiting for Stalwart's first ping, whose interval floors at 30 s.
  */
 export const ALIVE_FRAME = "event: ping\ndata: {}\n\n";
 const RENEW_BEFORE_MS = 60 * 60_000; // renew an hour before Stalwart expires it

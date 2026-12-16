@@ -172,16 +172,17 @@ export function relayPushRaw(
   /*
    * Answer the browser before the upstream has. The mail server sends nothing
    * on its event stream, not even response headers, until its first ping --
-   * thirty seconds in with `ping=30` -- and a proxy that gives up on a response
-   * that slow kept the live-updates dot on "reconnecting" for good (issue #71).
-   * A comment is a body byte, so no hop waits for one; EventSource ignores it.
-   * Whether the stream is *live* is proven by the first event, and on fan-out
-   * by `ALIVE_FRAME`.
+   * thirty seconds in with `ping=30` (Stalwart floors the interval at 30 s) --
+   * and a proxy that gives up on a response that slow kept the live-updates
+   * dot on "reconnecting" for good (issue #71). The browser stream is open now,
+   * so it gets the same liveness event as fan-out instead of waiting half a
+   * minute for the mail server's first one; an upstream failure still ends the
+   * stream and makes the client retry.
    */
   if (!out.headersSent) {
     out.writeHead(200, SSE_HEADERS);
     out.flushHeaders();
-    out.write(": relay\n\n");
+    out.write(`: relay\n\n${ALIVE_FRAME}`);
   }
   /*
    * The headers are already out, so a failure can only end the stream: the

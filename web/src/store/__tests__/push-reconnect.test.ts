@@ -78,8 +78,8 @@ describe("push reconnect", () => {
     const unsub = push.onReconnect(fn);
     push.start();
     latest().open();
-    // The relay answers before the mail server has, so an open stream can still
-    // be one that never delivers anything (issue #71).
+    // A response opening does not itself carry the relay's liveness event, so
+    // the client stays connecting until the ping arrives (issue #71).
     expect(push.state).toBe("connecting");
     latest().emit("ping");
     expect(push.state).toBe("connected");

@@ -487,14 +487,17 @@ export function registerMailRoutes(api: Hono<Env>): void {
        * Answer the browser at once, as relayPushRaw does, and end the stream if
        * the upstream fails. The mail server sends nothing on its event stream,
        * not even response headers, until its first ping -- thirty seconds in
-       * with `ping=30` -- so waiting for it left the live-updates dot on
-       * "reconnecting" for half a minute on every connect, and a proxy that
-       * gives up on a response that slow kept it there for good (issue #71).
+       * with `ping=30` (Stalwart floors the interval at 30 s) -- so waiting for
+       * it left the live-updates dot on "reconnecting" for half a minute on
+       * every connect, and a proxy that gives up on a response that slow kept
+       * it there for good (issue #71). The browser stream is open now, so it
+       * gets its liveness event immediately; an upstream failure still closes
+       * the stream and makes the client retry.
        */
       let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
       const body = new ReadableStream<Uint8Array>({
         start(ctrl) {
-          ctrl.enqueue(new TextEncoder().encode(": relay\n\n"));
+          ctrl.enqueue(new TextEncoder().encode(`: relay\n\n${ALIVE_FRAME}`));
         },
         async pull(ctrl) {
           try {

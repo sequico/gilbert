@@ -221,8 +221,8 @@ class PushManager {
      * Whether an event has arrived on this stream. An open stream is not proof
      * that updates flow: since the relay answers before the mail server has
      * (issue #71), a response can open and deliver nothing at all. Every live
-     * stream sends a ping soon after it starts -- the mail server's own, or
-     * ours on fan-out -- so the first event is the proof.
+     * stream sends a ping as soon as it starts -- the mail server's own, or
+     * ours on fan-out and on relay -- so the first event is the proof.
      */
     let proven = false;
     const alive = () => {
