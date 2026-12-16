@@ -3,8 +3,6 @@ import { test } from "node:test";
 import {
   base32Decode,
   base32Encode,
-  generateSecret,
-  otpauthUrl,
   parseOtpauthUrl,
   verifyTotp,
 } from "./totp.js";
@@ -113,19 +111,15 @@ test("the skew window covers a step either side and no further", () => {
   );
 });
 
-test("otpauth URLs round-trip through the parser", () => {
-  const secret = generateSecret();
-  const url = otpauthUrl({ secret, account: "ann@example.org", issuer: "Gilbert" });
-  assert.match(url, /^otpauth:\/\/totp\/Gilbert:ann%40example\.org\?/);
-  const parsed = parseOtpauthUrl(url);
-  assert.deepEqual(parsed, { secret, algorithm: "SHA1", digits: 6, period: 30 });
-});
-
-test("generated secrets are 160-bit and distinct", () => {
-  const a = generateSecret();
-  const b = generateSecret();
-  assert.equal(base32Decode(a)?.length, 20);
-  assert.notEqual(a, b);
+test("otpauth URLs parse to their parameters", () => {
+  const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  const url = `otpauth://totp/Gilbert:ann%40example.org?secret=${secret}&issuer=Gilbert&algorithm=SHA1&digits=6&period=30`;
+  assert.deepEqual(parseOtpauthUrl(url), {
+    secret,
+    algorithm: "SHA1",
+    digits: 6,
+    period: 30,
+  });
 });
 
 test("parseOtpauthUrl rejects anything that is not a usable TOTP URL", () => {

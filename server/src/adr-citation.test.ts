@@ -100,6 +100,14 @@ test("this repository passes, and it was actually read", () => {
   assert.ok(files.length > 50, "the tree was read");
   assert.ok(records.length >= 6, "the records that exist were found");
   assert.ok(result.ok, `unresolved citations:\n${formatReport(result).join("\n")}`);
+  const paths = new Set(files.map((one) => one.path));
+  for (const path of ["INSTALL.md", "CONTRIBUTING.md", "docs/releasing.md"]) {
+    assert.ok(paths.has(path), `${path} is scanned for citations`);
+  }
+  assert.ok(
+    [...paths].some((path) => path.startsWith("docs/adr/")),
+    "the records are scanned for citations too",
+  );
 });
 
 /* ----------------------------------------------------------------- */

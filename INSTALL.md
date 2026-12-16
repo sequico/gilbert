@@ -311,10 +311,11 @@ defaults, not to Gilbert's.
 
 ## Rebranding
 
-`branding.appName` (environment `APP_NAME`) sets the installation's name;
-`SOURCE_URL` points at your source for the AGPL offer; the logo, icons and
-palette are files (`web/public/img/logo.png`, `logo-inverse.png`, `mark.png`,
-`mark-inverse.png`).
+`branding.appName` in the installation document (Administration → Installation)
+sets the installation's name for a booted process; `APP_NAME` only names a
+process with no boot. `SOURCE_URL` points at your source for the AGPL offer; the
+logo, icons and palette are files (`web/public/img/logo.png`,
+`logo-inverse.png`, `mark.png`, `mark-inverse.png`).
 
 ## One server replica
 

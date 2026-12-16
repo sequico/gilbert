@@ -122,7 +122,11 @@ sign-out; enforcement is the middleware, not the view.
 `POST /api/account/password` clears the directive on a successful change (the
 user's own session does it — no impersonation needed) and revokes every
 other session. Interactive sign-in with password/TOTP is what the wall
-gates; sign-in with an app password (agents and scripts) is not gated.
+gates; sign-in with an app password is not gated where the server identifies
+the credential as one (`upstream.authType`, which the mock reports). A real
+Stalwart's session resource does not expose the credential kind, so on a real
+server an app-password session is currently treated as a password session and
+gated.
 
 ## What "enforced" means here
 

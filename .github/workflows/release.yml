@@ -52,11 +52,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-      # The analysis writes its result where the repository's code scanning
-      # reads it: a `read` here left the CodeQL Action retrying an upload it was
-      # not allowed to make -- the run still said success while no result was
-      # stored, which is the gap this grant closes. A called workflow can only
-      # lose permissions, never gain them, so the write is granted here.
+      # The CodeQL Action's own API needs `security-events: write` and retries
+      # an upload without it; the SARIF itself is not uploaded (`upload:
+      # never`). A called workflow can only lose permissions, never gain them,
+      # so the write is granted here.
       security-events: write
     uses: ./.github/workflows/codeql.yml
 
@@ -135,10 +134,10 @@ jobs:
             echo "count=$count"
           } >> "$GITHUB_OUTPUT"
 
-          # Written to the run summary so a skipped week reads as a decision
-          # rather than as a workflow that quietly did nothing.
+          # Written to the run summary so a run with nothing to release reads
+          # as a decision rather than as a workflow that quietly did nothing.
           {
-            echo "### Weekly release"
+            echo "### Release"
             echo
             if [ "$should_release" = "true" ]; then
               echo "Releasing **${tag}** — ${count} commit(s) since ${previous:-the beginning}."
@@ -221,3 +220,14 @@ jobs:
           latest_digest="$(awk '/^Digest:/{print $2; exit}' latest.txt)"
           test "$tag_digest" = "$latest_digest"
           echo "Verified $IMAGE:$image_tag on linux/amd64 and linux/arm64 ($tag_digest); :latest names it." >> "$GITHUB_STEP_SUMMARY"
+
+  # Prune only after the published image has been verified, so a failed release
+  # never removes the images it might need to roll back to. The cleanup
+  # workflow stays dispatchable on its own; see cleanup.yml for the manifest
+  # footgun it guards against.
+  prune:
+    needs: [check, verify]
+    if: needs.check.outputs.should_release == 'true' && !inputs.dry_run
+    permissions:
+      packages: write
+    uses: ./.github/workflows/cleanup.yml

@@ -26,9 +26,9 @@
  *     place. Six records once carried no `Status` at all and nothing noticed,
  *     which is what this half exists to stop happening again.
  *
- * The scan covers the code, the skills, and the documents and deployment
- * files a reader meets by name: a number left in a stylesheet or a compose
- * file misleads exactly as one left in a module.
+ * The scan covers the code, the skills, `docs/` and the root documents and
+ * deployment files a reader meets by name: a number left in a document, a
+ * stylesheet or a compose file misleads exactly as one left in a module.
  *
  * Tests are read: a test that says which decision it pins is doing useful
  * work. The one exception is this check's own test, whose fixtures have to
@@ -56,8 +56,8 @@ import { isEntryPoint, lineOf, pathsOf, ROOT, walk } from "./lib/repoWalk.mjs";
  */
 const CITATION = /\bADR[-\s][*/\s]*(\d+|§)/g;
 
-/** Where a citation may appear: the code, and the skills that guide it. */
-const ROOTS = ["server/src", "web/src", ".opencode/skills"];
+/** Where a citation may appear: the code, the skills and the docs beside them. */
+const ROOTS = ["server/src", "web/src", ".opencode/skills", "docs"];
 
 /**
  * The documents and deployment files a reader meets by name rather than by
@@ -70,6 +70,9 @@ const FILES = [
   "ROADMAP.md",
   "KNOWN-ISSUES.md",
   "AGENTS.md",
+  "INSTALL.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
   "docker-compose.yml",
   "Caddyfile.example",
   "nginx.example.conf",

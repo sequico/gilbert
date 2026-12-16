@@ -366,9 +366,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/mail" className="brand">
           <BrandLogo kind="mark" />
           {/* A product name, not a word: translated it is a different product.
-              Read from the session rather than written here, so a deployment
-              that set APP_NAME is called what it calls itself -- the document
-              title has taken it from there all along. */}
+              Read from the session rather than written here, so an installation
+              named in its branding document is called what it calls itself --
+              the document title has taken it from there all along. */}
           <span className="brand-name notranslate" translate="no">
             {appName}
           </span>

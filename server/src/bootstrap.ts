@@ -1,6 +1,7 @@
 /**
- * The boot's own rule: three classes of configuration, and the order they are
- * read in.
+ * The boot's own rule: four classes of configuration that stay in the
+ * environment, followed by everything else from the installation document,
+ * and the order they are read in.
  *
  * 1. **The handshake** — `STALWART_URL`, `GILBERT_AGENT_ADDRESS`,
  *    `GILBERT_AGENT_PASSWORD`. No default, and a missing one is fatal with a
@@ -16,7 +17,14 @@
  *    not the installation, so they stay in the environment and take defaults.
  *    `HOST` and `PORT` *override* the document when the container states them;
  *    when it does not, the document's value is the one that counts.
- * 3. **Everything else** — the rest of the configuration, read from the
+ * 3. **The image's own facts** — `STATIC_DIR`, `SOURCE_URL`,
+ *    `GILBERT_ADMIN_PERMISSION`, `GILBERT_VERSION`, `NODE_ENV`, and
+ *    `BASE_PATH`, the build argument's copy in the container. They describe the
+ *    build that is running rather than the installation.
+ * 4. **The operator's own switch** — `GILBERT_AGENT_ALLOW_PRIVATE_PROVIDER`,
+ *    read from the environment and nowhere else because an installation must not
+ *    grant itself the right to aim its model at the deployment's own network.
+ * 5. **Everything else** — the rest of the configuration, read from the
  *    installation document after signing in as the Master.
  *
  * The order is the point. The document that tunes the upstream timeout lives

@@ -385,21 +385,27 @@ export function registerAccountRoutes(api: Hono<Env>): void {
       refundCredentialAttempt(c, err);
       return accountFailure(c, err);
     }
-    // The old password is now dead: re-seal this session with the new one and
-    // drop the others, whose sealed copies would fail on their next call. A
-    // re-seal can fail -- no cookie, or a session already gone -- and the
-    // session would then keep the credential the server just invalidated, so
-    // it is ended here and the cookie cleared rather than left to fail on the
-    // client's next request.
+    // The old password is now dead: re-seal a password session with the new
+    // one and drop the others, whose sealed copies would fail on their next
+    // call. An app-password session keeps its sealed app password, which the
+    // account-password change does not touch and which needs no expiring code.
+    // A re-seal can fail -- no cookie, or a session already gone -- and a
+    // password session would then keep the credential the server just
+    // invalidated, so it is ended here and the cookie cleared rather than left
+    // to fail on the client's next request.
     const otpCode = body.otpCode?.trim();
-    const sessionKept = sessions.reseal(
-      getCookie(c, config.cookieName),
-      otpCode ? `${next}$${otpCode}` : next,
-    );
-    if (sessionKept) forgetUpstreamSession(session.id);
-    else {
-      sessions.destroy(session.id);
-      deleteCookie(c, config.cookieName, { path: cookiePath() });
+    let sessionKept = true;
+    if (!session.appPassword) {
+      sessionKept = sessions.reseal(
+        getCookie(c, config.cookieName),
+        otpCode ? `${next}$${otpCode}` : next,
+        false,
+      );
+      if (sessionKept) forgetUpstreamSession(session.id);
+      else {
+        sessions.destroy(session.id);
+        deleteCookie(c, config.cookieName, { path: cookiePath() });
+      }
     }
     const revoked = sessions.destroyAllForUser(session.account, session.id);
     directiveCache.delete(normalizeUsername(session.username));
@@ -455,11 +461,15 @@ export function registerAccountRoutes(api: Hono<Env>): void {
     //
     // A budget of its own, because this check is answered without Stalwart
     // (see `confirmsPassword`): the shared one would let a wrong guess here
-    // spend the attempts the password change and the 2FA switch need.
+    // spend the attempts the password change and 2FA disable need.
     const limited = guarded(c, "app-password");
     if (limited) return limited;
     const session = c.get("session");
-    const body = await readJson<{ description?: string; current?: string }>(c);
+    const body = await readJson<{
+      description?: string;
+      current?: string;
+      otpCode?: string;
+    }>(c);
     if (!body) return c.json({ error: "bad_request" }, 400);
     const description = (body.description ?? "").trim().slice(0, 120);
     if (!description)
@@ -474,17 +484,18 @@ export function registerAccountRoutes(api: Hono<Env>): void {
         400,
       );
     // `x:AppPassword/set` carries no `currentSecret` field to delegate this
-    // check to (unlike `x:AccountPassword/set`), so it is verified here.
+    // check to (unlike `x:AccountPassword/set`), so it is verified here. An
+    // account with 2FA on needs the current TOTP code beside the password.
     let confirmed: boolean;
     try {
-      confirmed = await confirmsPassword(session, current);
+      confirmed = await confirmsPassword(session, current, body.otpCode?.trim() || undefined);
     } catch (err) {
       refundCredentialAttempt(c, err, "app-password");
       return accountFailure(c, err);
     }
     if (!confirmed)
       return c.json(
-        { error: "wrong_password", message: "That password is not correct." },
+        { error: "wrong_password", message: "That password or code is not correct." },
         401,
       );
     try {

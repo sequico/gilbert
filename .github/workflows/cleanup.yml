@@ -15,9 +15,9 @@
 # and will not orphan a retained index, and `validate` re-checks every
 # multi-arch manifest against the registry afterwards.
 #
-# Separate from publish.yml, and dispatchable on its own, so `dry_run` can show
-# exactly what would be deleted without rebuilding and re-pushing an image to
-# find out.
+# Called by release.yml after verify, and dispatchable on its own, so `dry_run`
+# can show exactly what would be deleted without rebuilding and re-pushing an
+# image to find out.
 name: Prune images
 
 on:

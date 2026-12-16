@@ -396,8 +396,8 @@ interface AccountIntrospection {
  * (ADR 0001) fail closed on it.
  *
  * App-password credentials authenticate here exactly like a password
- * (live-verified 2026-09-09, Stalwart 0.16.21), so a session re-sealed onto
- * an app password by the 2FA switch-over still introspects as itself.
+ * (live-verified 2026-09-09, Stalwart 0.16.21), so an app-password session
+ * still introspects as itself.
  */
 export async function fetchAccountIntrospection(
   authorization: string,

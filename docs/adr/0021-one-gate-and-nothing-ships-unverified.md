@@ -15,7 +15,7 @@ are `docs/releasing.md`.
 
 ## Context
 
-Four facts about how this tree was verified, and each one is a place where a
+Five facts about how this tree was verified, and each one is a place where a
 claim in the law and the mechanism did not meet.
 
 - **The gate was listed twice.** The pre-push hook ran `prepush` and `ci.yml`
@@ -77,8 +77,8 @@ claim in the law and the mechanism did not meet.
 
 - The release pre-check runs the full gate; a push runs the affected gate by
   default and the full gate when `GATE=full` or an unmapped path changed. The
-  Docker smoke build and the audit are the only deliberate differences, each
-  for a reason stated here.
+  Docker smoke build, the dependency audit and the CodeQL pre-check are the
+  release-path additions, each justified by its own record.
 - A release is a verified artifact: a half-failed image push fails the release
   rather than passing as one, and `:latest` is proven to name the verified
   index.

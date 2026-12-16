@@ -1,12 +1,11 @@
 name: CI
 on:
   # The release pre-check: release.yml calls this before it cuts anything, so
-  # nothing ships on a red check. There is deliberately no push trigger any
-  # more -- per-push verification is the local affected gate (npm run prepush,
-  # the default of the pre-push hook; GATE=full makes it run this same
-  # `check:ci`) plus the security workflow (ci-security.yml); see AGENTS.md.
-  # This workflow stays the release pre-check, and codeql.yml is the release's
-  # other one.
+  # nothing ships on a red check. Per-push verification is the local affected
+  # gate (npm run prepush, the default of the pre-push hook; GATE=full makes it
+  # run this same `check:ci`) plus the security workflow (ci-security.yml); see
+  # AGENTS.md. This workflow is the release pre-check, and codeql.yml is the
+  # release's other one.
   #
   # One pull_request exception: Dependabot's branches never pass through the
   # local pre-push hook, so its PRs get the check automatically. The job-level
@@ -14,13 +13,10 @@ on:
   # gated by the local hook and by release.yml's call).
   workflow_call:
   pull_request:
-  # Lets CI be run by hand against any ref, including a specific commit.
-  # Without this there is no way to re-run a check that never started: a run
-  # GitHub queues and then orphans -- as it did to every run created during the
-  # Actions outage on 2026-08-26 -- can be neither rerun ("already running")
-  # nor cancelled ("already completed"), and the workflow has no other trigger
-  # to reach for. Useful too for putting a check on a commit that predates a CI
-  # change, without pushing an empty commit to move it.
+  # Lets CI be run by hand against any ref, including a specific commit. A run
+  # GitHub queues and then orphans can be neither rerun ("already running")
+  # nor cancelled ("already completed"); dispatch puts a check on a commit that
+  # predates a CI change without pushing an empty commit to move it.
   workflow_dispatch:
 # A run per ref, and only a pull request's run may be cancelled by its
 # successor: on main a release's pre-check must not lose its verdict because

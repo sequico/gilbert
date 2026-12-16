@@ -740,7 +740,9 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
   reads **Unknown** rather than **Not forced**. The difference is the whole
   point — the second says the server reported an account free of the change
   wall, and the first says nobody asked, which is what an app-password session
-  gets.
+  gets where the server identifies it as one. Stalwart's session resource does
+  not expose the credential kind, so on a real server an app-password session
+  is treated as a password session and gated.
 - **Group label catalog**: an administrator defines the label catalog of a group
   mailbox (ADR 0004). The catalog is **the group's** and lives in the group's own
   `gilbert` app folder. The write is made **as the Master**, the principal that
@@ -2679,9 +2681,10 @@ it is signed.
 ## Privacy by default
 
 The image proxy is on and remote images follow the shipped *Always show* policy
-through it, read receipts are never automatic, there is no telemetry, no analytics,
-and no third-party requests from the app (the CSP would refuse them). The only
-network calls the browser makes are same-origin.
+through it, read receipts are never automatic, there is no telemetry or analytics by
+default, and no third-party requests from the app (the CSP would refuse them); an
+administrator may explicitly configure an OTLP collector (`limits.otlp`) for agent
+run metrics. The only network calls the browser makes are same-origin.
 
 ---
 

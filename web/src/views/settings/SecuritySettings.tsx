@@ -192,9 +192,9 @@ export function SecuritySettings() {
  * Exported because the forced-password-change wall (ADR 0001) is the same
  * form with the same only way out: a successful change. The wall has no
  * access to /api/account/security (the door gates it), and a session that
- * can be walled at all holds the account password — 2FA accounts sign in
- * with an app password and are never forced — so the wall always shows the
- * form without the OTP field.
+ * can be walled at all holds the account password — an app password session
+ * is exempt where the server identifies it as one — so the wall always shows
+ * the form without the OTP field.
  */
 export function PasswordForm({
   otpEnabled,
@@ -417,12 +417,14 @@ function AppPasswords({
 }) {
   const [name, setName] = useState("");
   const [current, setCurrent] = useState("");
+  const [otpCode, setOtpCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [issued, setIssued] = useState<{ description: string; secret: string } | null>(
     null,
   );
 
   if (!state) return <p className="hint">{t("Loading…")}</p>;
+  const twoFactorOn = state.otpEnabled;
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -432,12 +434,17 @@ function AppPasswords({
         "/api/account/app-passwords",
         {
           method: "POST",
-          body: JSON.stringify({ description: name, current }),
+          body: JSON.stringify({
+            description: name,
+            current,
+            otpCode: twoFactorOn ? otpCode : undefined,
+          }),
         },
       );
       setIssued({ description: name, secret: res.secret });
       setName("");
       setCurrent("");
+      setOtpCode("");
       await reload();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -529,7 +536,24 @@ function AppPasswords({
             required
           />
         </div>
-        <button className="btn" disabled={busy || !name.trim() || !current}>
+        {twoFactorOn && (
+          <div className="field" style={{ marginBottom: 0, minWidth: 160 }}>
+            <label htmlFor="ap-code">{t("Code from your authenticator")}</label>
+            <input
+              id="ap-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              placeholder="123456"
+              required
+            />
+          </div>
+        )}
+        <button
+          className="btn"
+          disabled={busy || !name.trim() || !current || (twoFactorOn && !otpCode.trim())}
+        >
           {busy ? t("Creating…") : t("Create")}
         </button>
       </form>

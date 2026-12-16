@@ -1,15 +1,11 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { safeEqual } from "./crypto.js";
 
 /**
- * TOTP (RFC 6238) — just enough to enrol a second factor safely.
+ * TOTP (RFC 6238) parsing and verification for the mock Stalwart.
  *
- * Stalwart stores the otpauth:// URL and checks codes at login, but it does
- * *not* check the new secret when 2FA is switched on: it verifies the
- * credentials that are already on the account. A user whose authenticator was
- * mistyped or whose clock has drifted would be locked out of their mailbox at
- * the next sign-in. So Gilbert proves the enrolment itself, before asking the
- * server to store anything.
+ * Stalwart stores the otpauth:// URL and checks codes at sign-in; the mock
+ * reproduces that check in-process so the tests exercise the same code path.
  */
 
 interface TotpParams {
@@ -54,32 +50,6 @@ export function base32Decode(input: string): Buffer | null {
     }
   }
   return Buffer.from(out);
-}
-
-/** A fresh 160-bit secret — the size RFC 4226 recommends for HMAC-SHA1. */
-export function generateSecret(): string {
-  return base32Encode(randomBytes(20));
-}
-
-/**
- * Build the otpauth:// URL that authenticator apps scan and Stalwart stores.
- * The label is "issuer:account" with the issuer repeated as a parameter, which
- * is what totp-rs (Stalwart's parser) and every common app expect.
- */
-export function otpauthUrl(opts: {
-  secret: string;
-  account: string;
-  issuer: string;
-}): string {
-  const label = `${encodeURIComponent(opts.issuer)}:${encodeURIComponent(opts.account)}`;
-  const params = new URLSearchParams({
-    secret: opts.secret,
-    issuer: opts.issuer,
-    algorithm: DEFAULTS.algorithm,
-    digits: String(DEFAULTS.digits),
-    period: String(DEFAULTS.period),
-  });
-  return `otpauth://totp/${label}?${params.toString()}`;
 }
 
 export function parseOtpauthUrl(url: string): TotpParams | null {

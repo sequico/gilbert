@@ -31,9 +31,10 @@
 # from the new checkout. Nothing of the container's own survives that, and by
 # default nothing of it is meant to: the server keeps no writable state at all,
 # so a replace is a replace and not a restoration.
-# IMMUTABLE=0 mounts the named volume back. Everything durable is in Stalwart
-# either way -- sessions, settings, the installation's own document -- so the
-# volume is only ever a place to look at, not a place to keep.
+# IMMUTABLE=0 restarts the container without the read-only filesystem and the
+# /tmp tmpfs. Everything durable is in Stalwart either way -- sessions,
+# settings, the installation's own document -- so the switch changes only
+# whether the container's own filesystem is writable.
 set -euo pipefail
 
 # --- what to deploy, and where ----------------------------------------------

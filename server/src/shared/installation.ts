@@ -5,19 +5,27 @@
  * Master account's own `gilbert` app folder, written whole and read at boot
  * after the server has signed in as the Master; the boot replaces the
  * environment-derived configuration with it (`bootstrap.ts`,
- * `useConfiguration`). The environment carries the handshake, the container's
- * own facts and the defaults a process with no boot starts from.
+ * `useConfiguration`). The environment carries the four environment classes
+ * below and the defaults a process with no boot starts from.
  *
- * Three classes of value, and this document holds the third:
+ * Four classes of value stay in the environment, and the fifth bullet is
+ * everything this document holds:
  *
  * - **The handshake** (`STALWART_URL`, `GILBERT_AGENT_ADDRESS`,
- *   `GILBERT_AGENT_PASSWORD`) has no default and cannot live here: it is how
- *   Stalwart is reached, and this document lives in Stalwart. See
+ *   `GILBERT_AGENT_PASSWORD`, plus `STALWART_FOLLOW_ADVERTISED_URLS` for a
+ *   proxy that rewrites the host) has no default and cannot live here: it is
+ *   how Stalwart is reached, and this document lives in Stalwart. See
  *   `bootstrap.ts`.
  * - **The container's own facts** (`HOST`, `PORT`, `IMMUTABLE`) describe the
  *   process that happens to be running rather than the installation: which
  *   interface to bind, which port the orchestrator mapped, whether the root
  *   filesystem is read-only. They stay in the environment, with defaults.
+ * - **The image's own facts** (`STATIC_DIR`, `SOURCE_URL`,
+ *   `GILBERT_ADMIN_PERMISSION`, `GILBERT_VERSION`, `NODE_ENV`, and `BASE_PATH`)
+ *   describe the build that is running, not the installation.
+ * - **The operator's own statement**
+ *   (`GILBERT_AGENT_ALLOW_PRIVATE_PROVIDER`) is read from the environment and
+ *   nowhere else: an installation must not grant itself that right.
  * - **Everything else** is here, and is the majority.
  *
  * Each default below names the variable it replaces, and they are not only the
@@ -232,7 +240,10 @@ interface InstallationAgentSection {
 
 /** What the installation calls itself. */
 interface InstallationBranding {
-  /** `APP_NAME` (default `"Gilbert"`). */
+  /**
+   * The installation's name (default `"Gilbert"`). A booted process takes this
+   * from the document; `APP_NAME` only names a process with no boot.
+   */
   appName: string;
 }
 
@@ -314,7 +325,7 @@ export function installationDefaults(): InstallationDocument {
     // What a provider is, and that its key is write-only, is `InstallationModel`.
     agent: {},
     branding: {
-      appName: "Gilbert", // APP_NAME
+      appName: "Gilbert", // default; a booted process reads the document
     },
     secret: "", // APP_SECRET — generated on the first boot, never a literal
   };

@@ -34,8 +34,9 @@
  * burst of changes is one write). A stale cache — a second instance writing
  * the document, or a session destroyed somewhere this process cannot see — can
  * therefore leave *this* process honouring a session the document no longer
- * holds, until it restarts: a revocation reaches every instance but the one
- * that issued the session. It cannot do more than that. It cannot authenticate
+ * holds, until it restarts: a revocation reaches the process that performed it
+ * promptly and the others only at their next restart. It cannot do more than
+ * that. It cannot authenticate
  * anybody who does not hold the cookie, because the secret half is checked
  * against `secretHash` and the sealed credential opens only with the key
  * derived from that same secret; it cannot invent a session that was never
@@ -83,10 +84,11 @@ interface StoredSession {
   /**
    * Whether the sealed credential is an app password rather than the account
    * password. Recorded at sign-in (the upstream tells us, see the mock) and
-   * kept in step by the 2FA switch-over flows; the forced-password-change
-   * door (ADR 0001) exempts app-password sessions, because the wall needs
-   * the current password and 2FA accounts can only authenticate with an app
-   * password. Older persisted records predate the field and mean "password".
+   * updated by `reseal` when a credential kind changes; the
+   * forced-password-change door (ADR 0001) exempts app-password sessions,
+   * because the wall needs the current password and 2FA accounts can only
+   * authenticate with an app password. Older persisted records predate the
+   * field and mean "password".
    */
   appPassword: boolean;
   userAgent: string;
@@ -667,15 +669,15 @@ export class SessionStore implements SessionBackend {
   /**
    * Re-seal this session's stored credentials.
    *
-   * The upstream password is what every proxied call authenticates with, so a
-   * password change (or swapping in an app password when 2FA is switched on)
-   * would otherwise leave the session holding a credential the server no
-   * longer accepts. Needs the cookie: the sealing key is derived from the
-   * secret half of it, which the server never keeps.
+   * The upstream credential is what every proxied call authenticates with, so
+   * a password change would otherwise leave a password session holding a
+   * credential the server no longer accepts. Needs the cookie: the sealing key
+   * is derived from the secret half of it, which the server never keeps.
    *
    * The session keeps its identity — the same cookie resolves to the same
    * record — because a session is not its credential: what moves is the sealed
-   * password behind it.
+   * password behind it. `appPassword` updates the credential kind when a
+   * supplied value changes it; omitted, the kind stays as it was.
    */
   reseal(cookie: string | undefined, password: string, appPassword?: boolean): boolean {
     if (!cookie) return false;
@@ -691,8 +693,6 @@ export class SessionStore implements SessionBackend {
       JSON.stringify({ u: stored.username, p: password }),
       key,
     );
-    // 2FA switch-over changes the kind of credential the session holds; a
-    // plain password change keeps the kind it had.
     if (appPassword !== undefined) stored.appPassword = appPassword;
     this.scheduleSave();
     return true;

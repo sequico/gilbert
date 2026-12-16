@@ -5675,8 +5675,8 @@ function checkOtpFor(state: typeof account, code: string | undefined): boolean {
 /**
  * Validate a principal's secret; returns the credential kind, or null.
  * `refuseAppPassword` mirrors Stalwart refusing app passwords for
- * impersonation. App passwords skip the second factor, which is exactly what
- * lets a webmail session survive 2FA being switched on.
+ * impersonation. App passwords skip the second factor, which lets a webmail
+ * session authenticate without a TOTP code when 2FA is on.
  */
 function validCredential(
   username: string,

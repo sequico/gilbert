@@ -2,8 +2,8 @@
  * The signed-in session's own account, and the credential it holds.
  *
  * The account context a route acts with, what the session payload states
- * (including the installation's own account, ADR 0024), whether a candidate is
- * the account's password, and the name an app password is minted under.
+ * (including the installation's own account, ADR 0024), and whether a candidate
+ * is the account's password.
  */
 
 import type { Context } from "hono";
@@ -39,15 +39,18 @@ export const accountCtx = async (c: Context<Env>) => {
  * and tells Stalwart nothing: its auto-ban counts failures against the proxy's
  * address, which every user of this installation shares, and fail2ban reads
  * the same log. That credential is the password, with a TOTP code after a `$`
- * when one was given at sign-in. A session that turning on 2FA moved onto an
- * app password (Stalwart's secrets start `$app$`) holds something else, and
- * only then is the candidate put to the server -- where an answer that is not
- * a refusal is a failed installation rather than a wrong password, and is
- * thrown rather than reported as one (`accountFailure` answers it).
+ * when one was given at sign-in. A session holding an app password (Stalwart's
+ * secrets start `$app$`) holds something else, and only then is the candidate
+ * put to the server -- where an answer that is not a refusal is a failed
+ * installation rather than a wrong password, and is thrown rather than
+ * reported as one (`accountFailure` answers it). When the account has two-factor
+ * authentication on, the candidate is authenticated with the supplied code
+ * appended after `$`, the credential Stalwart's password check accepts.
  */
 export async function confirmsPassword(
   session: LiveSession,
   candidate: string,
+  otpCode?: string,
 ): Promise<boolean> {
   const raw = session.authorization.startsWith("Basic ")
     ? session.authorization.slice("Basic ".length)
@@ -62,7 +65,8 @@ export async function confirmsPassword(
   // guess never reaches the server's auto-ban.
   if (!held.startsWith("$app$")) return false;
   try {
-    const authorization = `Basic ${Buffer.from(`${session.username}:${candidate}`, "utf8").toString("base64")}`;
+    const credential = otpCode ? `${candidate}$${otpCode}` : candidate;
+    const authorization = `Basic ${Buffer.from(`${session.username}:${credential}`, "utf8").toString("base64")}`;
     await fetchUpstreamSession(authorization, upstreamFor(session.username));
     return true;
   } catch (err) {

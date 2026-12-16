@@ -21,8 +21,8 @@ export function LoginPage() {
   /*
    * What this instance calls itself.
    *
-   * The name is in the `/api/config` answer, so an instance with `APP_NAME`
-   * set shows it on the one page a new user meets first.
+   * The name is in the `/api/config` answer, so an instance named in its
+   * installation document shows it on the one page a new user meets first.
    *
    * Defaults to Gilbert and stays there if the request fails, because a
    * sign-in form with no name on it would be worse than a wrong one.

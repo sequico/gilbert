@@ -43,7 +43,8 @@ index, no cache tier, nothing durable on a disk, nothing to back up twice, and a
 redeploy that loses nothing. The only third parties the installation talks to are the
 model it configures and the addresses a reader asks it to fetch — a message's
 remote images, a calendar a group subscribes to — and those through a proxy that
-refuses private addresses.
+refuses private addresses; an administrator may also configure `limits.otlp` to
+send agent run metrics to a collector they name.
 
 ## Why teams pick it
 
@@ -53,8 +54,9 @@ refuses private addresses.
 - **An agent with a paper trail.** It does the reversible work of the group's own
   account and leaves every decision to a person; every run is a document the
   group can read, written before the act.
-- **Yours, and only yours.** Self-hosted, AGPL, no telemetry; the only third
-  party the installation talks to on its own is the model you choose.
+- **Yours, and only yours.** Self-hosted, AGPL, no telemetry by default; the
+  only third party the installation talks to on its own is the model you choose
+  (or the OpenTelemetry collector an administrator explicitly configures).
 
 ## Who it is for
 
@@ -142,7 +144,7 @@ a restart never leaves a document to delete by hand.
 | **Strict CSP, sanitised HTML** | `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`; message HTML is sanitised and remote images are fetched through a proxy. |
 | **Images cannot scan the network** | The proxy resolves every hostname and refuses private, loopback, link-local, CGNAT and IPv6 equivalents; one bad record fails the fetch. |
 | **CSRF and flooding** | Every mutating API call carries `X-Requested-With: gilbert` and refuses a cross-site `Sec-Fetch-Site`; sign-in is flood-limited by IP before the body is read and rate-limited by IP+username after it. |
-| **No telemetry, no third-party requests from the browser** | No analytics, no telemetry; the CSP refuses any origin but its own, and a message's remote images are fetched through the proxy. |
+| **No telemetry by default, no third-party requests from the browser** | No analytics and no telemetry unless an administrator explicitly configures an OTLP collector (`limits.otlp`) for agent run metrics; the CSP refuses any origin but its own, and a message's remote images are fetched through the proxy. |
 | **Nothing to leak on disk** | No database and, with `IMMUTABLE=1`, no writable filesystem; sessions live in Stalwart, so a redeploy loses nothing. |
 | **No hidden third party** | Zero-retention opt-out on every model call; a provider whose address is not public is refused unless the operator explicitly allows it; remote images and subscribed calendars are fetched only on a reader's request, through a proxy that refuses private addresses. |
 

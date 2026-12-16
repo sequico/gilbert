@@ -24,7 +24,7 @@ process.env.APP_SECRET = "test-secret-for-account-flows";
 
 const mock = await import("./mock/index.js");
 const { createApp } = await import("./app.js");
-const { otpauthUrl, parseOtpauthUrl, totpCode } = await import("./totp.js");
+const { parseOtpauthUrl, totpCode } = await import("./totp.js");
 
 const app = createApp();
 
@@ -207,11 +207,8 @@ test("with 2FA on, a password change needs the current code, and disabling resto
     current: "a-brand-new-password",
   });
   assert.equal(created.status, 200);
-  const otp = otpauthUrl({
-    secret: "JBSWY3DPEHPK3PXP",
-    account: "demo@example.com",
-    issuer: "gilbert",
-  });
+  const otp =
+    "otpauth://totp/gilbert:demo%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=gilbert";
   (mock as { account: { otpUrl: string | null } }).account.otpUrl = otp;
   const viaApp = await postAnonymous("/api/auth/login", {
     username: "demo@example.com",
@@ -225,6 +222,9 @@ test("with 2FA on, a password change needs the current code, and disabling resto
   assert.equal(state.body.otpEnabled, true);
   assert.equal(state.body.appPasswords.length, 1);
 
+  const params = parseOtpauthUrl(otp);
+  assert.ok(params);
+
   const withoutCode = await as(twoFactorCookie, "/api/account/password", {
     method: "POST",
     body: JSON.stringify({
@@ -235,12 +235,46 @@ test("with 2FA on, a password change needs the current code, and disabling resto
   assert.equal(withoutCode.status, 403);
   assert.match(withoutCode.body.message, /OTP code is required/);
 
-  const params = parseOtpauthUrl(otp);
-  assert.ok(params);
-  const res = await as(twoFactorCookie, "/api/account/2fa/disable", {
+  const changed = await as(twoFactorCookie, "/api/account/password", {
     method: "POST",
     body: JSON.stringify({
       current: "a-brand-new-password",
+      next: "yet-another-password",
+      otpCode: totpCode(params),
+    }),
+  });
+  assert.equal(changed.status, 200);
+  assert.equal(
+    (await as(twoFactorCookie, "/api/account/security")).status,
+    200,
+    "an app-password session survives the password change on its app password",
+  );
+
+  const wrongCode = await as(twoFactorCookie, "/api/account/app-passwords", {
+    method: "POST",
+    body: JSON.stringify({
+      description: "Wrong code",
+      current: "yet-another-password",
+      otpCode: "000000",
+    }),
+  });
+  assert.equal(wrongCode.status, 401);
+
+  const withCode = await as(twoFactorCookie, "/api/account/app-passwords", {
+    method: "POST",
+    body: JSON.stringify({
+      description: "Second app",
+      current: "yet-another-password",
+      otpCode: totpCode(params),
+    }),
+  });
+  assert.equal(withCode.status, 200);
+  assert.match(withCode.body.secret, /^\$app\$/);
+
+  const res = await as(twoFactorCookie, "/api/account/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify({
+      current: "yet-another-password",
       code: totpCode(params),
     }),
   });
@@ -249,6 +283,11 @@ test("with 2FA on, a password change needs the current code, and disabling resto
     (await as(twoFactorCookie, "/api/account/security")).body.otpEnabled,
     false,
   );
+  const relogin = await post("/api/auth/login", {
+    username: "demo@example.com",
+    password: "yet-another-password",
+  });
+  assert.equal(relogin.status, 200, "the suite's session signs in with the new password");
 });
 
 test("credential endpoints reject unauthenticated callers", async () => {

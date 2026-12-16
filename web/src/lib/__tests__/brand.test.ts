@@ -5,10 +5,11 @@ import { appNameFor, DEFAULT_APP_NAME } from "@/lib/brand";
 /*
  * The name an instance calls itself.
  *
- * `APP_NAME` is a runtime variable, so every place showing the name asks the
- * server rather than having it written in; the sign-in page fetches
- * `/api/config` for it. `appNameFor` is the one answer a session's flag gets,
- * and these pin the shape of that answer rather than the name.
+ * The name comes from the installation document (`APP_NAME` only for a process
+ * with no boot), so every place showing it asks the server rather than having
+ * it written in; the sign-in page fetches `/api/config` for it. `appNameFor` is
+ * the one answer a session's flag gets, and these pin the shape of that answer
+ * rather than the name.
  */
 
 describe("appNameFor", () => {

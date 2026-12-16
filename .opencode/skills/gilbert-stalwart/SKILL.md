@@ -457,9 +457,9 @@ credential is a member of answers `updated`, and the folder reads back
 subscribed; no refusal was seen, so what a refusal wears is not recorded. The
 client depends on nothing here: the same tree has read the server refuse that
 field on an address book shared read-only while accepting it on a shared
-calendar, so a refusal is logged once, remembered for the session, and the tree
-is drawn whole either way (a tree that is not the reader's own never reads the
-field). It takes a **member's** credential and the group's address from
+calendar, so a refused write is retried after a 30-second back-off, only the
+warning is logged once per outage, and the tree is drawn whole either way (a
+tree that is not the reader's own never reads the field). It takes a **member's** credential and the group's address from
 `GILBERT_MEMBER_ADDRESS`, `GILBERT_MEMBER_PASSWORD` and
 `GILBERT_PROBE_GROUP_ADDRESS`, and subscribes one folder that lacks the field.
 Whether a folder **moved** within the group keeps the member's subscription is

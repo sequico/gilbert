@@ -18,18 +18,13 @@ on:
     # Weekly, off the hour.
     - cron: "41 3 * * 1"
 
-# Read-only. The analysis reads the run for status and does not publish its
-# SARIF (this repository is private without GitHub Code Security), so no write
-# permission is asked for. `security-events: read` is the CodeQL Action's own
-# API -- its telemetry endpoint and experimental opt-in -- and is what keeps the
-# action from warning that it cannot reach it; reading, like the rest.
+# The analysis does not upload its SARIF (`upload: never`; this repository is
+# private without GitHub Code Security), but `security-events: write` is
+# granted at workflow and job level because the CodeQL Action's own API needs
+# it and retries an upload otherwise.
 permissions:
   contents: read
   actions: read
-  # The analysis stores its result where the repository's code scanning reads
-  # it. This is the workflow's own ceiling, and a caller can only lower it: a
-  # `read` here made the CodeQL Action retry an upload it was not allowed to
-  # make, and the run still said success with nothing stored.
   security-events: write
 
 concurrency:
