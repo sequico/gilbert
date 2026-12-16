@@ -93,7 +93,10 @@ test("a 403 refusal on the probe reads as denied, not unknown", async () => {
       new Headers(init?.headers).get("authorization") ??
       (input instanceof Request ? input.headers.get("authorization") : null) ??
       "";
-    if (url.endsWith("/.well-known/jmap") && auth.includes("%")) {
+    const basic = auth.startsWith("Basic ")
+      ? Buffer.from(auth.slice("Basic ".length), "base64").toString("utf8")
+      : "";
+    if (url.endsWith("/.well-known/jmap") && basic.includes("%")) {
       return new Response(JSON.stringify({ type: "about:blank", status: 403 }), {
         status: 403,
         headers: { "content-type": "application/json" },
