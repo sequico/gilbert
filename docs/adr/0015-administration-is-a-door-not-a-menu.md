@@ -2,8 +2,9 @@
 
 Status: Accepted
 
-Implementation: Built. `server/src/adminGate.ts` holds the allowlist
-(`SELF_SERVICE`) and the two rules a session is measured against
+Implementation: Built. `server/src/adminGate.ts` holds the allowlists
+(`SELF_SERVICE`, and `SELF_SERVICE_WRITABLE` for the personal mail rules and
+sender lists) and the two rules a session is measured against
 (`administrationAllowed`, `gateAdministration`); `server/src/routes/mail.ts`
 refuses an inspected `/api/jmap` body that names a registry object, and
 `server/src/routes/shared.ts` enforces the same two conditions beside
@@ -63,27 +64,33 @@ the rule*, the session was signed in on a device marked as the person's own.
 - `gateAdministration(raw)` — the body of a request to `/api/jmap`, refused when
   it names a registry method the session may not reach.
 
-**An allowlist, not a list of forbidden objects — and it authorises reads.**
-`SELF_SERVICE` names the objects that are about the signed-in account itself —
-`AccountSettings`, `AccountPassword`, `AppPassword`, `PublicKey`,
-`MaskedEmail`. Every other `x:` object is refused without being named, so a
-registry object that Stalwart adds in a later release is refused by default: the
-gate errs toward the operator's decision rather than toward the next release's
-object list. The list carries only what this product actually does: an object
-with no surface here is reach nobody asked for, which is why `ApiKey` is not on
-it — no page in Gilbert mints or shows a key, so nothing needs to read one.
-The standard JMAP methods — mail, calendars, contacts, files, sharing — are not
+**An allowlist with two tiers — credentials are read-only, personal rules are
+writable.** `SELF_SERVICE` names the objects that are about the signed-in
+account itself — `AccountSettings`, `AccountPassword`, `AppPassword`,
+`PublicKey`, `MaskedEmail`, plus `MailRule`, `BlockedSender` and `SafeSender`.
+Every other `x:` object is refused without being named, so a registry object
+that Stalwart adds in a later release is refused by default: the gate errs
+toward the operator's decision rather than toward the next release's object
+list. The list carries only what this product actually does: an object with no
+surface here is reach nobody asked for, which is why `ApiKey` is not on it — no
+page in Gilbert mints or shows a key, so nothing needs to read one. The
+standard JMAP methods — mail, calendars, contacts, files, sharing — are not
 inspected at all: they act on what the account can already reach.
 
-The gate admits a `set` on none of the five. Every one of them is a credential
-or a credential-shaped document, so a write through this door would mint, change
-or revoke something that outlives the session doing it — `x:AppPassword/set`
-alone would hand a permanent key to whoever is at the keyboard of a borrowed
-machine.
-The client sends no `x:` write at all: the password, app-password and 2FA
-changes go through `/api/account`, which re-asks for the account's own password
-first. So refusing writes costs the product nothing and closes the console
-door.
+`SELF_SERVICE_WRITABLE` names the three objects a person edits from Gilbert's
+own **Mail rules** surface: `MailRule`, `BlockedSender` and `SafeSender`. A
+`set` on those is admitted because they are personal settings, not credentials:
+they grant nothing beyond the account and do not outlive the session. A `set`
+on every credential object is still refused: `AccountPassword`, `AppPassword`,
+`MaskedEmail`, `PublicKey` and `AccountSettings` are credential or
+credential-shaped documents, so a write through this door would mint, change or
+revoke something that outlives the session doing it — `x:AppPassword/set` alone
+would hand a permanent key to whoever is at the keyboard of a borrowed machine.
+Password, app-password and 2FA changes go through `/api/account`, which re-asks
+for the account's own password first; the mail rules and sender lists go
+through `/api/jmap` from `web/src/store/mailRules.ts`. So refusing credential
+writes costs the product nothing and closes the console door, while the
+personal settings a person manages remain reachable when administration is off.
 
 **What is forwarded is what was checked.** A body that could name a registry
 method is parsed, and the body that goes upstream is serialised from the parsed

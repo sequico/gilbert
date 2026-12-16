@@ -147,19 +147,19 @@ describe("native Stalwart mail rules", () => {
   it("catches the shapes Stalwart refuses before saving", () => {
     const rule = newMailRule("inbox");
     rule.name = "Newsletters";
-    expect(mailRuleInvalid(rule)).toBe(true); // empty From value
+    expect(mailRuleInvalid(rule)).toMatch(/values/i); // empty From value
     rule.conditions.matchAll[0] = {
       "@type": "From",
       operator: "contains",
       values: { "news@example.com": true },
     };
-    expect(mailRuleInvalid(rule)).toBe(false);
+    expect(mailRuleInvalid(rule)).toBeNull();
     rule.actions.reject = { reason: "No thanks" };
-    expect(mailRuleInvalid(rule)).toBe(true); // reject with move
+    expect(mailRuleInvalid(rule)).toMatch(/rejects mail/i); // reject with move
     rule.actions.moveTo = {};
-    expect(mailRuleInvalid(rule)).toBe(false);
+    expect(mailRuleInvalid(rule)).toBeNull();
     rule.actions.addKeywords = { work: true };
     rule.actions.removeKeywords = { work: true };
-    expect(mailRuleInvalid(rule)).toBe(true);
+    expect(mailRuleInvalid(rule)).toMatch(/both added and removed/i);
   });
 });

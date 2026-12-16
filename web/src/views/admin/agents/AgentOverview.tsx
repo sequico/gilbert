@@ -59,8 +59,8 @@ export function AgentOverview({
 
   /*
    * One reader for the page, two rhythms: the whole history every sixty
-   * seconds (the numbers), and the runs in flight every three (the live list).
-   * The running answer is a few rows, so a poll every three seconds does not
+   * seconds (the numbers), and the runs in flight every ten (the live list).
+   * The running answer is a few rows, so a poll every ten seconds does not
    * carry a year of documents.
    */
   useEffect(() => {

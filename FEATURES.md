@@ -658,10 +658,13 @@ Gilbert's own, beyond the upstream client (ADR 0001). See
   body naming a registry object beyond the account's own — an allowlist of the
   self-service objects — with the refused method named; ordinary mail, calendars,
   contacts and files are not inspected, and a session that may administer streams
-  through untouched. **The allowlist authorises reads only**: every `x:` `set` is
-  refused, and the client sends none (password, app-password and 2FA changes go
-  through `/api/account`, which asks for the account's password first). Every
-  `/api/admin` route enforces the same conditions beside the marker.
+  through untouched. **Credentials are read-only through this door**: every `x:`
+  `set` on a credential object is refused (password, app-password and 2FA
+  changes go through `/api/account`, which asks for the account's password
+  first), while the account's personal **Mail rules** and **Blocked/Safe
+  senders** (`x:MailRule`, `x:BlockedSender`, `x:SafeSender`) can be read and
+  written from Gilbert's native Filters surface. Every `/api/admin` route
+  enforces the same conditions beside the marker.
   Administration can be switched off entirely (`server.administration` in the
   installation document, `ADMINISTRATION` for a process with no boot), and can
   separately require the session to have been signed in on a device marked as its
@@ -2194,7 +2197,7 @@ mail store because they *are* in the mail store.
 | **Privacy & safety** | Remote images and the senders trusted with them, read receipts asked for and answered; the three warnings and the domains they measure against; undo-send window, attachment reminder, confirm-before-delete |
 | **Appearance** | Theme, accent colour, density, font size, sidebar, swipe actions, interface language |
 | **Identities & signatures** | Addresses, names, Reply-To, a Bcc copied on everything sent from the identity, HTML signatures, the default, which to hide from the picker, and — read-only — the group identities the administration sets |
-| **Filters & rules** | The visual builder and raw Sieve editor |
+| **Filters & rules** | Native server Mail rules and blocked/safe sender lists, the visual Sieve builder on servers without them, and the raw Sieve editor |
 | **Out of office** | Vacation response |
 | **Folders** | Create, rename, colour, subscribe |
 | **Labels** | Keyword, display name, colour |

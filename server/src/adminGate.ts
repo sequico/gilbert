@@ -104,11 +104,11 @@ export function gateAdministration(raw: string): GateResult {
     if (!name.startsWith("x:")) continue;
     const [object = "", op = ""] = name.slice(2).split("/");
     /*
-     * Read, never write. The browser sends none of these itself: password,
-     * app-password and 2FA changes go through `/api/account`, which checks the
-     * account password first. So a write here could only come from somebody
-     * working the console of a session on a borrowed machine, and
-     * `x:AppPassword/set` would hand them a credential that outlives it.
+     * Credentials are read-only through the proxy: password, app-password and
+     * 2FA changes go through `/api/account`, which checks the account password
+     * first. Writes are allowed only for the account's own mail rules and
+     * blocked/safe sender lists, which are settings rather than credentials
+     * and are managed by Gilbert's native Filters surface.
      */
     if (
       !SELF_SERVICE.has(object) ||

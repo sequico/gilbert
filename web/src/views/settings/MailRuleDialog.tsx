@@ -166,9 +166,13 @@ export function MailRuleDialog({
 }) {
   const [name, setName] = useState(rule.name);
   const [conditions, setConditions] = useState<MailRuleConditions>(() => ({
+    ...rule.conditions,
     matchAll: [...rule.conditions.matchAll],
     matchAny: [...rule.conditions.matchAny],
     matchNone: [...rule.conditions.matchNone],
+    ...(rule.conditions.unparsed
+      ? { unparsed: JSON.parse(JSON.stringify(rule.conditions.unparsed)) }
+      : {}),
   }));
   const [items, setItems] = useState<MailRuleActionItem[]>(() =>
     actionItems(rule.actions, folders, !rule.id),
@@ -234,7 +238,8 @@ export function MailRuleDialog({
         !a.keyword.trim()) ||
       (a.kind === "reject" && !a.reason.trim()),
   );
-  const invalidRule = mailRuleInvalid(candidate) || incompleteAction;
+  const ruleProblem = mailRuleInvalid(candidate);
+  const invalidRule = ruleProblem !== null || incompleteAction;
 
   const submit = async () => {
     setBusy(true);
