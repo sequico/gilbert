@@ -7,7 +7,7 @@
  * in `@gilbert/shared/appFolder` (`APP_DOCUMENT_TYPE`) and imported where it is
  * needed, rather than spelled again beside these.
  *
- * The drag payloads are the four `application/x-gilbert-*` types a surface
+ * The drag payloads are the five `application/x-gilbert-*` types a surface
  * offers a dragged thing under and its drop targets recognise it by. They are
  * private spellings on purpose: a file dragged in from the desktop must not be
  * mistaken for a FileNode, and a folder drop has to be told from a message drop
@@ -32,3 +32,6 @@ export const EMAILS_MIME = "application/x-gilbert-emails";
 
 /** A dragged Sieve rule. */
 export const SIEVE_RULE_MIME = "application/x-gilbert-sieve-rule";
+
+/** A dragged knowledge-base node. */
+export const KB_NODE_MIME = "application/x-gilbert-kb-node";

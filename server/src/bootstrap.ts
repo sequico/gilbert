@@ -153,6 +153,11 @@ function readContainerFacts(env: InstallationEnvironment = process.env): Contain
   const rawPort = env.PORT?.trim();
   let port: number | undefined;
   if (rawPort) {
+    if (!/^-?\d+$/.test(rawPort))
+      throw new BootstrapError(
+        `PORT is "${rawPort}", which is not a port number. It is the port this instance binds inside its container; ` +
+          "leave it unset to take the installation's own value.",
+      );
     port = Number.parseInt(rawPort, 10);
     if (!Number.isFinite(port) || port < 1 || port > 65535)
       throw new BootstrapError(

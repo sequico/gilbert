@@ -72,38 +72,64 @@ function sessionHoldsAccount(
  * A forwarded JMAP body watched for a FileNode write as it streams.
  *
  * A session that may administer streams straight through without the body
- * being held, so the write marker is scanned chunk by chunk with a tail kept
- * across chunk boundaries. The quoted method name is enough: a body that only
- * carries it as a value forgets one extra read, which costs nothing, while
- * missing a real `FileNode/set` would leave an agent reading a stale level.
+ * being held, so the text is scanned chunk by chunk with the decoded tail kept
+ * across chunk boundaries. JSON escapes (`\/`, `\u002f`, and the same inside
+ * any letter of the method name) are decoded before matching, because the
+ * upstream reads the decoded name. The method name anywhere in the body is
+ * enough: a body that only carries it as a value forgets one extra read, which
+ * costs nothing, while missing a real `FileNode/set` would leave an agent
+ * reading a stale level.
  */
 function forgetTreeWrites(
   stream: ReadableStream<Uint8Array>,
 ): ReadableStream<Uint8Array> {
-  const marker = JSON.stringify(FILENODE_SET);
+  const marker = FILENODE_SET;
   const decoder = new TextDecoder();
   let tail = "";
+  let escape = "";
   let seen = false;
+  const feed = (ch: string) => {
+    if (seen) return;
+    tail += ch;
+    if (tail.includes(marker)) {
+      seen = true;
+      tail = "";
+      forgetRemembered();
+    } else {
+      tail = tail.slice(-(marker.length - 1));
+    }
+  };
+  const scan = (text: string) => {
+    for (let i = 0; i < text.length && !seen; i++) {
+      const ch = text[i]!;
+      if (escape) {
+        escape += ch;
+        if (escape.startsWith("\\u")) {
+          if (escape.length < 6) continue;
+          const code = Number.parseInt(escape.slice(2), 16);
+          feed(Number.isNaN(code) ? " " : String.fromCharCode(code));
+          escape = "";
+        } else {
+          feed(escape[1] ?? " ");
+          escape = "";
+        }
+        continue;
+      }
+      if (ch === "\\") {
+        escape = "\\";
+        continue;
+      }
+      feed(ch);
+    }
+  };
   return stream.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
-        if (!seen) {
-          const text = tail + decoder.decode(chunk, { stream: true });
-          if (text.includes(marker)) {
-            seen = true;
-            tail = "";
-            forgetRemembered();
-          } else {
-            tail = text.slice(-(marker.length - 1));
-          }
-        }
+        if (!seen) scan(decoder.decode(chunk, { stream: true }));
         controller.enqueue(chunk);
       },
       flush() {
-        if (!seen) {
-          tail += decoder.decode();
-          if (tail.includes(marker)) forgetRemembered();
-        }
+        if (!seen) scan(decoder.decode());
       },
     }),
   );

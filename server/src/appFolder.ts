@@ -50,20 +50,17 @@ import { TRASH_FOLDER_NAME } from "./shared/trash.js";
 import type { UpstreamSession } from "./upstream.js";
 import { clientOf } from "./util.js";
 
-/** The media type these documents are, when a node does not state one. */
-const DOCUMENT_TYPE_DEFAULT = "application/json";
-
 /**
  * The media type a document node is read or written as: its own when it has
  * one, the JSON these documents are otherwise.
  *
  * Read in three places (the app-folder read, the account's own document read,
  * the knowledge base's revision read), and the fallback is the same one the
- * writer uses (`DOCUMENT_TYPE_DEFAULT`): a reader that guessed a different type
+ * writer uses (`APP_DOCUMENT_TYPE`): a reader that guessed a different type
  * would download the bytes as something they are not.
  */
 export function documentType(file: { type?: unknown }): string {
-  return typeof file.type === "string" && file.type ? file.type : DOCUMENT_TYPE_DEFAULT;
+  return typeof file.type === "string" && file.type ? file.type : APP_DOCUMENT_TYPE;
 }
 
 /** The one encoder: what a document is about to be written as is bytes. */
@@ -860,7 +857,7 @@ export async function writeAppFileIn(
   value: unknown,
   opts: { ifInState?: string; type?: string; onState?: (state: string) => void } = {},
 ): Promise<string> {
-  const type = opts.type ?? DOCUMENT_TYPE_DEFAULT;
+  const type = opts.type ?? APP_DOCUMENT_TYPE;
   // The bytes this document is about to be written as, before any of them are
   // uploaded: the same serialization `uploadJsonBlob` sends
   // (`appDocumentJson`), so what is compared is what would be stored.

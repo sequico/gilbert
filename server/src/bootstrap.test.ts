@@ -148,6 +148,24 @@ test("the container's own facts win over the document", async () => {
   );
 });
 
+test("a PORT with trailing characters is refused instead of truncated", async () => {
+  const logs: string[] = [];
+  await assert.rejects(
+    () =>
+      bootInstallation({
+        env: { ...ENV, PORT: "8080abc" },
+        log: (line) => logs.push(line),
+        signIn,
+        store: () => memoryStore() as never,
+        exit: ((code: number): never => {
+          throw new Error(`exit ${code}`);
+        }) as never,
+      }),
+    /exit 1/,
+  );
+  assert.match(logs.join("\n"), /PORT is "8080abc"/);
+});
+
 test("a document that is there but unreadable is refused, and left alone", async () => {
   const store = memoryStore("{ this is not the document");
   const logs: string[] = [];

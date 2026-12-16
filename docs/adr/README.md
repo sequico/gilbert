@@ -357,8 +357,8 @@ is, not what a user sees.
 - **0036 — A workorder anchors the mail and the files that belong to it.** Open:
   does a workorder take its mail, and what binds a conversation to it? The
   copying act is in the tree (`files.save` takes an attachment or a Files
-  document into a visible folder) and so is the ref vocabulary with its member
-  route, which no surface writes yet. The decisions left are whether a
+  document into a visible folder) and so is the ref vocabulary with its
+  administrator route, which no client surface writes yet. The decisions left are whether a
   conversation is bound at all rather than found in the mailbox; whether a
   declared key matched deterministically, the agent's judgement or a person does
   the binding; what a key is (a normalized list, one non-terminal holder per

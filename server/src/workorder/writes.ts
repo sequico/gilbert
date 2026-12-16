@@ -1044,8 +1044,8 @@ function sameRef(a: WorkorderRef, b: WorkorderRef): boolean {
 /**
  * Add or remove a reference on the root.
  *
- * A reference is `{accountId, kind, id}` — a folder, a file or a KB article —
- * and the pointers by id are the truth: adding one that is already there
+ * A reference is `{accountId, kind, id}` — a folder, a file, a KB article, a
+ * message, a chat or a workorder — and the pointers by id are the truth: adding one that is already there
  * changes nothing, and removing one that is not there changes nothing. The
  * write is a compare-and-set over the root, retried once. The route gates this
  * with `requireAdmin`.

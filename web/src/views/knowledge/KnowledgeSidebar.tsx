@@ -23,6 +23,7 @@ import {
 } from "react";
 import { folderKey, useOpenFolders } from "@/lib/folderView";
 import { t } from "@/lib/i18n";
+import { KB_NODE_MIME } from "@/lib/mime";
 import {
   compareKnowledgeSiblings,
   emptyChecklist,
@@ -55,16 +56,6 @@ import { KnowledgeRevBadge } from "./KnowledgeRevBadge";
  * sibling, when the family is renumbered in one request. Moving a row onto a
  * folder nests it there.
  */
-
-/**
- * The drag payload's own MIME type.
- *
- * A private type keeps a KB drag from being mistaken for a files or mail drag
- * by a drop zone elsewhere on the page, and the node id in the payload is only
- * a marker -- the dragged row is held in state, which is where its folder path
- * and current order live.
- */
-const KB_NODE_MIME = "application/x-gilbert-kb-node";
 
 /** The dragged row: which tier it came from and the summary itself. */
 interface Dragging {

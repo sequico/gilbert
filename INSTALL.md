@@ -147,11 +147,12 @@ docker run --read-only --tmpfs /tmp -e IMMUTABLE=1 ...
 
 `IMMUTABLE=1` is an assertion the server checks at startup rather than a switch
 that changes what it does: it probes the filesystem and refuses to boot when
-that filesystem turns out to be writable — the flag without the fact. Sessions
-are in that set like everything else, so a redeploy does not sign anybody out
-and the mode costs nothing to keep on. The image ships no `VOLUME`; an anonymous
-mount stays writable under `--read-only`, so both the container's
-`ReadonlyRootfs` and its `.Mounts` are checked.
+that filesystem turns out to be writable — the flag without the fact. It probes
+the application root itself; the container's `--read-only` (and `--tmpfs /tmp`)
+remains the guarantee for the rest of the filesystem. Sessions are in that set
+like everything else, so a redeploy does not sign anybody out and the mode costs
+nothing to keep on. The image ships no `VOLUME`, because an anonymous mount
+stays writable under `--read-only`.
 
 ## The installation's own configuration
 

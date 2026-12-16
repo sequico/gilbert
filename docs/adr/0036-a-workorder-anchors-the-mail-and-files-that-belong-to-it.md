@@ -2,12 +2,12 @@
 
 Status: Proposed
 
-Implementation: Partly built, and the built part is only the copying act.
-`files.save` (`server/src/agent/tools/files.ts`) writes the bytes of an
-attachment of a message, or of a document already in Files, into a visible
-folder of the same account — type and bytes intact, and a name already taken in
-the folder gets a numbered one beside it, so nothing a person filed is replaced.
-The reference vocabulary and its member route are in the tree — `WorkorderRef`
+Implementation: Partly built. The copying act is in the tree: `files.save`
+(`server/src/agent/tools/files.ts`) writes the bytes of an attachment of a
+message, or of a document already in Files, into a visible folder of the same
+account — type and bytes intact, and a name already taken in the folder gets a
+numbered one beside it, so nothing a person filed is replaced. The reference
+vocabulary and its administrator route are in the tree — `WorkorderRef`
 with the kinds `folder`, `file`, `kb`, `message`, `chat` and `workorder`
 (`server/src/shared/workorder.ts`), added and removed by id through
 `POST /api/workorders/ref` (`server/src/routes/workorder.ts`) — but no client
@@ -39,7 +39,7 @@ names them, handles a revision, and remembers where the last one went.
   to let a reader infer the job ("the folder named after the booking") is not
   available on the mail side, and nothing else on the mail side says it either.
   `WorkorderRef` has `message` and `chat` beside `folder`, `file` and `kb`, and
-  no writer writes one.
+  no client surface writes one.
 - **The scope is any business flow.** A booking number, a ticket, a claim, a
   purchase order, a project code: what the world writes into a subject differs,
   the shape does not. A design that names one of them has compiled one group's

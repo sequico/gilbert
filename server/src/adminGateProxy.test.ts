@@ -116,6 +116,34 @@ test("a forwarded FileNode write forgets remembered levels for a session that ma
   );
 });
 
+test("the streaming FileNode scan decodes JSON escapes across chunks", async () => {
+  const { recalled } = await import("./requestMemory.js");
+  const encoder = new TextEncoder();
+  for (const [label, first, second] of [
+    ["escaped slash", '{"methodCalls":[["FileNode', '\\/set",{},"c0"]]}'],
+    ["unicode escape", '{"methodCalls":[["FileNode\\u00', '2fset",{},"c0"]]}'],
+  ] as const) {
+    const scope = {};
+    let reads = 0;
+    const read = async () => ++reads;
+    assert.equal(await recalled(scope, "level", read), 1, label);
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode(first));
+        controller.enqueue(encoder.encode(second));
+        controller.close();
+      },
+    });
+    const res = await call("/api/jmap", ownDevice, {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit);
+    assert.equal(res.status, 200, label);
+    assert.equal(await recalled(scope, "level", read), 2, label);
+  }
+});
+
 test("a session on a device that is not the person's own is refused, by name", async () => {
   const device = (await login(false)).cookie;
   const refused = await jmap(device, "x:Account/query");

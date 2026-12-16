@@ -443,5 +443,5 @@ yet, see [ROADMAP.md](ROADMAP.md).
     itself — the worker reads that account's Inbox back and names the sender and
     the subject — so the cost of the wrong answer is the wake-up, not the wording:
     if the state change does not name `EmailDelivery`, the bitmap filters it out
-    and no push wakes the device for that delivery at all. That is the fifth item
-    under ADR 0014's debt.
+    and no push wakes the device for that delivery at all. That is the
+    `degraded-statechange-type` item under ADR 0014's debt.

@@ -13,8 +13,8 @@
  * for `EmailDelivery` alone — which is what `web/src/lib/webpush.ts` sends — is
  * sent **nothing** for a degraded delivery if the state change names `Email`. A
  * group's mail would then stop notifying a closed client, silently, rather than
- * merely losing its sender. ADR 0014 keeps this as the fifth item of its debt,
- * under `degraded-statechange-type`.
+ * merely losing its sender. ADR 0014 keeps this as the
+ * `degraded-statechange-type` item of its debt.
  *
  * Two ways to ask, and the probe does both:
  *
