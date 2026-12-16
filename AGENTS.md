@@ -62,8 +62,7 @@ app folder, the sieve script name, storage keys, the `[gilbert]` log prefix,
 the `session.gilbert` extension, MIME types, docker/deploy identifiers and
 paths. `ihasmail` appears only where upstream's real name must stay: the AGPL
 attribution in `LICENSE`/`NOTICE` — `NOTICE` being the only file that carries
-its addresses (ihasmail.org, docs.ihasmail.org, git.coffeylabs.org/coffey-labs/ihasmail,
-and its GitHub-era ihasmail-github-archive) — and the lineage prose in
+upstream's addresses and the name of its GitHub-era archive — and the lineage prose in
 `README`/ADR 0002, which names upstream and points at `NOTICE`, together with
 the per-commit record in `docs/upstream.md`, which quotes upstream's own
 history. No public doc

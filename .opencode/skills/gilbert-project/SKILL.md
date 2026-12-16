@@ -39,9 +39,7 @@ metadata:
   `gilbert-branding`.
 - **`ihasmail` remains only where upstream's real name must stay**: the AGPL
   attribution in `LICENSE`/`NOTICE` — `NOTICE` being the only file that carries
-  its addresses (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
-  git.coffeylabs.org/coffey-labs/ihasmail, the GitHub-era issues and PRs in
-  ihasmail-github-archive) — and the lineage prose in `README`/ADR 0002, which
+  upstream's addresses and the name of its GitHub-era issues and PRs archive — and the lineage prose in `README`/ADR 0002, which
   names upstream and points at `NOTICE`, together with the per-commit record in
   `docs/upstream.md`, which quotes upstream's own history. **No public doc links to upstream** —
   not `README`, `FEATURES.md`, `KNOWN-ISSUES.md`, `ROADMAP.md` or an ADR — and

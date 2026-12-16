@@ -27,9 +27,7 @@ a migration ("it used to be X, then it became Y"); history lives in git.
   (`gilbert`, `GILBERT_*` envs).
 - `ihasmail` appears only where upstream's real name must stay: the AGPL
   attribution in `LICENSE`/`NOTICE` — `NOTICE` being the only file that carries
-  its addresses (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
-  git.coffeylabs.org/coffey-labs/ihasmail, the GitHub-era issues and PRs in
-  ihasmail-github-archive) — the lineage prose in `README`/ADR 0002, which
+  upstream's addresses and the name of its GitHub-era issues and PRs archive — the lineage prose in `README`/ADR 0002, which
   names upstream and points at `NOTICE`, the per-commit record in
   `docs/upstream.md`, which quotes upstream's own history, and the legal lines
   in upstream-owned docs ("If you run a modified ihasmail, set `SOURCE_URL`…"). A public doc

@@ -83,3 +83,32 @@ test("the impersonation probe reports a session that may act on accounts", async
   };
   assert.equal(body.impersonation, "ok");
 });
+
+test("a 403 refusal on the probe reads as denied, not unknown", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (
+    input: Parameters<typeof fetch>[0],
+    init?: RequestInit,
+  ) => {
+    const url =
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const auth =
+      new Headers(init?.headers).get("authorization") ??
+      (input instanceof Request ? input.headers.get("authorization") : null) ??
+      "";
+    if (url.endsWith("/.well-known/jmap") && auth.includes("%")) {
+      return new Response(JSON.stringify({ type: "about:blank", status: 403 }), {
+        status: 403,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  try {
+    const res = await call("/api/admin/users", adminCookie);
+    assert.equal(res.status, 200);
+    assert.equal((res.body as { impersonation: string }).impersonation, "denied");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

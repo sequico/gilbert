@@ -653,7 +653,8 @@ export function registerAgentRoutes(api: Hono<Env>): void {
         });
       }
       const token = await appFolderState(access.ctx, access.accountId);
-      const held = runsReadings.get(access.accountId);
+      const readingKey = `${access.ctx.session.baseUrl}\u0000${access.accountId}`;
+      const held = runsReadings.get(readingKey);
       const fresh =
         held !== undefined &&
         held.state === token &&
@@ -671,7 +672,7 @@ export function registerAgentRoutes(api: Hono<Env>): void {
              */
             .sort(byRecency);
       if (!fresh)
-        runsReadings.set(access.accountId, {
+        runsReadings.set(readingKey, {
           state: token,
           rows,
           at: Date.now(),

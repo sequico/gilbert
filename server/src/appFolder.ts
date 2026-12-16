@@ -960,7 +960,7 @@ async function documentTextAt(
   file: FileNodeLike,
   path: string,
 ): Promise<string> {
-  const key = `${accountId}|${path}`;
+  const key = `${ctx.session.baseUrl}\u0000${accountId}\u0000${path}`;
   /*
    * The cache key is `nodeStamp`, which reads `changed` first: Stalwart 1.0
    * advances `changed` on an update and leaves `modified` where it was, so a stamp
@@ -1164,7 +1164,7 @@ export async function listAppSheets<T>(
      * group chose. The account is part of the key, or one group reads the
      * other's rule.
      */
-    const key = `${accountId}\u0000${path}`;
+    const key = `${ctx.session.baseUrl}\u0000${accountId}\u0000${path}`;
     const stamp = nodeStamp(node);
     const remembered = held.get(key);
     if (remembered?.stamp === stamp) {

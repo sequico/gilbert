@@ -7,7 +7,6 @@ import {
   removeAppFile,
   writeAppFile,
 } from "./appFolder.js";
-import { config } from "./config.js";
 import { type Invocation, JMAP_MAIL, STALWART_CAP } from "./jmap.js";
 import type { SecurityState } from "./shared/accountSecurity.js";
 import { errorMessage } from "./shared/errors.js";
@@ -18,7 +17,6 @@ import {
   isLabelCatalog,
   type LabelCatalogEntry,
 } from "./shared/labels.js";
-import { generateSecret, otpauthUrl, parseOtpauthUrl, verifyTotp } from "./totp.js";
 import { UpstreamError } from "./upstream.js";
 import { clientOf, describeSetError, type SetErrorPhrases } from "./util.js";
 
@@ -39,8 +37,8 @@ export { filesAccountId };
  * `x:AccountPassword` (a singleton holding the password and the otpauth URL)
  * and `x:AppPassword`.
  *
- * The registry crate arrived in 0.16, which is the oldest Stalwart Gilbert
- * supports. Sign-in refuses anything older, so by the time any of this runs
+ * The registry crate arrived in Stalwart 0.16. Gilbert requires Stalwart 1.0
+ * or newer, and sign-in refuses older servers, so by the time any of this runs
  * the registry is known to be there.
  */
 
@@ -234,63 +232,6 @@ export async function revokeAppPassword(ctx: Ctx, id: string): Promise<void> {
     ["x:AppPassword/set", { accountId: accountId(ctx), destroy: [id] }, "s"],
   ]);
   setResult(res, "destroyed");
-}
-
-/**
- * Start enrolment: mint a secret and hand back the `otpauth://` URL for an
- * authenticator app. Nothing is stored until the user proves they can produce a
- * code from it.
- */
-export function beginOtpEnrolment(ctx: Ctx): { secret: string; url: string } {
-  const secret = generateSecret();
-  return {
-    secret,
-    url: otpauthUrl({
-      secret,
-      account: ctx.username,
-      issuer: config.appName,
-    }),
-  };
-}
-
-/**
- * Prove the user can produce a code from the secret they just scanned.
- *
- * Stalwart validates the credentials already on the account and never looks at
- * the new secret, so without this an authenticator that was mistyped or out of
- * step would lock the user out of their mailbox at the next sign-in.
- */
-export function assertEnrolmentCode(url: string, code: string): void {
-  const params = parseOtpauthUrl(url);
-  if (!params)
-    throw new AccountError("That two-factor secret is not usable.", 400, "bad_otp_url");
-  if (!verifyTotp(params, code)) {
-    throw new AccountError(
-      "That code doesn't match. Check your authenticator app and try the next code.",
-      400,
-      "bad_code",
-    );
-  }
-}
-
-export async function enableOtp(
-  ctx: Ctx,
-  opts: { url: string; code: string; current: string },
-): Promise<void> {
-  assertEnrolmentCode(opts.url, opts.code);
-  const res = await jmap(ctx, [
-    [
-      "x:AccountPassword/set",
-      {
-        accountId: accountId(ctx),
-        update: {
-          [SINGLETON]: { currentSecret: opts.current, "otpAuth/otpUrl": opts.url },
-        },
-      },
-      "s",
-    ],
-  ]);
-  setResult(res, "updated");
 }
 
 export async function disableOtp(

@@ -500,7 +500,9 @@ export function registerAdminRoutes(api: Hono<Env>): void {
             impersonation = "ok";
           } catch (err) {
             impersonation =
-              err instanceof UpstreamError && err.status === 401 ? "denied" : "unknown";
+              err instanceof UpstreamError && (err.status === 401 || err.status === 403)
+                ? "denied"
+                : "unknown";
           }
         }
       }

@@ -60,6 +60,8 @@ const EMPTY_TTL_MS = 30_000;
 
 /** The accounts whose queue was empty when last read, and when. */
 const emptySince = new Map<string, number>();
+const queueKey = (ctx: Ctx, accountId: string) =>
+  `${ctx.session.baseUrl}\u0000${accountId}`;
 
 /** One folder's burst, as the queue holds it. */
 export interface Drop {
@@ -112,12 +114,13 @@ function isDrop(x: unknown): x is Drop {
  * clears the memory, so a file noted now is never hidden by the read before it.
  */
 async function readPending(ctx: Ctx, accountId: string): Promise<PendingDoc> {
-  const known = emptySince.get(accountId);
+  const key = queueKey(ctx, accountId);
+  const known = emptySince.get(key);
   if (known !== undefined && Date.now() - known < EMPTY_TTL_MS)
     return { v: PENDING_VERSION, drops: [] };
   const found = await readAppFileAt(ctx, accountId, PENDING_FILE);
   if (!found) {
-    emptySince.set(accountId, Date.now());
+    emptySince.set(key, Date.now());
     return { v: PENDING_VERSION, drops: [] };
   }
   let raw: unknown;
@@ -144,8 +147,8 @@ async function readPending(ctx: Ctx, accountId: string): Promise<PendingDoc> {
       `The agent's drop queue (${APP_FOLDER_NAME}/${PENDING_FILE}) holds a drop this build cannot read, so the files it names cannot be reported.`,
     );
   }
-  if (!doc.drops.length) emptySince.set(accountId, Date.now());
-  else emptySince.delete(accountId);
+  if (!doc.drops.length) emptySince.set(key, Date.now());
+  else emptySince.delete(key);
   return { v: PENDING_VERSION, drops: doc.drops };
 }
 
@@ -155,7 +158,7 @@ async function writePending(
   drops: readonly Drop[],
 ): Promise<void> {
   // A write is the end of "nothing pending", whatever it leaves behind.
-  emptySince.delete(accountId);
+  emptySince.delete(queueKey(ctx, accountId));
   await writeAppFileAt(ctx, accountId, PENDING_FILE, {
     v: PENDING_VERSION,
     drops: [...drops],

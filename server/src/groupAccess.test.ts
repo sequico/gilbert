@@ -23,7 +23,11 @@ import type { UpstreamSession } from "./upstream.js";
 const PORT = await freePort();
 process.env.APP_SECRET = "a-test-secret-for-group-access";
 const BASE = `http://127.0.0.1:${PORT}`;
+process.env.STALWART_URL = BASE;
 const AUTH = "Basic YWdlbnRAZXhhbXBsZS5jb206YS1wYXNzd29yZA==";
+
+/** What the stub answers on `/.well-known/jmap` when it is set, for the refusal tests. */
+let wellKnownStatus: number | null = null;
 
 /** Which account ids the stub answers with a folder tree, and which it refuses. */
 let answersFor: (accountId: string) => boolean = () => true;
@@ -69,6 +73,11 @@ async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> 
 }
 
 const stub = createServer((req, res) => {
+  if (req.url === "/.well-known/jmap" && wellKnownStatus !== null) {
+    res.writeHead(wellKnownStatus, { "content-type": "application/json" });
+    res.end(JSON.stringify({ type: "about:blank", status: wellKnownStatus }));
+    return;
+  }
   void answer(req, res);
 });
 
@@ -80,7 +89,7 @@ after(() => {
   stub.close();
 });
 
-const { groupAccountsDetailed } = await import("./groupAccess.js");
+const { groupAccountsDetailed, impersonateAs } = await import("./groupAccess.js");
 
 /** A session whose candidates are the accounts given: id, then the name it answers as. */
 function agentCtx(candidates: Record<string, string>): Ctx {
@@ -162,6 +171,27 @@ test("another account's failure is its own line", async () => {
     "one line, for the one account that is new to the state",
   );
   assert.match(pass.lines[0] ?? "", /could not probe the account broken-two/);
+});
+
+test("a composite refused with 401 or 403 is reported as no such account", async () => {
+  const admin = {
+    appPassword: false,
+    username: "admin@example.com",
+    authorization: `Basic ${Buffer.from("admin@example.com:master-password").toString("base64")}`,
+  };
+  for (const status of [401, 403] as const) {
+    wellKnownStatus = status;
+    try {
+      const result = await impersonateAs(admin as never, "missing@example.com");
+      assert.equal(result.ok, false, `HTTP ${status} is a refusal`);
+      if (!result.ok) {
+        assert.equal(result.status, 404, `HTTP ${status} reads as no such account`);
+        assert.match(result.message, /No such account/);
+      }
+    } finally {
+      wellKnownStatus = null;
+    }
+  }
 });
 
 test("an account that answers again and breaks again is said again", async () => {

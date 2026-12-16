@@ -97,10 +97,8 @@ than inherited. This skill is that checklist.
   that assert on them. `git diff <merge-base>..HEAD --stat` bounds it.
 - `ihasmail` may stay only where upstream's real name must stay: AGPL lineage
   in `README`/`LICENSE`/`NOTICE`/ADR 0002, and upstream-owned legal lines
-  ("If you run a modified ihasmail…"). Upstream's addresses
-  (ihasmail.org, docs.ihasmail.org, demo.ihasmail.com,
-  git.coffeylabs.org/coffey-labs/ihasmail, the GitHub-era issues and PRs in
-  ihasmail-github-archive) live in `NOTICE` and nowhere else: a merged doc hunk
+  ("If you run a modified ihasmail…"). Upstream's addresses and the name of
+  its GitHub-era issues and PRs archive live in `NOTICE` and nowhere else: a merged doc hunk
   that links to one arrives as prose naming upstream, or as a plain issue
   number, with the reader sent to `NOTICE` for the address.
 - Everything else says `gilbert`/`Gilbert`: prose about the product says

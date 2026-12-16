@@ -2581,8 +2581,10 @@ signed-in screen.
   `UPSTREAM_TIMEOUT`).
 - **Byte ranges on a download**, so a PDF preview pages through a file: a
   well-formed `Range` is forwarded, the 206 and its `Content-Range` passed back, and
-  the proxy advertises `Accept-Ranges: bytes` itself. An unservable range comes back
-  as the whole file with a 200, never a 416, and a malformed one is dropped.
+  the proxy advertises `Accept-Ranges: bytes` itself. An unservable range answers
+  `416` with the server's `Content-Range` and `ETag` passed through; a server that
+  ignores a range returns the whole file with a 200, and a malformed range is
+  dropped.
 - **The bundle is served precompressed.** The build writes a Brotli and a gzip copy
   of every compressible file (`scripts/precompress.mjs`), and the static handler
   hands over the smallest the browser accepts, with `Vary: Accept-Encoding`. Every

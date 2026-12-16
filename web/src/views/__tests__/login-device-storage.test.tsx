@@ -87,8 +87,24 @@ describe("the sign-in form's device storage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("remembers the name it signed in with", async () => {
+  const tickDevice = async () => {
+    const box = host.querySelector<HTMLInputElement>("input[type=checkbox]")!;
+    await act(async () => {
+      box.click();
+    });
+  };
+
+  it("does not trust the device by default", async () => {
     await render();
+    await signIn();
+    expect(login).toHaveBeenCalledWith("me@example.org", "a-password", "", false);
+    expect(localStorage.getItem(deviceKey(DEVICE_KEYS.lastUser))).toBeNull();
+  });
+
+  it("remembers the name it signed in with when the device is trusted", async () => {
+    await render();
+    expect(host.querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(false);
+    await tickDevice();
     await signIn();
     expect(login).toHaveBeenCalledWith("me@example.org", "a-password", "", true);
     expect(localStorage.getItem(deviceKey(DEVICE_KEYS.lastUser))).toBe("me@example.org");
@@ -99,6 +115,7 @@ describe("the sign-in form's device storage", () => {
       throw new Error("QuotaExceededError");
     });
     await render();
+    await tickDevice();
     await signIn();
     expect(login).toHaveBeenCalled();
     expect(setItem).toHaveBeenCalled();

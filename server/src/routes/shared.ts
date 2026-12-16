@@ -32,7 +32,6 @@ export type PublishOutcome = PublishJob;
 
 export {
   accountCtx,
-  appPasswordName,
   confirmsPassword,
   resolveInstallationAccount,
   sessionExtras,

@@ -10,13 +10,10 @@
 import type { Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import {
-  assertEnrolmentCode,
-  beginOtpEnrolment,
   changePassword,
   clearPasswordChangeDirective,
   createAppPassword,
   disableOtp,
-  enableOtp,
   getState,
   revokeAppPassword,
 } from "../account.js";
@@ -43,7 +40,6 @@ import type { Env } from "./shared.js";
 import {
   accountCtx,
   accountFailure,
-  appPasswordName,
   clientIp,
   confirmsPassword,
   cookiePath,
@@ -270,12 +266,7 @@ export function registerAccountRoutes(api: Hono<Env>): void {
       // cannot exchange them plus a code for a token, and the concatenated
       // `password$code` form Gilbert sent is not a route the server has. Its
       // documented answer for clients like this one is an app password, which
-      // bypasses TOTP entirely.
-      //
-      // Gilbert already relies on that elsewhere: turning 2FA *on* mints an
-      // app password and moves the session onto it, precisely because a plain
-      // password stops working from that moment. The sign-in page was the one
-      // place still pretending otherwise.
+      // bypasses TOTP entirely; Gilbert therefore does not offer turning 2FA on.
       if (totp && err instanceof UpstreamError && err.status === 401) {
         return c.json(
           {
@@ -519,74 +510,6 @@ export function registerAccountRoutes(api: Hono<Env>): void {
     }
   });
 
-  api.post("/account/2fa/begin", requireSession, async (c) => {
-    try {
-      // Nothing is stored yet; the client hands the URL back to confirm.
-      return c.json(beginOtpEnrolment(await accountCtx(c)));
-    } catch (err) {
-      return accountFailure(c, err);
-    }
-  });
-
-  api.post("/account/2fa/enable", requireSession, async (c) => {
-    const limited = guarded(c);
-    if (limited) return limited;
-    const session = c.get("session");
-    const body = await readJson<{ url?: string; code?: string; current?: string }>(c);
-    if (!body?.url || !body.code || !body.current)
-      return c.json({ error: "bad_request" }, 400);
-    let ctx: Awaited<ReturnType<typeof accountCtx>>;
-    try {
-      ctx = await accountCtx(c);
-    } catch (err) {
-      refundCredentialAttempt(c, err);
-      return accountFailure(c, err);
-    }
-    const code = body.code.trim();
-    /*
-     * Every proxied call re-authenticates with the stored password, and once
-     * 2FA is on the server wants a fresh TOTP code alongside it — which we
-     * cannot produce between requests. An app password authenticates without
-     * one, so the session moves onto a dedicated app password rather than
-     * being signed out the moment 2FA is switched on.
-     *
-     * Order matters: mint it while the current credential still works, since
-     * the moment 2FA is enabled this session can no longer authenticate at all.
-     */
-    try {
-      assertEnrolmentCode(body.url, code);
-    } catch (err) {
-      refundCredentialAttempt(c, err);
-      return accountFailure(c, err);
-    }
-    let app: { id: string; secret: string } | null = null;
-    try {
-      app = await createAppPassword(ctx, { description: appPasswordName(c) });
-    } catch (err) {
-      // Out of app-password quota, say. 2FA is still worth having; the user
-      // just has to sign in again afterwards.
-      console.warn("[gilbert] could not mint a session app password:", errorMessage(err));
-    }
-    try {
-      await enableOtp(ctx, { url: body.url, code, current: body.current });
-    } catch (err) {
-      if (app) {
-        // Don't leave a credential behind for a change that never happened.
-        await revokeAppPassword(ctx, app.id).catch(() => {});
-      }
-      refundCredentialAttempt(c, err);
-      return accountFailure(c, err);
-    }
-    let sessionKept = false;
-    if (app) {
-      sessionKept = sessions.reseal(getCookie(c, config.cookieName), app.secret, true);
-      if (sessionKept) forgetUpstreamSession(session.id);
-    }
-    // Other sessions still hold the bare password and will be refused.
-    const revoked = sessions.destroyAllForUser(session.account, session.id);
-    return c.json({ ok: true, sessionKept, revokedSessions: revoked });
-  });
-
   api.post("/account/2fa/disable", requireSession, async (c) => {
     const limited = guarded(c);
     if (limited) return limited;
@@ -602,11 +525,11 @@ export function registerAccountRoutes(api: Hono<Env>): void {
       refundCredentialAttempt(c, err);
       return accountFailure(c, err);
     }
-    // This session may be running on the app password minted when 2FA went on;
-    // the plain password works again now, so put it back. A re-seal that fails
-    // (no cookie, or a session already gone) leaves the stored credential as it
-    // was, so the answer says the session was not kept rather than pretending
-    // the move happened.
+    // This session may be running on an app password rather than the account's
+    // own password; the plain password works again now, so put it back. A
+    // re-seal that fails (no cookie, or a session already gone) leaves the
+    // stored credential as it was, so the answer says the session was not kept
+    // rather than pretending the move happened.
     const sessionKept = sessions.reseal(
       getCookie(c, config.cookieName),
       body.current,

@@ -24,7 +24,7 @@ process.env.APP_SECRET = "test-secret-for-account-flows";
 
 const mock = await import("./mock/index.js");
 const { createApp } = await import("./app.js");
-const { parseOtpauthUrl, totpCode } = await import("./totp.js");
+const { otpauthUrl, parseOtpauthUrl, totpCode } = await import("./totp.js");
 
 const app = createApp();
 
@@ -38,13 +38,17 @@ const call = jsonCall<Body>(app, HEADERS);
 
 const post = postWith(call);
 
+const callAs = jsonCallAs<Body>(app, HEADERS);
+
 /*
- * The same call with no session at all: the kit's `call` carries the cookie a
- * sign-in answered privately, so a request a signed-out caller makes is asked
- * through the variant that takes the cookie per call, with none.
+ * The same call with a session named per request: with no cookie at all, and
+ * with a second session (an app-password sign-in while 2FA is on) beside the
+ * suite's signed-in one.
  */
-const anonymous = (path: string, init: RequestInit = {}) =>
-  jsonCallAs<Body>(app, HEADERS)(path, "", init);
+const as = (cookie: string, path: string, init: RequestInit = {}) =>
+  callAs(path, cookie, init);
+
+const anonymous = (path: string, init: RequestInit = {}) => as("", path, init);
 
 const postAnonymous = postWith(anonymous);
 
@@ -192,75 +196,59 @@ test("changing the password keeps this session working", async () => {
   assert.equal((await call("/api/account/security")).status, 200);
 });
 
-test("enabling 2FA rejects a code the new secret did not produce", async () => {
-  const begin = await post("/api/account/2fa/begin", {});
-  assert.equal(begin.status, 200);
-  assert.match(begin.body.url, /^otpauth:\/\/totp\//);
-  const res = await post("/api/account/2fa/enable", {
-    url: begin.body.url,
-    code: "000000",
-    current: "a-brand-new-password",
-  });
-  assert.equal(res.status, 400);
-  assert.equal(res.body.code, undefined);
-  assert.match(res.body.message, /doesn't match/);
-  assert.equal(
-    (await call("/api/account/security")).body.otpEnabled,
-    false,
-    "nothing was stored",
-  );
+test("two-factor enrolment is not offered", async () => {
+  assert.equal((await post("/api/account/2fa/begin", {})).status, 404);
+  assert.equal((await post("/api/account/2fa/enable", {})).status, 404);
 });
 
-test("enabling 2FA switches the session onto an app password so it survives", async () => {
-  const begin = await post("/api/account/2fa/begin", {});
-  const params = parseOtpauthUrl(begin.body.url);
-  assert.ok(params);
-  const res = await post("/api/account/2fa/enable", {
-    url: begin.body.url,
-    code: totpCode(params),
+test("with 2FA on, a password change needs the current code, and disabling restores the session", async () => {
+  const created = await post("/api/account/app-passwords", {
+    description: "2FA session",
     current: "a-brand-new-password",
   });
-  assert.equal(res.status, 200);
-  assert.equal(res.body.sessionKept, true);
+  assert.equal(created.status, 200);
+  const otp = otpauthUrl({
+    secret: "JBSWY3DPEHPK3PXP",
+    account: "demo@example.com",
+    issuer: "gilbert",
+  });
+  (mock as { account: { otpUrl: string | null } }).account.otpUrl = otp;
+  const viaApp = await postAnonymous("/api/auth/login", {
+    username: "demo@example.com",
+    password: created.body.secret,
+  });
+  assert.equal(viaApp.status, 200, "an app password signs in while 2FA is on");
+  const twoFactorCookie = viaApp.cookie;
 
-  const state = await call("/api/account/security");
-  assert.equal(state.status, 200, "the session still authenticates upstream");
+  const state = await as(twoFactorCookie, "/api/account/security");
+  assert.equal(state.status, 200, "the app-password session still authenticates upstream");
   assert.equal(state.body.otpEnabled, true);
-  assert.equal(
-    state.body.appPasswords.length,
-    1,
-    "one app password was minted for this browser",
-  );
-  assert.match(
-    state.body.appPasswords[0].description,
-    /\(/,
-    "it is named after the browser",
-  );
-});
+  assert.equal(state.body.appPasswords.length, 1);
 
-test("with 2FA on, a password change needs the current code too", async () => {
-  const withoutCode = await post("/api/account/password", {
-    current: "a-brand-new-password",
-    next: "yet-another-password",
+  const withoutCode = await as(twoFactorCookie, "/api/account/password", {
+    method: "POST",
+    body: JSON.stringify({
+      current: "a-brand-new-password",
+      next: "yet-another-password",
+    }),
   });
   assert.equal(withoutCode.status, 403);
   assert.match(withoutCode.body.message, /OTP code is required/);
-});
 
-test("2FA is switched off with the password and a current code", async () => {
-  const state = await call("/api/account/security");
-  assert.equal(state.body.otpEnabled, true);
-  // The enrolment secret is known only to the client, so disabling uses a code
-  // from the authenticator - here, the one the mock stored.
-  const stored = (mock as { account: { otpUrl: string | null } }).account.otpUrl;
-  const params = parseOtpauthUrl(stored!);
+  const params = parseOtpauthUrl(otp);
   assert.ok(params);
-  const res = await post("/api/account/2fa/disable", {
-    current: "a-brand-new-password",
-    code: totpCode(params),
+  const res = await as(twoFactorCookie, "/api/account/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify({
+      current: "a-brand-new-password",
+      code: totpCode(params),
+    }),
   });
   assert.equal(res.status, 200);
-  assert.equal((await call("/api/account/security")).body.otpEnabled, false);
+  assert.equal(
+    (await as(twoFactorCookie, "/api/account/security")).body.otpEnabled,
+    false,
+  );
 });
 
 test("credential endpoints reject unauthenticated callers", async () => {
@@ -269,7 +257,15 @@ test("credential endpoints reject unauthenticated callers", async () => {
     (await postAnonymous("/api/account/password", { current: "a", next: "b" })).status,
     401,
   );
-  assert.equal((await postAnonymous("/api/account/2fa/begin", {})).status, 401);
+  assert.equal(
+    (
+      await postAnonymous("/api/account/2fa/disable", {
+        current: "a",
+        code: "123456",
+      })
+    ).status,
+    401,
+  );
 });
 
 /**

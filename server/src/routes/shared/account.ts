@@ -71,21 +71,6 @@ export async function confirmsPassword(
   }
 }
 
-/** Name the app password after the browser it will live in. */
-export function appPasswordName(c: Context): string {
-  const ua = c.req.header("user-agent") ?? "";
-  const browser = /Firefox\//.test(ua)
-    ? "Firefox"
-    : /Edg\//.test(ua)
-      ? "Edge"
-      : /Chrome\//.test(ua)
-        ? "Chrome"
-        : /Safari\//.test(ua)
-          ? "Safari"
-          : "browser";
-  return `${config.appName} (${browser})`;
-}
-
 /** The installation's own account, once this process has resolved it. */
 let installationAccount: {
   /** The agent address it was resolved from: a change of configuration re-resolves. */
