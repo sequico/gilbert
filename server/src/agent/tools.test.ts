@@ -1457,7 +1457,7 @@ test("a mention in the chat is the local part, never the whole address", async (
     readHomed.message.refs?.map((one) => [one.kind, one.account]),
     [
       ["thread", group],
-      ["contact", "global"],
+      ["contact", GLOBAL_CONTACTS_ACCOUNT_ID],
     ],
     "a group's thread names the group, and a card names the installation",
   );
