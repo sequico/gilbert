@@ -47,108 +47,6 @@ import type { Catalog } from "@/lib/i18n";
  */
 export const catalog: Catalog = {
   strings: {
-    "Every row on this page is skipped.":
-      "Se han saltado todas las filas de esta página.",
-    Number: "Número",
-    Campaign: "Campaña",
-    Take: "Tomar",
-    Skip: "Saltar",
-    "“{outcome}” — when to call again?": "«{outcome}» — ¿cuándo volver a llamar?",
-    "In an hour": "En una hora",
-    "In three hours": "En tres horas",
-    Tomorrow: "Mañana",
-    "Close the row": "Cerrar la fila",
-    "Or a day of my own": "O un día propio",
-    Reschedule: "Reprogramar",
-    "Import a CSV": "Importar un CSV",
-    "Download the template": "Descargar la plantilla",
-    "company, person, role, phone — the number is normalised on the way in, and a list imported twice adds nothing the second time.":
-      "company, person, role, phone — el número se normaliza al importar, y una lista importada dos veces no añade nada la segunda.",
-    "Start a campaign": "Empezar una campaña",
-    "Start a campaign, give it its script and outcomes, then import a list.":
-      "Empieza una campaña, dale su guion y sus resultados, luego importa una lista.",
-    "Settle the row in hand or release it before taking another.":
-      "Cierra la fila en la mano o libérala antes de tomar otra.",
-    "Close it from the campaigns, with or without carrying the rows still open.":
-      "Ciérrala desde las campañas, con o sin las filas aún abiertas.",
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "Last call: {when} · {outcome}": "Última llamada: {when} · {outcome}",
-    "No list yet": "Todavía no hay lista",
-    "Runs from": "Empieza el",
-    "Runs until": "Termina el",
-    "Leave the dates empty for a list with no window.":
-      "Deja las fechas vacías para una lista sin ventana.",
-    "What was said": "Qué se dijo",
-    "Show more": "Mostrar más",
-    "This campaign is closed: it takes no new rows, and its decided rows can still be handed off.":
-      "Esta campaña está cerrada: no acepta filas nuevas, y sus filas ya decididas aún pueden entregarse.",
-    "{purpose} (closed)": "«{purpose}» (cerrada)",
-    Outbound: "Outbound",
-    Campaigns: "Campañas",
-    "All campaigns": "Todas las campañas",
-    "Your list": "Tu lista",
-    "The numbers this group promised never to call. A number here is never written into a campaign.":
-      "Los números que este grupo prometió no llamar nunca. Un número de esta lista nunca se escribe en una campaña.",
-    "No row of this campaign ended that way.":
-      "Ninguna fila de esta campaña terminó así.",
-    "Script page, if the group has one": "Página del guion, si el grupo tiene una",
-    "No script": "Sin guion",
-    "Hand off the rows that ended this way": "Pasar las filas que terminaron así",
-    "Choose an outcome…": "Elige un resultado…",
-    "Save the file": "Guardar el archivo",
-    "Close “{purpose}” and carry its open rows?":
-      "¿Cerrar «{purpose}» y llevarse sus filas abiertas?",
-    "Close “{purpose}”?": "¿Cerrar «{purpose}»?",
-    "The rows still open move to a new campaign with the same purpose and outcomes.":
-      "Las filas aún abiertas pasan a una campaña nueva con el mismo propósito y los mismos resultados.",
-    "The rows still open stay with this campaign, and it leaves Today.":
-      "Las filas aún abiertas se quedan con esta campaña, que sale de Today.",
-    "“{purpose}” is past its window with {open} rows still open.":
-      "«{purpose}» está fuera de su ventana con {open} filas aún abiertas.",
-    "Close it and carry the open rows": "Cerrar y llevarse las filas abiertas",
-    "Close the campaign": "Cerrar la campaña",
-    Calls: "Llamadas",
-    "No group to call for": "Ningún grupo al que llamar",
-    "A list belongs to a group, and you are in none yet. Once a group adds you, its campaigns and its list are here.":
-      "Una lista pertenece a un grupo, y todavía no estás en ninguno. Cuando un grupo te añada, sus campañas y su lista estarán aquí.",
-    "The calls this list is waiting for. Take a row, call the number from your own phone, then say how it went.":
-      "Las llamadas que esta lista espera. Toma una fila, llama al número desde tu propio teléfono y luego di cómo fue.",
-    "{due} to call": "{due} por llamar",
-    "{ahead} later": "{ahead} más adelante",
-    "{held} in another caller's hands": "{held} en manos de otro",
-    "How it went": "Cómo fue",
-    "Call recorded": "Llamada registrada",
-    "Wants a quote for January": "Quiere un presupuesto para enero",
-    "“{purpose}” is closed": "«{purpose}» está cerrada",
-    "The list": "La lista",
-    "The numbers": "Los números",
-    "Closing and handoff": "Cierre y entrega",
-    "No number blocked": "Ningún número bloqueado",
-    "A number entered here is never written into this group's lists.":
-      "Un número introducido aquí nunca se escribe en las listas de este grupo.",
-    "Nothing left to call": "No queda nada por llamar",
-    "Every open row is done, due later, or in another caller's hands.":
-      "Cada fila abierta está hecha, vence más adelante o está en manos de otro llamante.",
-    "ext. {extension}": "ext. {extension}",
-    "yours now": "ahora es tuya",
-    "No number in this line": "Ningún número en esta línea",
-    "The number does not say which country it is in":
-      "El número no dice en qué país está",
-    "No country uses this number": "Ningún país usa este número",
-    "The line is empty": "La línea está vacía",
-    "A campaign is a purpose, its script, the outcomes its callers choose, and the list imported into it.":
-      "Una campaña es un propósito, su guion, los resultados que elegirán sus llamantes y la lista importada.",
-    Purpose: "Propósito",
-    "Renewals, October": "Renovaciones, octubre",
-    "Outcomes, one per line": "Resultados, uno por línea",
-    Spoke: "Hablé",
-    "Create the campaign": "Crear la campaña",
-    "Into which campaign": "En qué campaña",
-    "Do not call": "No llamar",
-    "Number never to call": "Número al que no llamar nunca",
-    "Country code and number": "Prefijo y número",
-    "Allow calls again": "Permitir llamadas de nuevo",
-    // ── End of outbound calling ─────────────────────────────────────────
     Workorders: "Órdenes de trabajo",
     Completed: "Completado",
     Replaced: "Reemplazado",
@@ -2731,30 +2629,6 @@ export const catalog: Catalog = {
         one: "{n} de ellos también está en otra libreta y solo se quitará de esta.",
         other: "{n} de ellos también están en otras libretas y solo se quitarán de esta.",
       },
-    "{n} rows carried into a new campaign": {
-      one: "{n} fila trasladada a una nueva campaña",
-      other: "{n} filas trasladadas a una nueva campaña",
-    },
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "{n} older calls are no longer kept here": {
-      one: "{n} llamada anterior ya no se conserva aquí",
-      other: "{n} llamadas anteriores ya no se conservan aquí",
-    },
-    "{n} matched a card": {
-      one: "{n} fila coincide con una ficha",
-      other: "{n} filas coinciden con una ficha",
-    },
-    "{n} rows added": { one: "{n} fila añadida", other: "{n} filas añadidas" },
-    "{n} already in the list": {
-      one: "{n} ya en la lista",
-      other: "{n} ya en la lista",
-    },
-    "{n} on do not call": { one: "{n} en no llamar", other: "{n} en no llamar" },
-    "{n} lines could not be read": {
-      one: "{n} línea no se pudo leer",
-      other: "{n} líneas no se pudieron leer",
-    },
-    // ── End of outbound calling ─────────────────────────────────────────
     // ── Third pass ─────────────────────────────────────────────────────
     "{done} of {n} items": {
       one: "{done} de {n} elemento",

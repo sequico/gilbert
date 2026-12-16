@@ -21,8 +21,8 @@ tier. Every durable thing — mail, calendars, contacts, files, filters and
 Gilbert's own settings — lives in the mail store. The container is disposable,
 and with `IMMUTABLE=1` it has nothing writable at all.
 
-Everything belongs to one of five blocks — **gilbertmailer**, **gilbertserver**,
-**gilbertagents**, **gilbertstalwart** and **gilbertoutbound** — defined in
+Everything belongs to one of four blocks — **gilbertmailer**, **gilbertserver**,
+**gilbertagents** and **gilbertstalwart** — defined in
 `README.md`, the only place they are defined. `gilbertmailer`, and inside
 `gilbertserver` the layer that serves it, came from upstream; everything else is
 Gilbert's own.
@@ -951,7 +951,7 @@ directory.
 
 A knowledge base lives inside Gilbert, in the account it belongs to: the company's
 policies and procedures and the checklist templates a job of work starts from. It
-is its own module, **KB**, beside Mail, Calendar, Contacts, Files and Outbound — its
+is its own module, **KB**, beside Mail, Calendar, Contacts and Files — its
 own surface, not a folder of Files — and it is for people and agents alike. Every
 page is kept in the mail store (ADR 0020).
 
@@ -1170,104 +1170,6 @@ screen while the workorder itself, or its global checklist, is theirs to read.
 
 - **Not mail**: an email is not referenced and no mailbox is part of one.
 - **Not a folder tree**: membership and references decide what is in a workorder.
-
-# Outbound calling
-
-A **campaign** is one bounded list of calls a group makes: a purpose, the outcomes
-its callers choose from, a window, and its rows. It is the fifth block of the
-product, `gilbertoutbound` ([README.md](README.md)); the decision behind it is
-[ADR 0040](docs/adr/0040-outbound-calling-is-a-bounded-campaign.md), which also
-names what is a future improvement. It is not a CRM — no pipeline, no stage, no
-value, no owner of an account — and nothing here makes a call.
-
-## The section, and Today
-
-**Outbound** is the section: a phone icon in the module bar and on a phone's tab bar,
-the fifth there. Its tree holds **Today** first, then the group's **Campaigns** — the
-ones being worked, the closed ones behind an **Archived** fold, and **Start a
-campaign** — and, under **Your list**, the **Do not call** list.
-
-**Today** is the queue itself, as the table a caller works across: the number as a
-link the phone dials, the name and the details the row's card gives, the campaign,
-and the row's own acts — take it, release it, or skip it for now — with the counts
-beside them and ten rows to a page, the rest behind one press. A row another caller
-holds is not offered, and a claim that lapses comes back on its own. Taking a row
-opens, under the table, the campaign's script, the note and the vocabulary, and the
-release closes it.
-
-A campaign's list is **one document**, so opening Today is one read per campaign and
-an import of a thousand lines is one write. What that costs is that two callers of one
-list can land together; the write re-reads and applies its rule again.
-
-## A row, and the call
-
-**A row is taken before its number is dialled**, and taking it claims it for that
-caller for fifteen minutes: a list is never called twice at once, and a caller
-leaving the desk costs nothing. The number is a link the phone dials, because the
-product has no telephony. The row carries the words around its number in the file
-that made it — "ACME, ask for Tizio" — so a caller reads them before dialling, and
-what the last call to that number said, so the second caller does not repeat the
-first. Settling a row picks one of the campaign's own outcomes and writes what was
-said; the outcome is picked first and **when to call again** second — an hour, three
-hours, tomorrow, a day of the caller's own, or the row is closed — and an outcome the
-campaign never named is refused. A row taken by mistake is released with one press,
-and one the caller does not want now is skipped without touching the list.
-
-## A list
-
-A hundred calls begin as a **CSV file with named columns** — company, person, role,
-phone — and the pane offers the template to download. A file that names no columns is
-read as a bare list, one entry per line. Every line gives one row or one refusal, and
-the import says its counts out loud: added, already in the list, matched to a card, on
-the do-not-call list, and the lines it could not read. A number is normalised as it
-arrives — a number found inside a line of prose keeps the prose as the row's context,
-and an extension leaves the number and stays beside it. The list the campaign already
-holds is read against too, so a file imported twice adds nothing the second time.
-
-A number the group's cards already carry starts its row pointed at that card, and
-the first call to a number nobody knows creates the card — never an import, so a list
-nobody dialled leaves nothing behind.
-
-## The script
-
-A campaign pins one revision of a page of the group's knowledge base, and Today shows
-those words to the caller as the row is taken: two callers saying different things
-because somebody edited the page on Wednesday is what the pin prevents.
-
-## Closing, and the handoff
-
-A campaign past its window with rows still open is a finding Today reports, not a
-list that quietly stops existing. Closing it keeps the rows with the campaign, or
-carries the ones still open into a successor with the same purpose and outcomes.
-
-The rows that ended with one outcome leave as a file: the number, its extension, the
-words that arrived around it, the outcome, the note, who called and when — saved by
-the caller to pass on. A campaign that has just been closed can still hand its
-decided rows out.
-
-## Numbers
-
-One form: **E.164** — a `+`, the country code and digits, and nothing else. Each
-number carries its own country: a form without the `+` is read against the world's
-calling codes, and a number that cannot be placed is refused and counted rather than
-guessed.
-
-## The do-not-call list
-
-The **group's own**, beside the campaigns that honour it: a number on it is never
-written into that group's lists, and the import counts what it left out. The promise
-is about the person: a card carrying one listed number is refused for its other
-numbers too, so a second team cannot call somebody the group already promised to
-leave alone. A number is added from the **Do not call** pane, or lifted again, one
-canonical number at a time.
-
-## Who reaches a campaign
-
-A campaign lives in the group's own account and is reached by membership of that
-group, read live: a member removed from the group loses the list at once, a member
-added later finds it with nothing shared with them, and the installation's agent
-grants are not asked for — a group that exists only for outbound work is worked like
-any other.
 
 ---
 

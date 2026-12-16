@@ -11,7 +11,6 @@ import {
   Menu as MenuIcon,
   Moon,
   PenSquare,
-  Phone,
   Plus,
   RefreshCw,
   Settings,
@@ -79,9 +78,6 @@ const KnowledgeSidebar = lazyView(() =>
   import("./knowledge/KnowledgeSidebar").then((m) => ({
     default: m.KnowledgeSidebar,
   })),
-);
-const TodaySidebar = lazyView(() =>
-  import("./outbound/TodaySidebar").then((m) => ({ default: m.TodaySidebar })),
 );
 
 /*
@@ -165,12 +161,6 @@ const MODULES: Module[] = [
     label: "Files",
     icon: FolderOpen,
     action: { label: "Upload", icon: Upload, event: EVENTS.filesUpload },
-  },
-  {
-    id: "today",
-    href: "/today",
-    label: "Outbound",
-    icon: Phone,
   },
   {
     id: "kb",
@@ -589,15 +579,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               The other sections' sidebars load with the section, the way their
               views already do: each is only drawn under one section, and
               keeping them all in the main chunk is what made a mail-only
-              session carry the calendar, contacts, files, knowledge and
-              outbound trees.
+              session carry the calendar, contacts, files and knowledge trees.
             */}
             <Suspense fallback={null}>
               {section === "calendar" && <CalendarSidebar />}
               {section === "contacts" && <ContactsSidebar />}
               {section === "files" && <FilesTree />}
               {section === "kb" && <KnowledgeSidebar />}
-              {section === "today" && <TodaySidebar />}
             </Suspense>
           </div>
           {(section === "mail" || section === "search") && <QuotaBar />}

@@ -251,14 +251,6 @@ See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for what is built but worth knowing about
   document that names a node today, which is why it is not a drive-by rename.
 
 
-- **Outbound calling neither drafts a message nor books an appointment.** A handoff
-  leaves as a file of the rows that ended with one outcome, and that is the only
-  form: an event in the calendar for an appointment and a message to the receiving
-  group are not built. The block is not an area of the agent's either — no
-  instruction reaches a campaign, no run reads a card's calls, and no run proposes a
-  note. [ADR 0040](docs/adr/0040-outbound-calling-is-a-bounded-campaign.md)
-  names them as future improvements.
-
 - **The policy is the installation's, not a person's.** The published
   `installation-policy.json` is one document per account — `defaults`, `enforced`
   and `changes` — shaped for everyone it reached

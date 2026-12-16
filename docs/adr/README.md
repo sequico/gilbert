@@ -20,7 +20,7 @@ instead of a rewrite of it, and that earlier record states `Status: Superseded
 by NNNN.` — one line, naming the record that carries the decision now.
 
 A record names a block — **gilbertmailer**, **gilbertserver**,
-**gilbertagents**, **gilbertstalwart**, **gilbertoutbound** — the way
+**gilbertagents**, **gilbertstalwart** — the way
 `README.md` defines it, and
 redefines none of them: the definitions live there and are not restated here.
 What
@@ -398,16 +398,3 @@ is, not what a user sees.
   opens the object below the panel and leaves the panel where it is. **Built,
   Proposed** (`shared/chat.ts`, `agent/tools/chat.ts`, `lib/agentRefs.ts`,
   `views/chat/ChatPanel.tsx`).
-- **0040 — Outbound calling is a bounded campaign.**
-  The fifth block, `gilbertoutbound`: a campaign of a group's own with its list as
-  one document of the campaign, **Today** as the queue of what is mine or due drawn a
-  page at a time, and a handoff that leaves as a file. Identity is not rebuilt — it
-  is the group's own contact cards, created at the first call and never by an import
-  — and the call log sits on the card the call reached: the row dies with the
-  campaign, what it learned does not. A number has one form, E.164; the do-not-call
-  list is the group's own, checked against every number a card carries; a row is
-  claimed before it is dialled, given back if taken by mistake, and two callers of a
-  list are a compare-and-set apart; the area acts as the caller and never as the
-  installation's agent; no stage, no value, no forecast, no dialer, no telephony.
-  **Built, Proposed.**
-

@@ -158,7 +158,7 @@ test("an update and a destroy carry the card's compare-and-set", async () => {
    * The directory is written by administrators, and two of them acting at once
    * must be a lost race for one rather than a silent overwrite of the other:
    * both the update and the destroy read the account's ContactCard state and
-   * pass it as `ifInState`. The outbound requests are what this pins, because
+   * pass it as `ifInState`. The captured requests are what this pins, because
    * the mock advances the state itself and cannot be made to lose a card write
    * from the outside.
    */

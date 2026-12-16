@@ -1,10 +1,9 @@
 /**
- * The FileNode builder the demo seeds share.
+ * The FileNode builder the demo seed uses.
  *
- * Both seeds — the company knowledge base and the outbound lists — shape the
- * mock's nodes the same way: a directory, or a JSON file whose blob belongs to
- * the account that holds it. One definition lives here so a seeded node has a
- * mock FileNode's shape wherever it is built.
+ * It shapes the mock's nodes the same way: a directory, or a JSON file whose
+ * blob belongs to the account that holds it. One definition lives here so a
+ * seeded node has a mock FileNode's shape wherever it is built.
  */
 import { APP_DOCUMENT_TYPE } from "../shared/appFolder.js";
 import type { Obj } from "./types.js";

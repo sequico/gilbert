@@ -109,6 +109,9 @@ const { createRun, listRuns, readRun, replaceRun, runPath } = await import("./ru
 const { INSTRUCTION_FILE, INSTRUCTION_VERSION, readInstruction } = await import(
   "./instruction.js"
 );
+const { blocksFromText, buildDraft, buildState, knowledgeFolderName } = await import(
+  "../shared/knowledge.js"
+);
 const { takeClaim, releaseClaim } = await import("./claim.js");
 const { CURSOR_FILE } = await import("./cursors.js");
 const { isPassStatusDoc, PASS_STATUS_FILE } = await import("../shared/agent.js");
@@ -1588,29 +1591,64 @@ test("the case opens the turn: what the account holds, names only", async () => 
    * at a time (ADR 0038). The turn is handed names, never a page's text, and a
    * case that cannot be read leaves its block out rather than failing the run.
    */
-  await putInstruction(["mail", "files", "knowledge"]);
-  const agent = loop();
-  await agent.start();
-
-  answerWith({ facts: {} });
-  answerWith(aLook());
-  answerWith({ done: "the case was in hand" });
-  await deliver("a change the case opens");
-  await agent.pass();
-
-  const turn = seen.find(({ user }) => user.includes("The change that woke this run"));
-  assert.ok(turn, "the working turn was made");
-  const place = turn.user.split("This group's Files, two levels deep")[1];
-  assert.ok(place, "the turn carries the shape of the group's Files");
-  /*
-   * The demo's group holds its campaign scripts as knowledge pages, so the turn
-   * names them. That a base holding none leaves its block out is
-   * `prompt.test.ts`'s, where the question can carry no pages.
-   */
-  assert.ok(
-    turn.user.includes("The knowledge base holds these pages"),
-    "and names the pages the base holds",
+  const title = "Field handbook";
+  const folder = `knowledge/${knowledgeFolderName(title)}`;
+  const at = new Date().toISOString();
+  const text = "A field visit is recorded the same day.";
+  await writeAppFileAt(
+    ctx,
+    accountId,
+    `${folder}/draft.json`,
+    buildDraft({
+      id: "k-field-handbook",
+      title,
+      tags: ["handbook"],
+      blocks: blocksFromText(text),
+      text,
+      by: "a@example.com",
+      at,
+    }),
   );
+  await writeAppFileAt(
+    ctx,
+    accountId,
+    `${folder}/state.json`,
+    buildState({
+      id: "k-field-handbook",
+      title,
+      tags: ["handbook"],
+      by: "a@example.com",
+      at,
+    }),
+  );
+  try {
+    await putInstruction(["mail", "files", "knowledge"]);
+    const agent = loop();
+    await agent.start();
+
+    answerWith({ facts: {} });
+    answerWith(aLook());
+    answerWith({ done: "the case was in hand" });
+    await deliver("a change the case opens");
+    await agent.pass();
+
+    const turn = seen.find(({ user }) => user.includes("The change that woke this run"));
+    assert.ok(turn, "the working turn was made");
+    const place = turn.user.split("This group's Files, two levels deep")[1];
+    assert.ok(place, "the turn carries the shape of the group's Files");
+    /*
+     * The group holds a knowledge page, so the turn names it. That a base
+     * holding none leaves its block out is `prompt.test.ts`'s, where the
+     * question can carry no pages.
+     */
+    assert.ok(
+      turn.user.includes("The knowledge base holds these pages"),
+      "and names the pages the base holds",
+    );
+  } finally {
+    await removeAppFile(ctx, accountId, `${folder}/draft.json`);
+    await removeAppFile(ctx, accountId, `${folder}/state.json`);
+  }
 });
 
 test("the message a run was woken by is handed to it, not fetched by a read", async () => {

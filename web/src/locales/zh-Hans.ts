@@ -45,104 +45,6 @@ import type { Catalog } from "@/lib/i18n";
  */
 export const catalog: Catalog = {
   strings: {
-    "Every row on this page is skipped.": "本页的所有行都已跳过。",
-    Number: "号码",
-    Campaign: "活动",
-    Take: "领取",
-    Skip: "跳过",
-    "“{outcome}” — when to call again?": "“{outcome}” — 何时再拨？",
-    "In an hour": "一小时后",
-    "In three hours": "三小时后",
-    Tomorrow: "明天",
-    "Close the row": "结束此行",
-    "Or a day of my own": "或指定日期",
-    Reschedule: "重新安排",
-    "Import a CSV": "导入 CSV",
-    "Download the template": "下载模板",
-    "company, person, role, phone — the number is normalised on the way in, and a list imported twice adds nothing the second time.":
-      "company, person, role, phone — 号码在导入时会被规范化，同一份名单导入两次第二次不会新增任何内容。",
-    "Start a campaign": "开始一个活动",
-    "Start a campaign, give it its script and outcomes, then import a list.":
-      "创建一个活动，给它脚本和结果，然后导入名单。",
-    "Settle the row in hand or release it before taking another.":
-      "在取下一行之前，结束或释放手中的行。",
-    "Close it from the campaigns, with or without carrying the rows still open.":
-      "在活动中关闭它，可带走也可不带走未结的行。",
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "Last call: {when} · {outcome}": "上次通话：{when} · {outcome}",
-    "No list yet": "还没有名单",
-    "Runs from": "开始",
-    "Runs until": "结束",
-    "Leave the dates empty for a list with no window.":
-      "留空日期即表示名单没有时间窗口。",
-    "What was said": "说了什么",
-    "Show more": "显示更多",
-    "This campaign is closed: it takes no new rows, and its decided rows can still be handed off.":
-      "此活动已关闭：不再接收新行，已决定的行仍可移交。",
-    "{purpose} (closed)": "{purpose}（已关闭）",
-    Outbound: "外呼",
-    Campaigns: "活动",
-    "All campaigns": "所有活动",
-    "Your list": "你的名单",
-    "The numbers this group promised never to call. A number here is never written into a campaign.":
-      "这个群组承诺永不致电的号码。这里的号码永远不会写入活动。",
-    "No row of this campaign ended that way.": "这次活动没有以这种方式结束的行。",
-    "Script page, if the group has one": "脚本页面（如果群组有的话）",
-    "No script": "无脚本",
-    "Hand off the rows that ended this way": "移交以这种方式结束的行",
-    "Choose an outcome…": "选择结果…",
-    "Save the file": "保存文件",
-    "Close “{purpose}” and carry its open rows?": "关闭「{purpose}」并带走未结的行？",
-    "Close “{purpose}”?": "关闭「{purpose}」？",
-    "The rows still open move to a new campaign with the same purpose and outcomes.":
-      "仍未结的行会转到一次目的和结果相同的新活动。",
-    "The rows still open stay with this campaign, and it leaves Today.":
-      "仍未结的行留在这次活动里，活动会从 Today 中移除。",
-    "“{purpose}” is past its window with {open} rows still open.":
-      "「{purpose}」已超出其时间范围，仍有 {open} 行未结。",
-    "Close it and carry the open rows": "关闭并带走未结的行",
-    "Close the campaign": "关闭活动",
-    Calls: "通话",
-    "No group to call for": "没有可致电的群组",
-    "A list belongs to a group, and you are in none yet. Once a group adds you, its campaigns and its list are here.":
-      "名单属于某个群组，而你还不在任何群组中。群组把你加入后，它的活动名单就在这里。",
-    "The calls this list is waiting for. Take a row, call the number from your own phone, then say how it went.":
-      "这份名单在等的电话。领取一行，用自己的手机拨打号码，然后记录结果。",
-    "{due} to call": "待致电 {due} 个",
-    "{ahead} later": "稍后 {ahead} 个",
-    "{held} in another caller's hands": "他人持有 {held} 个",
-    "How it went": "结果如何",
-    "Call recorded": "通话已记录",
-    "Wants a quote for January": "想要一月份的报价",
-    "“{purpose}” is closed": "{purpose}已关闭",
-    "The list": "名单",
-    "The numbers": "号码",
-    "Closing and handoff": "关闭与移交",
-    "No number blocked": "没有已屏蔽的号码",
-    "A number entered here is never written into this group's lists.":
-      "在此输入的号码永远不会写入本群组的名单。",
-    "Nothing left to call": "没有需要致电的了",
-    "Every open row is done, due later, or in another caller's hands.":
-      "每条未结的行要么已完成，要么稍后到期，要么在另一位致电人手中。",
-    "ext. {extension}": "分机 {extension}",
-    "yours now": "现在归你",
-    "No number in this line": "这一行没有号码",
-    "The number does not say which country it is in": "号码没有说明是哪个国家",
-    "No country uses this number": "没有国家使用这个号码",
-    "The line is empty": "这一行是空的",
-    "A campaign is a purpose, its script, the outcomes its callers choose, and the list imported into it.":
-      "活动就是目的、脚本、致电者将选择的结果，以及导入的名单。",
-    Purpose: "目的",
-    "Renewals, October": "续约，十月",
-    "Outcomes, one per line": "结果，每行一个",
-    Spoke: "已通话",
-    "Create the campaign": "创建活动",
-    "Into which campaign": "加入哪个活动",
-    "Do not call": "不要致电",
-    "Number never to call": "永不致电的号码",
-    "Country code and number": "国家代码和号码",
-    "Allow calls again": "重新允许致电",
-    // ── End of outbound calling ─────────────────────────────────────────
     Workorders: "工单",
     Completed: "已完成",
     Replaced: "已替换",
@@ -2613,33 +2515,6 @@ export const catalog: Catalog = {
         one: "其中 {n} 个也在其他通讯录中，只会从此通讯录中移除。",
         other: "其中 {n} 个也在其他通讯录中，只会从此通讯录中移除。",
       },
-    "{n} rows carried into a new campaign": {
-      one: "{n} 行已转入新活动",
-      other: "{n} 行已转入新活动",
-    },
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "{n} older calls are no longer kept here": {
-      one: "{n} 条较早的通话不再保存在这里",
-      other: "{n} 条较早的通话不再保存在这里",
-    },
-    "{n} matched a card": {
-      one: "{n} 行与联系人匹配",
-      other: "{n} 行与联系人匹配",
-    },
-    "{n} rows added": { one: "{n} 行已添加", other: "{n} 行已添加" },
-    "{n} already in the list": {
-      one: "{n} 条已在名单中",
-      other: "{n} 条已在名单中",
-    },
-    "{n} on do not call": {
-      one: "{n} 条位于「不要致电」",
-      other: "{n} 条位于「不要致电」",
-    },
-    "{n} lines could not be read": {
-      one: "{n} 行无法读取",
-      other: "{n} 行无法读取",
-    },
-    // ── End of outbound calling ─────────────────────────────────────────
     // ── Third pass ─────────────────────────────────────────────────────
     "{done} of {n} items": {
       other: "第 {done} 项，共 {n} 项",

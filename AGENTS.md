@@ -14,7 +14,7 @@ npm workspaces: the root coordinates, the two packages hold the code.
 - `web/` — `@gilbert/web`, the React 19 + TypeScript SPA (Vite): `web/src/jmap`
   (client, push, types), `store/` (zustand, one per feature: session, mail,
   compose, contacts, calendar, files, sieve, settings, mdn, scheduled,
-  chat, groupLabels, knowledge, workorder, outbound), `lib/`, `views/`, `ui/`,
+  chat, groupLabels, knowledge, workorder), `lib/`, `views/`, `ui/`,
   `locales/`. Entry:
   `web/src/main.tsx`.
 - `server/` — `@gilbert/server`, Node + Hono: `server/src/index.ts` serves the
@@ -48,9 +48,8 @@ replaced is left to git rather than kept beside it or pointed at. If somebody
 wants history, it is in git.
 
 ## Naming rule
-The product has five blocks, named once in `README.md`: **gilbertmailer**,
-**gilbertserver**, **gilbertagents**, **gilbertstalwart** and
-**gilbertoutbound**. Every doc, ADR
+The product has four blocks, named once in `README.md`: **gilbertmailer**,
+**gilbertserver**, **gilbertagents** and **gilbertstalwart**. Every doc, ADR
 and skill names them that way and does not redefine them; a new document links
 to the README rather than restating it. Only `gilbertmailer`, and inside
 `gilbertserver` the layer that serves it, come from upstream — the rest is

@@ -23,106 +23,6 @@ import type { Catalog } from "@/lib/i18n";
  */
 export const catalog: Catalog = {
   strings: {
-    "Every row on this page is skipped.": "Bu sayfadaki tüm satırlar atlandı.",
-    Number: "Numara",
-    Campaign: "Kampanya",
-    Take: "Al",
-    Skip: "Atla",
-    "“{outcome}” — when to call again?": "“{outcome}” — ne zaman tekrar aranacak?",
-    "In an hour": "Bir saat sonra",
-    "In three hours": "Üç saat sonra",
-    Tomorrow: "Yarın",
-    "Close the row": "Satırı kapat",
-    "Or a day of my own": "Ya da kendi günüm",
-    Reschedule: "Yeniden planla",
-    "Import a CSV": "CSV içe aktar",
-    "Download the template": "Şablonu indir",
-    "company, person, role, phone — the number is normalised on the way in, and a list imported twice adds nothing the second time.":
-      "company, person, role, phone — numara içe aktarılırken normalleştirilir ve iki kez aktarılan liste ikinci kez hiçbir şey eklemez.",
-    "Start a campaign": "Kampanya başlat",
-    "Start a campaign, give it its script and outcomes, then import a list.":
-      "Bir kampanya başlatın, betiğini ve sonuçlarını verin, ardından bir liste aktarın.",
-    "Settle the row in hand or release it before taking another.":
-      "Başka bir satır almadan önce elinizdeki satırı kapatın ya da bırakın.",
-    "Close it from the campaigns, with or without carrying the rows still open.":
-      "Kampanyalardan kapatın; açık satırları taşıyıp taşımamayı siz seçin.",
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "Last call: {when} · {outcome}": "Son arama: {when} · {outcome}",
-    "No list yet": "Henüz liste yok",
-    "Runs from": "Başlangıç",
-    "Runs until": "Bitiş",
-    "Leave the dates empty for a list with no window.":
-      "Penceresiz bir liste için tarihleri boş bırakın.",
-    "What was said": "Ne söylendi",
-    "Show more": "Daha fazla göster",
-    "This campaign is closed: it takes no new rows, and its decided rows can still be handed off.":
-      "Bu kampanya kapalı: yeni satır almaz ve karara bağlanmış satırlar yine de devredilebilir.",
-    "{purpose} (closed)": "“{purpose}” (kapalı)",
-    Outbound: "Outbound",
-    Campaigns: "Kampanyalar",
-    "All campaigns": "Tüm kampanyalar",
-    "Your list": "Listeniz",
-    "The numbers this group promised never to call. A number here is never written into a campaign.":
-      "Bu grubun asla aramayacağına söz verdiği numaralar. Buradaki bir numara hiçbir kampanyaya yazılmaz.",
-    "No row of this campaign ended that way.": "Bu kampanyada o şekilde biten satır yok.",
-    "Script page, if the group has one": "Grup bir sayfa verirse, betik sayfası",
-    "No script": "Betik yok",
-    "Hand off the rows that ended this way": "Bu şekilde biten satırları devret",
-    "Choose an outcome…": "Bir sonuç seçin…",
-    "Save the file": "Dosyayı kaydet",
-    "Close “{purpose}” and carry its open rows?":
-      "“{purpose}” kapatılsın ve açık satırlar taşınsın mı?",
-    "Close “{purpose}”?": "“{purpose}” kapatılsın mı?",
-    "The rows still open move to a new campaign with the same purpose and outcomes.":
-      "Hâlâ açık satırlar, aynı amaç ve sonuçlarla yeni bir kampanyaya geçer.",
-    "The rows still open stay with this campaign, and it leaves Today.":
-      "Hâlâ açık satırlar bu kampanyada kalır ve kampanya Today'den çıkar.",
-    "“{purpose}” is past its window with {open} rows still open.":
-      "“{purpose}” penceresini aştı ve {open} satır hâlâ açık.",
-    "Close it and carry the open rows": "Kapat ve açık satırları taşı",
-    "Close the campaign": "Kampanyayı kapat",
-    Calls: "Aramalar",
-    "No group to call for": "Arayacak grup yok",
-    "A list belongs to a group, and you are in none yet. Once a group adds you, its campaigns and its list are here.":
-      "Bir liste bir gruba aittir ve henüz hiçbir grupta değilsiniz. Bir grup sizi eklediğinde kampanyaları ve listesi burada olur.",
-    "The calls this list is waiting for. Take a row, call the number from your own phone, then say how it went.":
-      "Bu listenin beklediği aramalar. Bir satır alın, numarayı kendi telefonunuzdan arayın, sonra nasıl geçtiğini söyleyin.",
-    "{due} to call": "{due} aranacak",
-    "{ahead} later": "{ahead} sonra",
-    "{held} in another caller's hands": "{held} başkasında",
-    "How it went": "Nasıl geçti",
-    "Call recorded": "Arama kaydedildi",
-    "Wants a quote for January": "Ocak için teklif istiyor",
-    "“{purpose}” is closed": "“{purpose}” kapatıldı",
-    "The list": "Liste",
-    "The numbers": "Numaralar",
-    "Closing and handoff": "Kapatma ve devir",
-    "No number blocked": "Engellenen numara yok",
-    "A number entered here is never written into this group's lists.":
-      "Buraya girilen bir numara bu grubun listelerine asla yazılmaz.",
-    "Nothing left to call": "Arayacak bir şey kalmadı",
-    "Every open row is done, due later, or in another caller's hands.":
-      "Açık her satır ya tamamlandı, ya ileride bir tarihte, ya da başka bir arayanın elinde.",
-    "ext. {extension}": "dahili {extension}",
-    "yours now": "artık sizin",
-    "No number in this line": "Bu satırda numara yok",
-    "The number does not say which country it is in":
-      "Numara hangi ülkede olduğunu söylemiyor",
-    "No country uses this number": "Bu numarayı hiçbir ülke kullanmıyor",
-    "The line is empty": "Satır boş",
-    "A campaign is a purpose, its script, the outcomes its callers choose, and the list imported into it.":
-      "Bir kampanya; bir amaç, betiği, arayanların seçeceği sonuçlar ve içe aktarılan listedir.",
-    Purpose: "Amaç",
-    "Renewals, October": "Yenilemeler, Ekim",
-    "Outcomes, one per line": "Sonuçlar, satır başına bir tane",
-    Spoke: "Konuştum",
-    "Create the campaign": "Kampanyayı oluştur",
-    "Into which campaign": "Hangi kampanyaya",
-    "Do not call": "Arama",
-    "Number never to call": "Asla aranmayacak numara",
-    "Country code and number": "Ülke kodu ve numara",
-    "Allow calls again": "Aramalara yeniden izin ver",
-    // ── End of outbound calling ─────────────────────────────────────────
     Workorders: "İş emirleri",
     Completed: "Tamamlandı",
     Replaced: "Değiştirildi",
@@ -2621,30 +2521,6 @@ export const catalog: Catalog = {
         other:
           "{n} tanesi başka adres defterlerinde de var ve yalnızca buradan çıkarılacak.",
       },
-    "{n} rows carried into a new campaign": {
-      one: "{n} satır yeni bir kampanyaya taşındı",
-      other: "{n} satır yeni bir kampanyaya taşındı",
-    },
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "{n} older calls are no longer kept here": {
-      one: "{n} eski arama artık burada tutulmuyor",
-      other: "{n} eski arama artık burada tutulmuyor",
-    },
-    "{n} matched a card": {
-      one: "{n} satır bir kartla eşleşti",
-      other: "{n} satır bir kartla eşleşti",
-    },
-    "{n} rows added": { one: "{n} satır eklendi", other: "{n} satır eklendi" },
-    "{n} already in the list": {
-      one: "{n} zaten listede",
-      other: "{n} zaten listede",
-    },
-    "{n} on do not call": { one: "{n} arama listesinde", other: "{n} arama listesinde" },
-    "{n} lines could not be read": {
-      one: "{n} satır okunamadı",
-      other: "{n} satır okunamadı",
-    },
-    // ── End of outbound calling ─────────────────────────────────────────
     "({n} deleted first)": {
       one: "(önce {n} silindi)",
       other: "(önce {n} silindi)",

@@ -43,106 +43,6 @@ import type { Catalog } from "@/lib/i18n";
  */
 export const catalog: Catalog = {
   strings: {
-    "Every row on this page is skipped.": "Elke rij op deze pagina is overgeslagen.",
-    Number: "Nummer",
-    Campaign: "Campagne",
-    Take: "Overnemen",
-    Skip: "Overslaan",
-    "“{outcome}” — when to call again?": "‘{outcome}’ — wanneer opnieuw bellen?",
-    "In an hour": "Over een uur",
-    "In three hours": "Over drie uur",
-    Tomorrow: "Morgen",
-    "Close the row": "Rij sluiten",
-    "Or a day of my own": "Of een eigen dag",
-    Reschedule: "Opnieuw plannen",
-    "Import a CSV": "CSV importeren",
-    "Download the template": "Sjabloon downloaden",
-    "company, person, role, phone — the number is normalised on the way in, and a list imported twice adds nothing the second time.":
-      "company, person, role, phone — het nummer wordt bij de import genormaliseerd, en een lijst die je twee keer importeert voegt de tweede keer niets toe.",
-    "Start a campaign": "Campagne starten",
-    "Start a campaign, give it its script and outcomes, then import a list.":
-      "Start een campagne, geef hem zijn script en uitkomsten, en importeer daarna een lijst.",
-    "Settle the row in hand or release it before taking another.":
-      "Sluit of geef de rij in je hand vrij voordat je een andere neemt.",
-    "Close it from the campaigns, with or without carrying the rows still open.":
-      "Sluit hem vanuit de campagnes, met of zonder de open rijen.",
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "Last call: {when} · {outcome}": "Laatste gesprek: {when} · {outcome}",
-    "No list yet": "Nog geen lijst",
-    "Runs from": "Loopt vanaf",
-    "Runs until": "Loopt tot",
-    "Leave the dates empty for a list with no window.":
-      "Laat de datums leeg voor een lijst zonder periode.",
-    "What was said": "Wat er is gezegd",
-    "Show more": "Meer tonen",
-    "This campaign is closed: it takes no new rows, and its decided rows can still be handed off.":
-      "Deze campagne is gesloten: hij neemt geen nieuwe rijen aan, en de besliste rijen kunnen nog worden overgedragen.",
-    "{purpose} (closed)": "‘{purpose}’ (gesloten)",
-    Outbound: "Outbound",
-    Campaigns: "Campagnes",
-    "All campaigns": "Alle campagnes",
-    "Your list": "Jouw lijst",
-    "The numbers this group promised never to call. A number here is never written into a campaign.":
-      "De nummers die deze groep nooit zal bellen. Een nummer hier komt nooit in een campagne.",
-    "No row of this campaign ended that way.": "Geen rij van deze campagne eindigde zo.",
-    "Script page, if the group has one": "Scriptpagina, als de groep er een heeft",
-    "No script": "Geen script",
-    "Hand off the rows that ended this way": "Rijen overdragen die zo eindigden",
-    "Choose an outcome…": "Kies een uitkomst…",
-    "Save the file": "Bestand opslaan",
-    "Close “{purpose}” and carry its open rows?":
-      "„{purpose}“ sluiten en de open rijen meenemen?",
-    "Close “{purpose}”?": "„{purpose}“ sluiten?",
-    "The rows still open move to a new campaign with the same purpose and outcomes.":
-      "De nog open rijen gaan naar een nieuwe campagne met hetzelfde doel en dezelfde uitkomsten.",
-    "The rows still open stay with this campaign, and it leaves Today.":
-      "De nog open rijen blijven bij deze campagne, en die verdwijnt uit Today.",
-    "“{purpose}” is past its window with {open} rows still open.":
-      "„{purpose}“ is voorbij zijn venster met {open} nog open rijen.",
-    "Close it and carry the open rows": "Sluiten en de open rijen meenemen",
-    "Close the campaign": "Campagne sluiten",
-    Calls: "Gesprekken",
-    "No group to call for": "Geen groep om voor te bellen",
-    "A list belongs to a group, and you are in none yet. Once a group adds you, its campaigns and its list are here.":
-      "Een lijst hoort bij een groep, en je zit nog in geen enkele. Zodra een groep je toevoegt, staan zijn campagnes en zijn lijst hier.",
-    "The calls this list is waiting for. Take a row, call the number from your own phone, then say how it went.":
-      "De gesprekken waar deze lijst op wacht. Neem een rij, bel het nummer vanaf je eigen telefoon en zeg daarna hoe het ging.",
-    "{due} to call": "{due} te bellen",
-    "{ahead} later": "{ahead} later",
-    "{held} in another caller's hands": "{held} bij een ander",
-    "How it went": "Hoe het ging",
-    "Call recorded": "Gesprek vastgelegd",
-    "Wants a quote for January": "Wil een offerte voor januari",
-    "“{purpose}” is closed": "‘{purpose}’ is gesloten",
-    "The list": "De lijst",
-    "The numbers": "De nummers",
-    "Closing and handoff": "Sluiten en overdragen",
-    "No number blocked": "Geen nummer geblokkeerd",
-    "A number entered here is never written into this group's lists.":
-      "Een hier ingevoerd nummer komt nooit in de lijsten van deze groep.",
-    "Nothing left to call": "Niets meer om te bellen",
-    "Every open row is done, due later, or in another caller's hands.":
-      "Elke open rij is gedaan, later aan de beurt, of in handen van een andere beller.",
-    "ext. {extension}": "toestel {extension}",
-    "yours now": "nu van jou",
-    "No number in this line": "Geen nummer in deze regel",
-    "The number does not say which country it is in":
-      "Het nummer zegt niet in welk land het ligt",
-    "No country uses this number": "Geen land gebruikt dit nummer",
-    "The line is empty": "De regel is leeg",
-    "A campaign is a purpose, its script, the outcomes its callers choose, and the list imported into it.":
-      "Een campagne is een doel, zijn script, de uitkomsten die bellers kiezen en de geïmporteerde lijst.",
-    Purpose: "Doel",
-    "Renewals, October": "Verlengingen, oktober",
-    "Outcomes, one per line": "Uitkomsten, één per regel",
-    Spoke: "Gesproken",
-    "Create the campaign": "Campagne aanmaken",
-    "Into which campaign": "In welke campagne",
-    "Do not call": "Niet bellen",
-    "Number never to call": "Nummer dat nooit gebeld wordt",
-    "Country code and number": "Landcode en nummer",
-    "Allow calls again": "Bellen weer toestaan",
-    // ── End of outbound calling ─────────────────────────────────────────
     Workorders: "Werkorders",
     Completed: "Voltooid",
     Replaced: "Vervangen",
@@ -2710,30 +2610,6 @@ export const catalog: Catalog = {
         other:
           "{n} ervan staan ook in andere adresboeken en worden alleen uit dit verwijderd.",
       },
-    "{n} rows carried into a new campaign": {
-      one: "{n} rij overgedragen aan een nieuwe campagne",
-      other: "{n} rijen overgedragen aan een nieuwe campagne",
-    },
-    // ── Outbound calling (ADR 0040) ─────────────────────────────────────
-    "{n} older calls are no longer kept here": {
-      one: "{n} ouder gesprek wordt hier niet meer bewaard",
-      other: "{n} oudere gesprekken worden hier niet meer bewaard",
-    },
-    "{n} matched a card": {
-      one: "{n} rij hoort bij een kaart",
-      other: "{n} rijen horen bij een kaart",
-    },
-    "{n} rows added": { one: "{n} rij toegevoegd", other: "{n} rijen toegevoegd" },
-    "{n} already in the list": {
-      one: "{n} al in de lijst",
-      other: "{n} al in de lijst",
-    },
-    "{n} on do not call": { one: "{n} op niet bellen", other: "{n} op niet bellen" },
-    "{n} lines could not be read": {
-      one: "{n} regel onleesbaar",
-      other: "{n} regels onleesbaar",
-    },
-    // ── End of outbound calling ─────────────────────────────────────────
     // ── Third pass ─────────────────────────────────────────────────────
     "{done} of {n} items": {
       one: "{done} van {n} item",

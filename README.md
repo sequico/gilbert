@@ -151,9 +151,9 @@ a restart never leaves a document to delete by hand.
 The detail, item by item, is [FEATURES.md › Security and
 privacy](FEATURES.md#security-and-privacy).
 
-## The five blocks
+## The four blocks
 
-Gilbert is five blocks. They are areas of the product, not directories — one
+Gilbert is four blocks. They are areas of the product, not directories — one
 code tree holds several of them — and every document names them this way and no
 other:
 
@@ -172,10 +172,6 @@ other:
 - **gilbertstalwart** — what is set inside Stalwart itself: the server's own
   configuration and system scripts, written through its management API, and the
   objects it holds (an account's identities, for example), written through JMAP.
-- **gilbertoutbound** — outbound calling: a group's campaign with its script, its
-  outcomes and its list, the rows that live in that list and die with the campaign,
-  and a screened list that leaves as a file. Designed by
-  [ADR 0040](docs/adr/0040-outbound-calling-is-a-bounded-campaign.md).
 
 *Server* is the word worth pinning down: **Stalwart** is the mail server that
 holds every durable byte, and **gilbertserver** is this product's own Node

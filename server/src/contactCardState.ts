@@ -1,6 +1,6 @@
 /**
- * The account's ContactCard state, the compare-and-set token both Global
- * contacts and Outbound's card index use.
+ * The account's ContactCard state, the compare-and-set token Global contacts
+ * uses for its guarded writes.
  *
  * `ContactCard/get` with an empty id list answers no cards and only the state.
  * That a real server answers a `state` for `ids: []` rather than refusing the
