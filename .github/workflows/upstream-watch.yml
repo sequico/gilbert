@@ -155,7 +155,7 @@ jobs:
               echo "accounted for it: its commit is not an ancestor of \`main\`, and"
               echo "not every work commit it adds has a row in \`docs/upstream.md\`."
               echo
-              echo "- Release: https://git.coffeylabs.org/coffey-labs/ihasmail/releases/tag/${TAG}"
+              echo "- Release: \`${TAG}\` (the upstream address is recorded in \`NOTICE\`)"
               echo "- Take it in as ADR 0002 says: fetch upstream directly into the"
               echo "  merge, and rename the merged delta before it lands (the"
               echo "  \`gilbert-upstream-rebrand\` checklist). A hand-take that reads"
