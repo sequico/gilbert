@@ -1,12 +1,12 @@
 /**
  * The installation's own configuration, as one document.
  *
- * Today the installation is its environment: `config.ts` reads around
- * twenty-five variables and every one of them is lost when the container is
- * replaced. This module is the other half of the decision that a redeploy must
- * lose nothing — the installation's configuration is **one document in
- * Stalwart**, in the Master account's own `gilbert` app folder, written whole
- * and read at boot after the server has signed in as the Master.
+ * The installation's configuration is **one document in Stalwart**, in the
+ * Master account's own `gilbert` app folder, written whole and read at boot
+ * after the server has signed in as the Master; the boot replaces the
+ * environment-derived configuration with it (`bootstrap.ts`,
+ * `useConfiguration`). The environment carries the handshake, the container's
+ * own facts and the defaults a process with no boot starts from.
  *
  * Three classes of value, and this document holds the third:
  *
@@ -131,7 +131,7 @@ interface InstallationLimits {
   /**
    * ADR 0038: the tokens the whole installation may spend in one day, counted
    * in the pass's own document and reset when the date changes. Past it no new
-   * run opens; a run already open finishes its own budget.
+   * run opens; an open run is never cut.
    */
   maxDailyTokens: number;
   /**

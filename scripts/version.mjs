@@ -9,7 +9,7 @@ generation. `2.16.<pr>` put Stalwart's `16` in ours, which leaves Stalwart 1.0
 with nowhere to go: `2.1` sorts *below* the `2.16` already deployed, so every
 image and About screen would read as a downgrade. Which Stalwart a build needs
 is said properly in the README badge and KNOWN-ISSUES, where it can be precise
-("0.16 or newer; tested against 0.16.20") rather than one digit.
+("1.0 or newer; followed against 1.3.0") rather than one digit.
  *
  * The pull request moved into build metadata, after the `+`, because it is
  * provenance rather than a position in a sequence: at a hundred merges a week

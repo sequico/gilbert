@@ -26,10 +26,12 @@ export const REF_LABEL: Record<ChatRef["kind"], string> = {
  *
  * A Stalwart id is **per account**, and the agent names objects of the group's
  * account: a thread, a file and a card in that account are different objects from
- * the reader's own with the same letters. So every kind carries the account it
- * belongs to — the same hint a mail notification already uses (`?a=`) — and a
+ * the reader's own with the same letters. Those kinds carry the account they
+ * belong to — the same hint a mail notification already uses (`?a=`) — and a
  * surface that opened the reader's account looked for something that is not there
  * ("this conversation no longer exists", a Files list that never finds the file).
+ * An event names a calendar day, which the calendar view fills from every account
+ * the reader can reach, so it carries no account.
  */
 export function refHref(ref: ChatRef): string {
   const id = encodeURIComponent(ref.id);
@@ -51,7 +53,7 @@ export function refHref(ref: ChatRef): string {
     case "event":
       // A calendar route names a day, which is why an event reference carries
       // one: the link lands on that day. Opening the event itself is the
-      // calendar's own work, and a parameter nothing reads would only claim it.
+      // calendar's own work over every account it can show.
       return `/calendar/day/${ref.date}`;
   }
 }

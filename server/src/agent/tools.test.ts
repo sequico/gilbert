@@ -21,6 +21,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { Ctx } from "../appFolder.js";
+import { GLOBAL_CONTACTS_ACCOUNT_ID } from "../shared/globalContacts.js";
 import { QUESTION_TTL_MS, type RunDoc, type RunWait } from "../shared/run.js";
 import { freePort, waitForPort } from "../testkit.js";
 import type { UpstreamSession } from "../upstream.js";
@@ -1456,7 +1457,7 @@ test("a mention in the chat is the local part, never the whole address", async (
     readHomed.message.refs?.map((one) => [one.kind, one.account]),
     [
       ["thread", group],
-      ["contact", filesAccountId(ctx)],
+      ["contact", "global"],
     ],
     "a group's thread names the group, and a card names the installation",
   );

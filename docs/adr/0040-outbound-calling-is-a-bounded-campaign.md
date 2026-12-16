@@ -4,7 +4,7 @@ Status: Proposed
 
 Implementation: Built. The documents, their paths and their validators
 are `server/src/shared/outbound.ts`; the one number form, the file import, the queue,
-the acts on a row, the documents on disk and the group's door are
+the acts on a row, the documents in Stalwart's app folder and the group's door are
 `server/src/outbound/`, answered by `server/src/routes/outbound.ts` and drawn by
 `web/src/views/outbound/TodayView.tsx`; `server/src/outbound.test.ts` drives the
 door, the import, the do-not-call list and the acts on a row against the mock. The area
@@ -113,8 +113,9 @@ that must never be called is entered once for each group that calls.
 ### What a campaign is made of
 
 - a **campaign** — the root document. One sentence of purpose, the revision of the
-  script it points at, the outcome vocabulary it admits, the window it runs in, and
-  the group it belongs to. Closing a campaign is a state, not a deletion.
+  script it points at, the outcome vocabulary it admits, and the window it runs
+  in. It lives in the group's own account and carries no group field: ownership is
+  the account that holds it. Closing a campaign is a state, not a deletion.
 - a **row** — the number to dial and, once a card exists for it, the card it
   calls; its state, its owner and its next call. A campaign's rows are **one
   document of the campaign** rather than a file each: a list is one read when

@@ -471,8 +471,8 @@ Owed with the steps below:
 
 ## What is not verified yet
 
-The shape above rests on Stalwart's own source, read at **v0.16.22** (the newest
-release, published 2026-09-13) together with its `docs/http/jmap/push.md`: where
+The shape above rests on Stalwart's own source, read at **v1.3.0** together with
+its `docs/http/jmap/push.md`: where
 a subscription is stored, which accounts it is registered for, how an email
 event is degraded to a state change without an `emailPush` entry, that the
 `emailPush` map is per account and refuses an account the token is not a member

@@ -5,23 +5,20 @@
  * through the route that answers every account, and written only by an
  * administrator through the route that acts as the Master. `id: null` creates.
  */
-import type {
-  GlobalContactInput,
-  GlobalContactView,
+import {
+  GLOBAL_CONTACTS_ACCOUNT_ID,
+  type GlobalContactInput,
+  type GlobalContactView,
 } from "@gilbert/shared/globalContacts";
 import { apiFetch } from "@/jmap/client";
 
 /**
- * The synthetic account id the directory is held under in the store.
- *
- * The directory is served through a route rather than held in any session
- * account, so the client installs it — and its cards — under this one sentinel.
- * Every shared-book surface keys it by this, `accountOfCard` answers it for a
- * directory card, and no JMAP write path may ever take it for a real account:
- * the generic contact editor refuses it and the administration's own route is
- * the only door (ADR 0019).
+ * The synthetic account id the directory is held under in the store, shared
+ * with the server's contact references so a card link names the same account.
+ * No JMAP write path may ever take it for a real account: the generic contact
+ * editor refuses it and the administration's own route is the only door.
  */
-export const GLOBAL_CONTACTS_ACCOUNT_ID = "global";
+export { GLOBAL_CONTACTS_ACCOUNT_ID };
 
 /** The id of the directory's one address book, as the store draws it. */
 export const GLOBAL_CONTACTS_BOOK_ID = "global-contacts";

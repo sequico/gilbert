@@ -1,5 +1,5 @@
 /**
- * The outbound documents on disk (ADR 0040).
+ * The outbound documents in Stalwart's app folder (ADR 0040).
  *
  * Every write is a read-modify-write under the account's compare-and-set: the
  * state token is taken **before** the document is read, so a write that lands in

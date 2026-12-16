@@ -161,13 +161,14 @@ test("IMMUTABLE accepts a root it cannot write to", () => {
 });
 
 /**
- * Where the app secret came from, and the one deployment that cannot run on it
- * (`assertServable`).
+ * Where the app secret came from, and the guard for a configuration assembled
+ * without the boot (`assertServable`).
  *
  * The refusal is made on data, not on an import seeing an empty string: an
  * ephemeral secret is exactly as long as a stated one, and what decides the
- * question is `appSecretSource`. Running it after the boot has read the
- * installation's own document is what makes it refuse the right deployments.
+ * question is `appSecretSource`. A booted process takes the installation
+ * document's secret; this checks both a bootless configuration and the one a
+ * boot produces.
  */
 test("production cannot serve on an ephemeral secret, and can on one the installation's document supplies", () => {
   const production: InstallationEnvironment = {

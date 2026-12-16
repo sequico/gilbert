@@ -55,11 +55,15 @@ describe("cardAt", () => {
     });
   });
 
-  it("falls back to the reader's own card for an address naming another account that holds none", () => {
-    expect(cardAt(cards, sharedCards, { id: "k9", accountId: "other" })).toEqual({
-      card: cards.k9,
-      accountId: null,
-    });
+  it("does not fall back to another account's card when the named account holds none", () => {
+    expect(cardAt(cards, sharedCards, { id: "k9", accountId: "other" })).toBeUndefined();
     expect(cardAt(cards, sharedCards, null)).toBeUndefined();
+  });
+
+  it("keeps the id-only fallback for an address naming no account", () => {
+    expect(cardAt({}, sharedCards, { id: "k9", accountId: null })).toEqual({
+      card: sharedCards[sharedKey("grp", "k9")],
+      accountId: "grp",
+    });
   });
 });

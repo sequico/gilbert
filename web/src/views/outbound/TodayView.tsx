@@ -586,7 +586,7 @@ function CallPanel({
   return (
     <section className="call-panel">
       <div className="row">
-        <h2>{card?.name ?? row.e164}</h2>
+        <h2>{card?.name || row.e164}</h2>
         <span className="tag">{t("yours now")}</span>
       </div>
       <p className="row call-panel-line">

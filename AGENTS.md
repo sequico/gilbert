@@ -414,10 +414,10 @@ the work they judge, and a run started before the next unit lands is already
 stale when it finishes. What passes over the work is the **review** — small,
 bounded, read-only readers by area, their findings fixed in the change — and a
 dispatched child runs no gate either. The gate runs **once, before a push**,
-which is where it belongs: `npm run check:ci` through the `.githooks/pre-push`
-hook, and a push that has not passed it does not happen. `check:ci` is a series of
-scripts; `npm run prepush` is that series under the name the hook calls, and
-`prepush:full` is an alias of `check:ci` for muscle memory. The owner decides when a push is made; **0/0/0** is
+which is where it belongs: the `.githooks/pre-push` hook runs the affected gate
+by default (`npm run prepush`, mapping changed paths to areas) and the full gate
+when `GATE=full` (`npm run check:ci`), and a push that has not passed it does not
+happen. `prepush:full` is an alias of `check:ci` for muscle memory. The owner decides when a push is made; **0/0/0** is
 the standard of that one gate, not of every step along the way.
 **Commit is automatic; push is not (owner decision 2026-09-24).** Every finished
 unit is committed on its own, with no per-turn request (the rule above). A push

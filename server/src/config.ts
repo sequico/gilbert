@@ -54,10 +54,10 @@ export function useConfiguration(next: Config): void {
  * (`appSecretSource`) -- and only production cares, since a development server
  * or a tool signs in again anyway.
  *
- * Called by `index.ts` after the boot has run, so the answer is the one a
- * deployment deserves: a boot failure, logged with everything else that stopped
- * the process, rather than a crash at the import of this module — which
- * refused exactly the deployments that state their secret in the document.
+ * A booted process always carries the installation document's secret
+ * (`bootstrap.ts`), so the ephemeral branch is a guard for a configuration
+ * assembled without the boot; `index.ts` still calls this after the boot so a
+ * production misconfiguration is refused in the same logged failure path.
  */
 export function assertServable(configuration: Config): void {
   if (configuration.production && !configuration.basePathStated)

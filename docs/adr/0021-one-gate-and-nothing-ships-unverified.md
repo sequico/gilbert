@@ -2,12 +2,14 @@
 
 Status: Accepted
 
-Implementation: Built. The pipeline is `check:ci` in `package.json`, with
-`scripts/workflow-pin-check.mjs` among its checks; the pre-push hook is
-`.githooks/pre-push` and the release pre-check is `.github/workflows/ci.yml`,
-called by `.github/workflows/release.yml`. The dependency audit is `npm run
-audit` in that release pre-check, and the release's own verification is the
-`verify` job in `release.yml`. A Dependabot pull request merges through
+Implementation: Built. The full pipeline is `check:ci` in `package.json`; the
+pre-push hook `.githooks/pre-push` calls `scripts/gate-prepush.sh`, whose
+default is the affected gate in `scripts/gate-lib.sh` (`GATE=full|fast|off`
+override it); the release pre-check is `.github/workflows/ci.yml`, called by
+`.github/workflows/release.yml`, and runs `check:ci`. `scripts/workflow-pin-check.mjs`
+is among the checks. The dependency audit is `npm run audit` in the release
+pre-check, and the release's own verification is the `verify` job in
+`release.yml`. A Dependabot pull request merges through
 `.github/workflows/dependabot-auto-merge.yml`. The procedure and the rollback
 are `docs/releasing.md`.
 
@@ -37,15 +39,19 @@ claim in the law and the mechanism did not meet.
 
 ## Decision
 
-- **One pipeline, one source.** `npm run check:ci` is the gate. The pre-push
-  hook runs it, and `ci.yml` — the release pre-check — runs the same script. The
-  only part of CI that is not in it is the Docker smoke build, which a local gate
-  cannot assume has a daemon. A gate change is one edit, and the release
-  pre-check cannot be weaker than a push. **The hook gates the tree being
-  pushed**: it reads the ref updates git hands it and keys its cache on the
-  pushed commit's tree, so a push whose tip is not the checked-out commit — the
-  only tree a checkout can verify — is refused rather than gated against the
-  wrong one.
+- **One gate, three levels, one source.** `npm run check:ci` is the full gate:
+  typecheck, Biome, the check scripts, the UTC tests and the build. The pre-push
+  hook (`scripts/gate-prepush.sh`) defaults to the **affected** gate
+  (`scripts/gate-lib.sh`), which maps the changed paths to areas, always runs
+  lint and the prose checks, and runs the areas the diff touches in parallel;
+  `GATE=full` runs `check:ci`, `GATE=fast` runs typecheck and Biome alone, and
+  `GATE=off` skips deliberately. A path the map cannot classify runs the full
+  gate, and the cache is keyed on the pushed commit's tree. A push whose tip is
+  not the checked-out commit is refused rather than gated against the wrong
+  tree. `ci.yml` — the release pre-check — runs `check:ci`; the only part of CI
+  that is not in it is the Docker smoke build, which a local gate cannot assume
+  has a daemon. A gate change is one edit, and the release pre-check cannot be
+  weaker than a push.
 - **The pin rule is a check.** `workflow:pin` fails an action named by a tag, or
   pinned with no version beside it; `./.github/…` workflow references and
   `docker://` images are not actions and are not pinned.
@@ -69,9 +75,10 @@ claim in the law and the mechanism did not meet.
 
 ## Consequences
 
-- The release pre-check and a developer's push run the same checks; the Docker
-  smoke build and the audit are the only deliberate differences, each for a
-  reason stated here.
+- The release pre-check runs the full gate; a push runs the affected gate by
+  default and the full gate when `GATE=full` or an unmapped path changed. The
+  Docker smoke build and the audit are the only deliberate differences, each
+  for a reason stated here.
 - A release is a verified artifact: a half-failed image push fails the release
   rather than passing as one, and `:latest` is proven to name the verified
   index.

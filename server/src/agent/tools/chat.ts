@@ -6,9 +6,10 @@
  * conversation rather than from a mailbox.
  */
 
-import { type Ctx, filesAccountId } from "../../appFolder.js";
+import type { Ctx } from "../../appFolder.js";
 import { groupMembers } from "../../groupAccess.js";
 import { findChatMessages, postChatMessage, readChatMessageBy } from "../../groupChat.js";
+import { GLOBAL_CONTACTS_ACCOUNT_ID } from "../../shared/globalContacts.js";
 import {
   CHAT_MAX_TEXT,
   type ChatMention,
@@ -260,15 +261,15 @@ function refsArg(args: Record<string, unknown>): ChatRef[] {
 }
 
 /**
- * The account each reference lives in, as the server knows it: a group's own
- * objects are the run's account, and **the contacts are the installation's** —
- * the one directory in the Master's account — so a card's link is not resolved
- * against the group it was mentioned in.
+ * The account each reference lives in: a group's own objects are the run's
+ * account, and the contacts are the installation's directory, held by the client
+ * under its shared sentinel, so a card's link is not resolved against the group
+ * it was mentioned in.
  */
-function refsHomed(ctx: Ctx, accountId: string, refs: readonly ChatRef[]): ChatRef[] {
+function refsHomed(accountId: string, refs: readonly ChatRef[]): ChatRef[] {
   return refs.map((ref) => ({
     ...ref,
-    account: ref.kind === "contact" ? filesAccountId(ctx) : accountId,
+    account: ref.kind === "contact" ? GLOBAL_CONTACTS_ACCOUNT_ID : accountId,
   }));
 }
 
@@ -316,7 +317,7 @@ export const sayInChat = defineTool({
     const id = await postChatMessage(ctx, accountId, ctx.username, text, {
       ...(replyTo ? { replyTo } : {}),
       ...(await mentionsOf(ctx, accountId, text)),
-      ...(refs.length ? { refs: refsHomed(ctx, accountId, refs) } : {}),
+      ...(refs.length ? { refs: refsHomed(accountId, refs) } : {}),
     });
     return { id };
   },

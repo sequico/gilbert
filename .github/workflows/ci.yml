@@ -2,10 +2,11 @@ name: CI
 on:
   # The release pre-check: release.yml calls this before it cuts anything, so
   # nothing ships on a red check. There is deliberately no push trigger any
-  # more -- per-push verification is the local fast gate (npm run prepush, the
-  # same `check:ci` this job runs, enforced by the pre-push hook) plus the
-  # security workflow (ci-security.yml); see AGENTS.md. This workflow stays the
-  # release pre-check, and codeql.yml is the release's other one.
+  # more -- per-push verification is the local affected gate (npm run prepush,
+  # the default of the pre-push hook; GATE=full makes it run this same
+  # `check:ci`) plus the security workflow (ci-security.yml); see AGENTS.md.
+  # This workflow stays the release pre-check, and codeql.yml is the release's
+  # other one.
   #
   # One pull_request exception: Dependabot's branches never pass through the
   # local pre-push hook, so its PRs get the check automatically. The job-level
@@ -44,10 +45,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      # One gate, one source: this is the same `npm run check:ci` the pre-push
-      # hook runs, so the release pre-check and a developer's push cannot
-      # diverge. The Docker smoke build below is the only part that is CI's
-      # alone -- a local gate cannot assume a Docker daemon.
+      # One gate, one source: this is the full `npm run check:ci` the pre-push
+      # hook runs when GATE=full, so the release pre-check cannot be weaker
+      # than a push. The Docker smoke build below is the only part that is
+      # CI's alone -- a local gate cannot assume a Docker daemon.
       - run: npm run check:ci
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Docker build

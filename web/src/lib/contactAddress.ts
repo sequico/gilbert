@@ -61,12 +61,11 @@ export function cardAddressFrom(
 /**
  * The card an address names, and the account it was found in.
  *
- * The two maps the store holds, asked in the order the address says: the named
- * account's when it names one, and the reader's own otherwise. An address that
- * names no account and finds nothing of the reader's own is a link that arrived
- * by id alone -- a search result, a group card's member list, a bookmark -- so
- * it falls back to the account holding a card by that id, which is what such a
- * link has always meant.
+ * An address that names an account resolves only in that account: a missing
+ * card is a stale link, never a reason to show a different card with the same
+ * id. A bare id (no account named) is the reader's own first, then the account
+ * holding a card by that id -- a search result, a group card's member list, a
+ * bookmark -- which is what such a link has always meant.
  */
 export function cardAt(
   cards: Record<Id, ContactCard>,
@@ -77,7 +76,7 @@ export function cardAt(
   const { id, accountId } = address;
   if (accountId) {
     const held = sharedCards[sharedKey(accountId, id)];
-    if (held) return { card: held, accountId };
+    return held ? { card: held, accountId } : undefined;
   }
   if (cards[id]) return { card: cards[id], accountId: null };
   const key = sharedKeyForId(sharedCards, id);

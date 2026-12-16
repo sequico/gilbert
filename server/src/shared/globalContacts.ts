@@ -15,6 +15,12 @@
 export const GLOBAL_CONTACTS_BOOK_NAME = "Global contacts";
 
 /**
+ * The synthetic account id the directory is held under in the client store and
+ * carried by contact references. It is not a Stalwart account id.
+ */
+export const GLOBAL_CONTACTS_ACCOUNT_ID = "global";
+
+/**
  * What an administrator types for one Global contacts card (ADR 0019).
  *
  * A small, deliberate shape rather than a whole JSContact object: the

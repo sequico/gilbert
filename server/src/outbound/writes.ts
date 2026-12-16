@@ -213,6 +213,15 @@ export async function closeCampaign(
     );
   const open = read.docs.filter((row) => row.state === "open");
 
+  /*
+   * The original closes first: the worst partial state a failure can leave is a
+   * closed campaign with its own open rows, never two running campaigns offering
+   * the same rows.
+   */
+  const closed = await mutateCampaign(ctx, accountId, campaignUid, (doc) => ({
+    ...doc,
+    state: "closed",
+  }));
   let successor: CampaignDoc | null = null;
   let carried = 0;
   if (carry && open.length > 0) {
@@ -240,11 +249,6 @@ export async function closeCampaign(
     await mutateRows(ctx, accountId, written.uid, () => carriedRows);
     carried = carriedRows.length;
   }
-
-  const closed = await mutateCampaign(ctx, accountId, campaignUid, (doc) => ({
-    ...doc,
-    state: "closed",
-  }));
   return { campaign: closed, successor, carried };
 }
 
@@ -259,30 +263,35 @@ export async function take(
 ): Promise<RowDoc> {
   await openCampaign(ctx, accountId, campaignUid);
   /*
-   * One row of a list at a time (ADR 0040). The claim is what keeps a list from
-   * being called twice at once, and two rows in one caller's hands is the same
-   * list worked from two screens. The pane already refuses the second take; this
-   * is the rule where every other way in meets it.
+   * One row of a list at a time (ADR 0040), checked inside the compare-and-set
+   * with the take itself: two concurrent takes on different rows cannot both
+   * pass a check made before the write.
    */
-  const held = (await readRows(ctx, accountId, campaignUid)).docs.find(
-    (row) =>
-      row.uid !== rowUid &&
-      row.claim !== null &&
-      row.claim.by === by &&
-      claimIsLive(row.claim, now),
-  );
-  if (held) {
-    throw new OutboundError(
-      "row_in_hand",
-      `You are already calling ${held.e164}: settle it or put it back before taking another.`,
-      409,
+  const outcome = await mutateRowsWith<RowDoc>(ctx, accountId, campaignUid, (rows) => {
+    const target = rows.find((row) => row.uid === rowUid);
+    if (!target) throw rowMissing(campaignUid, rowUid);
+    const held = rows.find(
+      (row) =>
+        row.uid !== rowUid &&
+        row.claim !== null &&
+        row.claim.by === by &&
+        claimIsLive(row.claim, now),
     );
-  }
-  return mutateRow(ctx, accountId, campaignUid, rowUid, (doc) => {
-    const taken = takeRow(doc, { by, now });
-    if (taken.ok) return taken.row;
-    throw rowRefusal(taken.reason);
+    if (held) {
+      throw new OutboundError(
+        "row_in_hand",
+        `You are already calling ${held.e164}: settle it or put it back before taking another.`,
+        409,
+      );
+    }
+    const taken = takeRow(target, { by, now });
+    if (!taken.ok) throw rowRefusal(taken.reason);
+    return {
+      rows: rows.map((row) => (row.uid === rowUid ? taken.row : row)),
+      value: taken.row,
+    };
   });
+  return outcome.value;
 }
 
 /** Give a taken row back, so the list is not held by a tap made by mistake. */

@@ -169,9 +169,9 @@ bakes the prefix into the web bundle's asset URLs, and `BASE_PATH` in the runnin
 container tells the server which prefix to serve (`""` is the domain root). It is
 deliberately **not** in the installation document: a document that could move it
 could disagree with the bundle, and the symptom is a blank page. `assertServable`
-refuses two configurations no production process may serve on — one that states
-no prefix at all, and one whose app secret is ephemeral, minted because nothing
-stated one.
+refuses a production configuration that states no prefix at all; the boot always
+supplies the document's secret, and a configuration assembled without the boot
+still cannot serve production on an ephemeral one.
 
 The document's `secret` is the key every stored session is sealed with. It is
 **generated on the first boot** and written into the document, because a secret
